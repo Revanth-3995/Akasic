@@ -167,6 +167,8 @@ class RowGroup:
 
     def is_visible(self, snapshot_ts: int) -> np.ndarray:
         """Vectorized MVCC snapshot visibility mask."""
+        if snapshot_ts == INF_TS:
+            return self.end_ts == INF_TS
         return (self.begin_ts <= snapshot_ts) & (snapshot_ts < self.end_ts)
 
 
@@ -254,7 +256,8 @@ class RelationalTableStore:
             if 0 <= idx < len(self.memtable.rows):
                 b_ts = self.memtable.begin_ts_list[idx]
                 e_ts = self.memtable.end_ts_list[idx]
-                if b_ts <= snapshot_ts < e_ts:
+                is_vis = (e_ts == INF_TS) if snapshot_ts == INF_TS else (b_ts <= snapshot_ts < e_ts)
+                if is_vis:
                     return dict(self.memtable.rows[idx])
             return None
 
@@ -262,7 +265,10 @@ class RelationalTableStore:
         for rg in self.row_groups:
             if rg.base_offset <= offset < rg.base_offset + rg.num_rows:
                 local_idx = offset - rg.base_offset
-                if rg.begin_ts[local_idx] <= snapshot_ts < rg.end_ts[local_idx]:
+                b_ts = rg.begin_ts[local_idx]
+                e_ts = rg.end_ts[local_idx]
+                is_vis = (e_ts == INF_TS) if snapshot_ts == INF_TS else (b_ts <= snapshot_ts < e_ts)
+                if is_vis:
                     row = {}
                     for col_name, chunk in rg.columns.items():
                         if chunk.null_bitmap is not None and chunk.null_bitmap[local_idx]:

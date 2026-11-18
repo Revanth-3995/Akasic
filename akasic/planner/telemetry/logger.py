@@ -105,3 +105,4 @@ class TelemetryLogger:
                 lines.append(f"   Achieved Recall: {record.achieved_recall:.4f}")
         lines.append("=" * 70)
         return "\n".join(lines)
+

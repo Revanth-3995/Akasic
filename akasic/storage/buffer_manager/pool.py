@@ -209,3 +209,4 @@ class BufferManager:
             "mem_bandwidth_gbps": mem_bandwidth,
             "ram_used_pct": vm.percent,
         }
+

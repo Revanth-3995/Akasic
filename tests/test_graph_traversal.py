@@ -48,3 +48,4 @@ def test_dijkstra_shortest_path():
     # Reachability
     assert is_connected(csr, delta=None, src=0, dst=3) is True
     assert is_connected(csr, delta=None, src=3, dst=0) is False
+

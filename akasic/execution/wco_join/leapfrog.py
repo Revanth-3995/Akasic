@@ -111,3 +111,4 @@ def find_triangles_naive(
                 if w in adj_out.get(u, set()):
                     triangles.append((u, v, w))
     return sorted(triangles)
+

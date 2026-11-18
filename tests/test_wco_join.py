@@ -66,3 +66,4 @@ def test_find_triangles_property(random_mod):
     naive_res = sorted(find_triangles_naive(adj_out_set))
 
     assert wco_res == naive_res
+

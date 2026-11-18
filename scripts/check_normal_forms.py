@@ -254,3 +254,4 @@ if __name__ == "__main__":
     rep_path = Path(__file__).resolve().parent.parent / "docs" / "NORMALIZATION.md"
     ok = generate_normalization_report(rep_path)
     sys.exit(0 if ok else 1)
+

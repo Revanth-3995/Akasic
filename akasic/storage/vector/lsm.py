@@ -167,3 +167,4 @@ class HNSWLSMTree:
         merged = [(dist, off) for off, dist in offset_map.items()]
         merged.sort(key=lambda x: x[0])
         return merged[:k]
+

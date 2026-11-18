@@ -79,3 +79,4 @@ class FactorizedNode:
             combined = next_combined
 
         return combined
+

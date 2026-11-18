@@ -208,3 +208,4 @@ class GBDTStrategyRouter:
     def load(self, filepath: str | Path):
         with open(filepath, "rb") as f:
             self.model = pickle.load(f)
+

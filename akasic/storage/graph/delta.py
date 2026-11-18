@@ -119,3 +119,4 @@ class EdgeDeltaBuffer:
         self.fwd_delta.clear()
         self.bwd_delta.clear()
         return new_csr
+

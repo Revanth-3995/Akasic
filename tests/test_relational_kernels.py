@@ -57,3 +57,4 @@ def test_kernels_bitwise_logic():
 
     reconstructed_mask = kernels.indices_to_bitmask(indices, 4)
     np.testing.assert_array_equal(reconstructed_mask, m1)
+

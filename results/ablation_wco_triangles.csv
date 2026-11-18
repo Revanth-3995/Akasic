@@ -1,0 +1,5 @@
+num_vertices,num_edges,triangles_found,wco_latency_ms,naive_latency_ms,speedup_factor
+30,117,55,5.587,0.188,0.03
+60,450,402,36.824,2.029,0.06
+100,1187,1673,155.66,5.025,0.03
+160,3052,6984,640.376,21.067,0.03

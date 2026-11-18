@@ -90,3 +90,4 @@ class CorrelatedWorkloadGenerator:
             cluster_labels=cluster_labels,
             centroids=centroids,
         )
+

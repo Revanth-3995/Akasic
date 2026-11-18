@@ -43,3 +43,4 @@ def test_write_conflict_first_committer_wins():
     with pytest.raises(WriteConflictError):
         tm.commit(t2)
     assert t2.status == "ABORTED"
+

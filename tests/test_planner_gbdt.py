@@ -75,3 +75,4 @@ def test_router_extreme_regimes():
     )
     dec_c = router.route(feats_c)
     assert dec_c.strategy == "C"
+

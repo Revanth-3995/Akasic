@@ -169,3 +169,4 @@ class AnalyticalCostModel:
         estimates = {"A": cA, "B": cB, "C": cC}
         best = min(estimates.keys(), key=lambda s: estimates[s].total_cost)
         return best, estimates
+

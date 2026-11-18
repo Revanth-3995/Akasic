@@ -1,0 +1,35 @@
+[
+  {
+    "dataset_size_n": 400,
+    "decoupled_latency_ms": 2.294,
+    "decoupled_qps": 435.9,
+    "decoupled_ipc_bytes": 1000,
+    "unified_latency_ms": 2.8,
+    "unified_qps": 357.2,
+    "unified_ipc_bytes": 0,
+    "speedup_factor": 0.82,
+    "bytes_saved_per_query": 1000
+  },
+  {
+    "dataset_size_n": 800,
+    "decoupled_latency_ms": 3.451,
+    "decoupled_qps": 289.8,
+    "decoupled_ipc_bytes": 1818,
+    "unified_latency_ms": 4.245,
+    "unified_qps": 235.6,
+    "unified_ipc_bytes": 0,
+    "speedup_factor": 0.81,
+    "bytes_saved_per_query": 1818
+  },
+  {
+    "dataset_size_n": 1500,
+    "decoupled_latency_ms": 16.388,
+    "decoupled_qps": 61.0,
+    "decoupled_ipc_bytes": 3699,
+    "unified_latency_ms": 19.009,
+    "unified_qps": 52.6,
+    "unified_ipc_bytes": 0,
+    "speedup_factor": 0.86,
+    "bytes_saved_per_query": 3699
+  }
+]

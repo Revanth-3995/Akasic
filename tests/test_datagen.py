@@ -26,3 +26,4 @@ def test_correlated_workload_generator():
     mean_neg_c0 = np.mean(ds_neg.attributes["battery_health_pct"][c0_neg_mask])
     mean_neg_other = np.mean(ds_neg.attributes["battery_health_pct"][c_other_neg_mask])
     assert mean_neg_c0 < mean_neg_other
+

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akasic-Hybrid: Native Vector-Relational-Graph Engine & ALQP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand-section">
+      <div class="logo-badge">AKASIC</div>
+      <div class="brand-titles">
+        <h1>Akasic-Hybrid Engine</h1>
+        <p>RVCE • Dept. of CSE • CD252IA Major Project • Team: Revanth Vishnu Reddy C B, Punith A M, Revanasiddha Bagali</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-cyan">ALQP Active</span>
+      <span class="badge badge-emerald">MVCC Snapshot</span>
+      <span class="badge badge-amber">8KB Pages Zero-Copy</span>
+    </div>
+  </header>
+
+  <!-- 8-Tab Navigation -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="overview">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm-.75 3v4.25h3v-1.5h-1.5V5.5h-1.5z"/></svg>
+      1. Overview & Arch
+    </button>
+    <button class="tab-btn" data-tab="query-console">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11zm2.5.5a.5.5 0 0 0-.354.854L5.793 6.5 3.146 9.146a.5.5 0 1 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3A.5.5 0 0 0 3.5 3z"/></svg>
+      2. Query Console
+    </button>
+    <button class="tab-btn" data-tab="planner-lab">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/></svg>
+      3. Planner Lab (Unhappy Middle)
+    </button>
+    <button class="tab-btn" data-tab="storage-lab">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M4 11a1 1 0 1 1 2 0v1a1 1 0 1 1-2 0v-1zm6-4a1 1 0 1 1 2 0v5a1 1 0 1 1-2 0V7zM7 9a1 1 0 0 1 2 0v3a1 1 0 1 1-2 0V9z"/><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2z"/></svg>
+      4. Storage Lab & LSM
+    </button>
+    <button class="tab-btn" data-tab="buffer-manager">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3z"/></svg>
+      5. Buffer Pool (8KB)
+    </button>
+    <button class="tab-btn" data-tab="fleet-map">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+      6. EV Fleet Map
+    </button>
+    <button class="tab-btn" data-tab="benchmarks">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M10 3a1 1 0 0 1 1 1v8a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1zm4 3a1 1 0 0 1 1 1v5a1 1 0 1 1-2 0V7a1 1 0 0 1 1-1zM6 7a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0V8a1 1 0 0 1 1-1zm-4 2a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1z"/></svg>
+      7. Benchmarks (RQ1-RQ5)
+    </button>
+    <button class="tab-btn" data-tab="schema">
+      <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3.5a.5.5 0 0 0 .5-.5V12zm-5 3v-3H6v3h4zm-5 0v-3H1v2.5a.5.5 0 0 0 .5.5H5zM1 11h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z"/></svg>
+      8. Schema & 3NF Proofs
+    </button>
+  </nav>
+
+  <!-- Main View Area -->
+  <main>
+
+    <!-- Tab 1: Overview -->
+    <section id="tab-overview" class="tab-pane active">
+      <div class="grid-4">
+        <div class="metric-card">
+          <div class="metric-val">3 in 1</div>
+          <div class="metric-label">Unified Data Models (Relational, Graph, Vector)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">64-bit</div>
+          <div class="metric-label">Shared Entity ID Space (Zero Copy)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">&lt; 2 ms</div>
+          <div class="metric-label">ALQP GBDT Inference Latency</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">0 Bytes</div>
+          <div class="metric-label">Cross-Engine IPC Network Overhead</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">Problem Statement & Motivation</h2>
+          <p style="font-size:0.875rem;color:var(--text-secondary);margin-bottom:0.75rem;">
+            Modern Retrieval-Augmented Generation (RAG) and Agentic AI workloads require evaluating <strong>semantic similarity</strong> (vector search), <strong>structural topology</strong> (graph reachability), and <strong>deterministic filters</strong> (relational predicates) in a <em>single atomic statement</em>.
+          </p>
+          <p style="font-size:0.875rem;color:var(--text-secondary);margin-bottom:0.75rem;">
+            Existing multi-database deployments (e.g., PostgreSQL + Neo4j + Milvus) suffer from severe limitations:
+          </p>
+          <ul style="font-size:0.85rem;color:var(--text-secondary);padding-left:1.25rem;line-height:1.6;">
+            <li>Massive cross-process network transfer of candidate ID lists (hundreds of KB per query)</li>
+            <li>Repeated serialization / deserialization overhead at every engine boundary</li>
+            <li>Lack of cross-model global optimization (unhappy middle of filtered vector search)</li>
+            <li>Fragile 2-phase commit transactions limiting write throughput</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">The Five Core Technical Contributions</h2>
+          <ol style="font-size:0.85rem;color:var(--text-secondary);padding-left:1.25rem;line-height:1.6;">
+            <li><strong>Tripartite LSM Storage Substrate:</strong> Columnar relational store + CSR graph store + HNSW-LSM vector index sharing ONE entity ID space, ONE WAL, and ONE MVCC timestamp domain.</li>
+            <li><strong>Factorized Traversal-Join Engine:</strong> Worst-Case-Optimal (WCO) Leapfrog Triejoin with Sideways Information Passing (SIP) and zero-copy distance views on 8KB pages.</li>
+            <li><strong>Adaptive Learned Query Planner (ALQP):</strong> Analytical cost model + ECQO online micro-prober + GBDT strategy router eliminating fragile 5% static selectivity rules.</li>
+            <li><strong>Declarative Recall Enforcement:</strong> Dynamic early termination predicting achieved recall at runtime (<code>WITH RECALL r*</code>), eliminating manual <code>efSearch</code> tuning.</li>
+            <li><strong>Unified SQL/Cypher Hybrid Language:</strong> Extended syntax seamlessly combining relational filters, graph path matches, and top-k vector distances.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">System Architecture</h2>
+        <div style="text-align:center;padding:1rem 0;">
+          <img src="../docs/figures/architecture.png" alt="Architecture Diagram" style="max-width:100%;border-radius:8px;border:1px solid var(--border-color);">
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Query Console -->
+    <section id="tab-query-console" class="tab-pane">
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title">
+          <span>Preset Scenario Queries</span>
+          <span id="queryLatencyBadge" class="badge badge-cyan">Ready</span>
+        </div>
+        <div id="presetQueries" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;"></div>
+        <textarea id="queryInput" class="code-editor" spellcheck="false"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:0.75rem;">
+          <button id="btnExplainQuery" class="btn-secondary">EXPLAIN Plan</button>
+          <button id="btnRunQuery" class="btn-primary">Execute Query</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Structured Results</div>
+          <div id="queryResultTable" style="max-height:300px;overflow:auto;">
+            <p style="color:var(--text-muted);font-size:0.85rem;padding:1rem;">Click "Execute Query" to run the hybrid query.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Execution Telemetry / EXPLAIN Output</div>
+          <pre id="queryOutputJson" class="json-view">{ "status": "idle" }</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Planner Lab -->
+    <section id="tab-planner-lab" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>The "Unhappy Middle" Cost Model Simulator</span>
+            <span id="predictedStrategyBadge" class="badge badge-emerald">Optimal: Strategy B</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1rem;">
+            Adjust Global Selectivity (\(\sigma_g\)), Global-Local Divergence (GLS), and Hardware Cache Pressure to observe how static thresholds fail while ALQP routes correctly.
+          </p>
+
+          <div class="slider-group">
+            <label><span>Global Selectivity (\(\sigma_g\))</span><span id="valSigmaG" style="color:var(--accent-cyan);">5.0%</span></label>
+            <input type="range" id="sliderSigmaG" min="0.001" max="0.50" step="0.001" value="0.05">
+          </div>
+
+          <div class="slider-group">
+            <label><span>Global-Local Divergence (GLS)</span><span id="valGLS" style="color:var(--accent-amber);">1.50</span></label>
+            <input type="range" id="sliderGLS" min="-2.5" max="2.5" step="0.1" value="1.5">
+          </div>
+
+          <div class="slider-group">
+            <label><span>Hardware L3 / Cache Pressure</span><span id="valCacheSat" style="color:var(--accent-rose);">35%</span></label>
+            <input type="range" id="sliderCacheSat" min="0.0" max="1.0" step="0.05" value="0.35">
+          </div>
+
+          <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+            <span id="staticChoiceBadge" class="badge badge-amber">Static 5%: Strategy A (Regret: 2.4x)</span>
+            <span id="localSelectivityText" style="font-size:0.8rem;color:var(--text-secondary);align-self:center;"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Live Strategy Cost Curves</div>
+          <canvas id="plannerCostCanvas" width="550" height="280" style="width:100%;display:block;"></canvas>
+          <div style="display:flex;justify-content:center;gap:1.5rem;margin-top:0.5rem;font-size:0.8rem;">
+            <span style="color:#ef4444;">● Strategy A (Pre-filter)</span>
+            <span style="color:#3b82f6;">● Strategy B (Inline HNSW)</span>
+            <span style="color:#10b981;">● Strategy C (Adaptive Nav)</span>
+            <span style="color:#f59e0b;">| Current Query</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Storage Lab -->
+    <section id="tab-storage-lab" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>HNSW-LSM Geometric Segments</span>
+            <button id="btnTriggerCompact" class="btn-primary" style="font-size:0.75rem;padding:0.3rem 0.6rem;">Trigger Compaction</button>
+          </div>
+          <div id="lsmSegmentsContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>WAL Stream & Crash Recovery</span>
+            <span id="walLsnBadge" class="badge badge-cyan">Current LSN: 1482</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1rem;">
+            Unified WAL ensures single LSN order across Relational, Graph, and Vector MemTables with CRC32 integrity verification.
+          </p>
+          <button id="btnSimulateCrash" class="btn-secondary" style="margin-bottom:0.75rem;">Simulate Crash & Recover</button>
+          <div id="crashStatusText" style="font-size:0.85rem;color:var(--text-secondary);padding:0.75rem;background:#0b0f19;border-radius:6px;border:1px solid var(--border-color);">
+            Durable checkpoint confirmed at LSN 1450. Engine operating in atomic snapshot mode.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Buffer Manager -->
+    <section id="tab-buffer-manager" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Unified 8KB Page Buffer Pool (Clock-Sweep Eviction)</span>
+          <div>
+            <span id="bufferHitRateBadge" class="badge badge-emerald" style="margin-right:0.5rem;">Hit Rate: 95.6%</span>
+            <button id="btnBufferSweep" class="btn-secondary" style="font-size:0.75rem;padding:0.3rem 0.6rem;">Advance Clock Hand</button>
+          </div>
+        </div>
+        <p style="font-size:0.85rem;color:var(--text-secondary);">
+          Single page pool allocates 8KB frames directly to Column Chunks, Graph CSR pages, and HNSW node pages with zero-copy <code>np.frombuffer</code> views.
+        </p>
+        <div id="bufferFrameGrid" class="frame-grid"></div>
+        <div style="display:flex;gap:1.5rem;margin-top:0.75rem;font-size:0.8rem;color:var(--text-secondary);">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#10b981;border-radius:2px;"></span> Pinned</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#06b6d4;border-radius:2px;"></span> Second-Chance Ref</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#f43f5e;border-radius:2px;"></span> Dirty</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#1e293b;border-radius:2px;"></span> Clean / Evictable</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 6: EV Fleet Map -->
+    <section id="tab-fleet-map" class="tab-pane">
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-title">
+          <span>Bengaluru Urban Operational Area (50 Connected EVs & Charging Hubs)</span>
+          <span class="badge badge-rose">Click Any EV to Trigger Safety Pipeline</span>
+        </div>
+        <div class="map-container">
+          <canvas id="fleetCanvas"></canvas>
+        </div>
+      </div>
+      <div id="fleetEventLog"></div>
+    </section>
+
+    <!-- Tab 7: Benchmarks -->
+    <section id="tab-benchmarks" class="tab-pane">
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">RQ1: ALQP Strategy Selection & Regret</h3>
+          <img src="../docs/figures/rq1_planner_regret.png" alt="RQ1 Regret" style="width:100%;border-radius:6px;">
+        </div>
+        <div class="card">
+          <h3 class="card-title">RQ2: ECQO Micro-Probe Accuracy & Overhead</h3>
+          <img src="../docs/figures/rq2_ecqo_accuracy.png" alt="RQ2 ECQO" style="width:100%;border-radius:6px;">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">RQ3: HNSW-LSM Streaming Read/Write Ingestion</h3>
+          <img src="../docs/figures/rq3_lsm_ingestion.png" alt="RQ3 LSM" style="width:100%;border-radius:6px;">
+        </div>
+        <div class="card">
+          <h3 class="card-title">RQ4: Unified Engine vs Decoupled 3-System Baseline</h3>
+          <img src="../docs/figures/rq4_unified_vs_decoupled.png" alt="RQ4 Decoupled" style="width:100%;border-radius:6px;">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">RQ5: Declarative Recall (WITH RECALL r*)</h3>
+          <img src="../docs/figures/rq5_declarative_recall.png" alt="RQ5 Declarative Recall" style="width:100%;border-radius:6px;">
+        </div>
+        <div class="card">
+          <h3 class="card-title">Ablation: WCO Leapfrog Triejoin vs Naive Join</h3>
+          <img src="../docs/figures/ablation_wco_triangles.png" alt="Ablation WCO" style="width:100%;border-radius:6px;">
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 8: Schema & Normalization -->
+    <section id="tab-schema" class="tab-pane">
+      <div class="card" style="margin-bottom:1rem;">
+        <h2 class="card-title">Relational-Graph Entity-Relationship Diagram</h2>
+        <div style="text-align:center;">
+          <img src="../docs/figures/er_diagram.png" alt="ER Diagram" style="max-width:100%;border-radius:8px;border:1px solid var(--border-color);">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">3NF / BCNF Normalization Formal Audit</h2>
+        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:0.75rem;">
+          All 23 relation schemas have been mathematically verified against 54 functional dependencies:
+        </p>
+        <ul style="font-size:0.85rem;color:var(--text-secondary);padding-left:1.25rem;line-height:1.6;">
+          <li><strong>1NF Verified:</strong> All column domains contain atomic, non-repeating values.</li>
+          <li><strong>2NF Verified:</strong> Every non-prime attribute is fully functionally dependent on the entire primary key with zero partial dependencies.</li>
+          <li><strong>3NF Verified:</strong> Zero transitive functional dependencies \(X \to Y \to Z\) where \(Y\) is not a superkey.</li>
+          <li><strong>BCNF Verified:</strong> For every functional dependency \(X \to Y\), the determinant \(X\) is a superkey of relation \(R\).</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

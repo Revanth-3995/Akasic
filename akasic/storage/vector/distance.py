@@ -113,3 +113,4 @@ def batch_compute_distance(query: np.ndarray, matrix: np.ndarray, metric: str = 
         return 1.0 - np.clip(sim, -1.0, 1.0)
     else:
         raise ValueError(f"Unknown metric: {metric}")
+

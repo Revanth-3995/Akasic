@@ -1,0 +1,35 @@
+{
+  "platform": {
+    "system": "Windows",
+    "release": "11",
+    "version": "10.0.26200",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel"
+  },
+  "cpu": {
+    "physical_cores": 10,
+    "logical_cores": 12,
+    "current_freq_mhz": 1700.0,
+    "min_freq_mhz": 0.0,
+    "max_freq_mhz": 1700.0,
+    "simd_features": []
+  },
+  "memory": {
+    "total_bytes": 16890978304,
+    "total_gb": 15.73,
+    "available_gb": 5.08,
+    "ram_used_pct": 67.7
+  },
+  "python": {
+    "version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+    "implementation": "CPython",
+    "compiler": "MSC v.1940 64 bit (AMD64)",
+    "executable": "C:\\Users\\REVANTH VISHNU REDDY\\Desktop\\Akasic\\.venv\\Scripts\\python.exe"
+  },
+  "akasic_engine": {
+    "page_size_bytes": 8192,
+    "simd_batch_size": 2048,
+    "vector_metric": "cosine",
+    "default_recall_target": 0.95
+  }
+}

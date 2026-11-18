@@ -195,3 +195,4 @@ if WEB_DIR.exists():
         if index_file.exists():
             return FileResponse(index_file)
         return JSONResponse({"status": "Akasic-Hybrid API running. Frontend pending build."})
+

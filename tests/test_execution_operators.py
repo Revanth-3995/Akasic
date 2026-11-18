@@ -63,3 +63,4 @@ def test_hash_join_operator():
     assert batch.columns["id"][0] == 1
     assert batch.columns["right_operator"][0] == "AlphaCorp"
     hj.close()
+

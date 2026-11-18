@@ -1,0 +1,6 @@
+target_recall,achieved_recall,target_met,predicted_ef,dist_comps_declarative,dist_comps_fixed_ef,dist_comps_saved_pct,latency_declarative_ms,latency_fixed_ms,fixed_recall
+0.7,0.987,True,23,472.3,936.8,49.6,2.101,5.092,1.0
+0.85,1.0,True,30,544.3,936.8,41.9,2.522,5.356,1.0
+0.9,1.0,True,35,588.9,936.8,37.1,2.844,4.92,1.0
+0.95,1.0,True,42,642.1,936.8,31.5,3.069,5.018,1.0
+0.98,1.0,True,53,711.7,936.8,24.0,3.479,5.062,1.0

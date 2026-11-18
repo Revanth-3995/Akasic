@@ -45,3 +45,4 @@ def test_lsm_tree_tombstone():
     results = lsm.search(target_vec, k=10)
     returned_offsets = [off for _, off in results]
     assert 5 not in returned_offsets
+

@@ -1,0 +1,71 @@
+{
+  "timeline": [
+    {
+      "stage": "baseline",
+      "total_vectors": 600,
+      "segments_count": 3,
+      "memtable_size": 0,
+      "tombstones_count": 0,
+      "ingest_throughput_vps": 393.4,
+      "p50_latency_ms": 1.374,
+      "p95_latency_ms": 2.897,
+      "p99_latency_ms": 2.98,
+      "recall_at_10": 1.0
+    },
+    {
+      "stage": "stream_batch_1",
+      "total_vectors": 650,
+      "segments_count": 3,
+      "memtable_size": 100,
+      "tombstones_count": 50,
+      "ingest_throughput_vps": 956.6,
+      "p50_latency_ms": 1.639,
+      "p95_latency_ms": 2.998,
+      "p99_latency_ms": 3.014,
+      "recall_at_10": 1.0
+    },
+    {
+      "stage": "stream_batch_2",
+      "total_vectors": 700,
+      "segments_count": 4,
+      "memtable_size": 0,
+      "tombstones_count": 100,
+      "ingest_throughput_vps": 571.2,
+      "p50_latency_ms": 2.8,
+      "p95_latency_ms": 5.782,
+      "p99_latency_ms": 6.281,
+      "recall_at_10": 1.0
+    },
+    {
+      "stage": "stream_batch_3",
+      "total_vectors": 750,
+      "segments_count": 4,
+      "memtable_size": 100,
+      "tombstones_count": 150,
+      "ingest_throughput_vps": 1102.7,
+      "p50_latency_ms": 1.985,
+      "p95_latency_ms": 3.533,
+      "p99_latency_ms": 3.87,
+      "recall_at_10": 1.0
+    },
+    {
+      "stage": "post_compaction",
+      "total_vectors": 750,
+      "segments_count": 1,
+      "memtable_size": 100,
+      "tombstones_count": 3,
+      "ingest_throughput_vps": 0.0,
+      "p50_latency_ms": 1.302,
+      "p95_latency_ms": 2.371,
+      "p99_latency_ms": 2.485,
+      "recall_at_10": 1.0
+    }
+  ],
+  "compaction_summary": {
+    "duration_ms": 1226.98,
+    "segments_before": 4,
+    "segments_after": 1,
+    "tombstones_pruned": 147,
+    "vectors_retained": 750
+  }
+}

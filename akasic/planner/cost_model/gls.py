@@ -53,3 +53,4 @@ def compute_gls(sigma_l: float, sigma_g: float) -> float:
     s_l = max(sigma_l, 1e-6)
     s_g = max(sigma_g, 1e-6)
     return float(math.log2(s_l / s_g))
+

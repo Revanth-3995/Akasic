@@ -106,3 +106,4 @@ def test_mvcc_visibility():
     store.row_groups[0].end_ts[0] = 300
     assert store.get_row_by_offset(off, snapshot_ts=250) is not None
     assert store.get_row_by_offset(off, snapshot_ts=350) is None
+

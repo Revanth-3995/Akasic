@@ -55,3 +55,4 @@ def test_edge_delta_buffer_and_merge():
     assert merged_csr.out_degree(1) == 1
     np.testing.assert_array_equal(merged_csr.out_neighbors(1), [2])
     assert len(delta) == 0
+

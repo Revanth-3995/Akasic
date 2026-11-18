@@ -274,3 +274,4 @@ class HNSWIndex:
         final_list = [(-neg_d, self.node_to_offset[nid]) for neg_d, nid in results]
         final_list.sort(key=lambda x: x[0])
         return final_list[:k]
+

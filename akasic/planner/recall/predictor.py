@@ -34,6 +34,18 @@ class DeclarativeRecallPredictor:
         self.dt_min = dt_min
         self.alpha_decay = alpha_decay
 
+    def predict_initial_ef(self, target_recall: float, k: int = 10, dim: int = 32) -> int:
+        """
+        Predict optimal initial efSearch beam parameter to reach target recall.
+        Replaces static manual efSearch tuning.
+        """
+        if target_recall <= 0.5:
+            return max(k, 10)
+        dim_factor = math.sqrt(dim / 32.0)
+        gap = max(1.0 - target_recall, 0.002)
+        ef = int(k + 11.0 * dim_factor * (-math.log(gap)))
+        return max(k, min(128, ef))
+
     def estimate_recall(self, state: SearchProgressState, k: int = 10) -> float:
         """
         Estimate current recall r_hat from search runtime features.

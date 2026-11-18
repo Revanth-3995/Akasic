@@ -1,7 +1,7 @@
 # Akasic-Hybrid: Implementation Progress Tracker
 
-**Current Phase**: Phase 8 (Comprehensive Experimental Evaluation RQ1-RQ5)  
-**Last Updated**: 2026-11-19 00:48 IST  
+**Current Phase**: Phase 9 (Web Dashboard, Final Verification & Documentation Packaging)  
+**Last Updated**: 2026-11-19 01:15 IST  
 
 ---
 
@@ -73,15 +73,25 @@
   - Seeded synthetic EV data generator (presets: tiny, demo, bench) (`akasic/datagen/ev_workload.py`)
   - Gate: Normalization 3NF/BCNF verified; constraint violation tests pass.
 
-- [ ] **Phase 8: Comprehensive Experimental Evaluation (RQ1 - RQ5) (P0/P1)**
-  - RQ1: ALQP vs static threshold vs fixed strategies (heatmaps, QPS vs Recall, regret)
-  - RQ2: ECQO micro-probe accuracy ($q$-error, overhead %)
-  - RQ3: LSM-backed HNSW vs in-place updates under streaming ingestion
-  - RQ4: Unified engine vs decoupled baseline (latency, QPS, network bytes)
-  - RQ5: Declarative recall vs fixed `efSearch`
-  - High-resolution plots generation in `docs/figures/`
-  - Raw CSV/JSON logging in `results/` and analysis in `docs/RESULTS.md`
+- [x] **Phase 8: Comprehensive Experimental Evaluation (RQ1 - RQ5) (P0/P1)**
+  - RQ1: ALQP vs static threshold vs fixed strategies across $\sigma_g \times \text{GLS}$ grid (`results/rq1_alqp_comparison.csv`)
+  - RQ2: ECQO micro-probe accuracy ($q$-error, overhead %) (`results/rq2_ecqo_microprobe.csv`)
+  - RQ3: LSM-backed HNSW streaming ingestion & compaction (`results/rq3_hnsw_lsm_streaming.csv`)
+  - RQ4: Unified engine vs decoupled baseline (`results/rq4_unified_vs_decoupled.csv`)
+  - RQ5: Declarative recall (`WITH RECALL r*`) vs fixed `efSearch` (`results/rq5_declarative_recall.csv`)
+  - Ablations: Zero-copy vs copy mode and WCO triangle join ($O(|E|^{1.5})$ vs $O(|E|^2)$)
+  - High-resolution plots generation in `docs/figures/` (7 publication-grade PNGs)
+  - Detailed empirical analysis and discussion in `docs/RESULTS.md`
   - Gate: All benchmark scripts execute and generate empirical results.
+
+- [ ] **Phase 9: Interactive Web Dashboard, Polish & Final Packaging (P0/P1)**
+  - 8-tab single-page dashboard with zero external CDN dependencies (`web/index.html`, `web/app.js`, `web/styles.css`)
+  - 3D spatial encodings and temporal sliding window patch retrieval
+  - End-to-end Predictive-Safety query scenario execution
+  - Comprehensive documentation (`README.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `QUERY_LANGUAGE.md`, `DEMO.md`, `VIVA_QA.md`, `REPORT_DRAFT.md`, `SLIDES_OUTLINE.md`)
+  - Unified runner (`run.py`: setup, demo, test, bench, verify)
+  - Git tags `phase-0` .. `phase-9` and `v1.0-demo`
+  - Gate: `python run.py verify` passes all test suites; fresh clone test succeeds.
 
 - [ ] **Phase 9: Interactive Web Dashboard, Polish & Final Packaging (P0/P1)**
   - 8-tab single-page dashboard with zero external CDN dependencies (`web/index.html`, `web/app.js`, `web/styles.css`)

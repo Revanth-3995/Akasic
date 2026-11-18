@@ -210,3 +210,4 @@ class ECQOMicroProber:
             overhead_ms=elapsed_ms,
             distance_computations=dist_comps,
         )
+

@@ -71,3 +71,4 @@ def test_hardware_calibration_and_sys_view():
     assert "l3_saturation" in calib
     assert "mem_bandwidth_gbps" in calib
     assert 0.0 <= calib["l3_saturation"] <= 1.0
+

@@ -109,3 +109,4 @@ def test_catalog_lifecycle():
         assert cat_loaded.get_table(1).name == "vehicles"
         assert cat_loaded.get_table("road_edges").is_relationship
         assert "vehicle_embeddings" in cat_loaded.vector_indexes
+

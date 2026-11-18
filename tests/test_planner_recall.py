@@ -36,3 +36,4 @@ def test_declarative_recall_predictor_and_early_stop():
     dt_early = predictor.compute_next_check_interval(r_early, target_recall=0.95)
     dt_late = predictor.compute_next_check_interval(0.90, target_recall=0.95)
     assert dt_early > dt_late
+

@@ -83,3 +83,4 @@ def test_hnsw_local_navigation_heuristics():
     assert len(res_one_hop) > 0
     for _, off in res_two_hop:
         assert off in sparse_valid
+

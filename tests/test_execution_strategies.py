@@ -104,3 +104,4 @@ def test_strategies_match_exact_filtered_search():
     assert len(res_c.results) == k
     for _, off in res_c.results:
         assert off in valid_set
+

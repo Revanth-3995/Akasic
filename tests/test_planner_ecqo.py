@@ -43,3 +43,4 @@ def test_ecqo_prober_estimation_and_momentum():
     res2 = prober.probe(v_tree, t_store, query_vec, predicates)
     assert res2.is_valid is True
     assert res2.learning_rate < res1.learning_rate
+

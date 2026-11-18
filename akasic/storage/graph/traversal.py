@@ -148,3 +148,4 @@ def is_connected(
     """Return True if path exists between src and dst within max_hops."""
     hops = bfs_k_hop(csr, delta, [src], max_hops=max_hops, snapshot_ts=snapshot_ts)
     return dst in hops
+

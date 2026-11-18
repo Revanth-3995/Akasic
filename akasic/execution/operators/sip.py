@@ -37,3 +37,4 @@ class SIPContext:
     @classmethod
     def from_array(cls, offsets: np.ndarray) -> SIPContext:
         return cls(valid_offsets=set(int(x) for x in offsets))
+

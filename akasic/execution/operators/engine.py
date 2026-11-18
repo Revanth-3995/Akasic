@@ -282,3 +282,4 @@ class TopKOperator(Operator):
         col_names = [c for c in top[0].keys() if not c.startswith("_")]
         col_data = {c: np.array([r[c] for r in top]) for c in col_names}
         return RecordBatch(num_rows=len(top), offsets=offsets, columns=col_data)
+

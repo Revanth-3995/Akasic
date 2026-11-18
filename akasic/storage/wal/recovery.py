@@ -106,3 +106,4 @@ class RecoveryManager:
             records_replayed=replayed_count,
             max_lsn=max_lsn,
         )
+

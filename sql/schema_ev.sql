@@ -246,3 +246,4 @@ CREATE TABLE grid_substations (
     capacity_kw FLOAT32 NOT NULL,
     current_load_kw FLOAT32 NOT NULL
 );
+

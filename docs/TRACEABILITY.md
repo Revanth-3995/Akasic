@@ -38,3 +38,4 @@ This document maps all engineering requirements (R-001 through R-034) to their i
 | **R-032** | P1 | Temporal sliding windows & MVCC time-travel | `akasic/temporal/patch.py` | `tests/test_temporal.py` | PENDING |
 | **R-033** | P1 | End-to-end Predictive-Safety hybrid pipeline | `akasic/api/scenarios/predictive_safety.py` | `tests/test_end_to_end_scenario.py` | PENDING |
 | **R-034** | P1 | Web dashboard & FastAPI server APIs | `akasic/api/server/app.py` | `tests/test_server_api.py` | PENDING |
+

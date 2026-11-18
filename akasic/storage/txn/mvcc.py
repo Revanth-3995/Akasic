@@ -117,3 +117,4 @@ class TransactionManager:
                     "write_count": len(t.write_set),
                 })
             return records
+

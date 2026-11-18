@@ -1,0 +1,2 @@
+iterations,vector_dim,bytes_processed_mb,zero_copy_latency_ms,copy_mode_latency_ms,zero_copy_throughput_gbps,copy_mode_throughput_gbps,copy_overhead_pct,speedup_factor
+8000,64,1.95,100.75,127.83,0.02,0.01,26.9,1.27

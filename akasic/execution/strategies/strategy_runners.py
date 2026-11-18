@@ -201,3 +201,4 @@ def run_strategy_c_adaptive_navigation(
         distance_computations=dist_comps,
         nodes_visited=len(results),
     )
+

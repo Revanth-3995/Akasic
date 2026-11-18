@@ -1,0 +1,6 @@
+stage,total_vectors,segments_count,memtable_size,tombstones_count,ingest_throughput_vps,p50_latency_ms,p95_latency_ms,p99_latency_ms,recall_at_10
+baseline,600,3,0,0,393.4,1.374,2.897,2.98,1.0
+stream_batch_1,650,3,100,50,956.6,1.639,2.998,3.014,1.0
+stream_batch_2,700,4,0,100,571.2,2.8,5.782,6.281,1.0
+stream_batch_3,750,4,100,150,1102.7,1.985,3.533,3.87,1.0
+post_compaction,750,1,100,3,0.0,1.302,2.371,2.485,1.0

@@ -83,3 +83,4 @@ This document records all formal design decisions, alternatives considered, just
 1. **Host Language and JIT Warmup**: Implemented in Python 3.12 with Numba JIT kernels. First-run compilation adds a small one-time warmup overhead. Future work: compile performance-critical kernels to native Rust / C++ shared libraries.
 2. **Predicate-Aware Product Quantization (iFVS)**: Currently prioritized as P2. Vector storage currently uses 32-bit floating point embeddings. Future extension: integrate PQ / residual vector quantization directly into LSM segments.
 3. **Distributed Scale-Out**: The current engine is optimized for single-node multi-core systems with unified buffer management. Distributed partitioning across NUMA nodes or cluster nodes is reserved for future research.
+

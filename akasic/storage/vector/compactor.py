@@ -126,3 +126,4 @@ class VectorCompactor:
         self._next_job_id += 1
         self.job_history.append(job)
         return job
+

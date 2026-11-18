@@ -46,3 +46,4 @@ def test_factorized_representation_compression_and_equivalence():
 
     assert flat_rows[-1]["telemetry_id"] == 19
     assert flat_rows[-1]["report_id"] == 1019
+

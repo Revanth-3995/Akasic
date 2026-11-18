@@ -147,3 +147,4 @@ Akasic-Hybrid resolves this through:
 | **HNSW Search Stall in Sparse Metric Neighborhoods** | Critical | High | Implement adaptive heuristic fallbacks (blind 2-hop jump) in Strategy C with maximum step bounds. |
 | **GBDT Overfitting on Synthetic Workloads** | Medium | Medium | Use small max-depth (3-4) decision trees, L2 regularization, and enforce cost-model fallback when prediction margin $< 0.15$. |
 | **Compaction Blocking Concurrent Query Execution** | High | Low | Implement Copy-On-Write (COW) segment list snapshots: queries pin immutable segment lists; compaction atomically swaps segment list pointers upon completion. |
+

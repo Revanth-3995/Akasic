@@ -27,3 +27,4 @@ def test_normalization_report_file_generation():
     content = doc_path.read_text(encoding="utf-8")
     assert "Akasic-Hybrid: Relational Normalization Audit Report" in content
     assert "PASSED (BCNF)" in content
+

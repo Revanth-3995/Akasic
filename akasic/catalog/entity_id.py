@@ -60,3 +60,4 @@ def unpack_entity_ids_vectorized(entity_ids: np.ndarray) -> Tuple[np.ndarray, np
     table_ids = (e_arr >> np.uint64(OFFSET_BITS)) & np.uint64(TABLE_ID_MASK)
     offsets = e_arr & np.uint64(OFFSET_MASK)
     return table_ids, offsets
+

@@ -23,3 +23,4 @@ verify:
 clean:
 	rm -rf data/ build/ dist/ *.egg-info .pytest_cache .coverage htmlcov .ruff_cache
 	find . -type d -name __pycache__ -exec rm -rf {} +
+

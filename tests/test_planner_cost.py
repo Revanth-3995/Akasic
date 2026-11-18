@@ -49,3 +49,4 @@ def test_gls_computation():
     assert compute_gls(0.40, 0.10) == pytest.approx(2.0, abs=0.01)
     # Depleted (local 0.025 vs global 0.10) -> GLS = log2(0.25) = -2.0
     assert compute_gls(0.025, 0.10) == pytest.approx(-2.0, abs=0.01)
+

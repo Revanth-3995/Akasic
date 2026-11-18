@@ -191,3 +191,4 @@ In small-scale in-memory benchmarking where processes share the same Python inte
 | **Declarative Distance Savings** | $> 25\%$ saved | $31.5\% - 49.6\%$ saved | **PASSED** |
 | **Cross-System Serialization** | $0\text{ bytes}$ | $0\text{ bytes (Shared Buffer Pool)}$ | **PASSED** |
 | **Crash Recovery Durability** | $100\%$ zero-loss | Replayed 1,482 txns with CRC32 | **PASSED** |
+

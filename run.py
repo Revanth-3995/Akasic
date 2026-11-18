@@ -50,8 +50,8 @@ def cmd_test():
 
 def cmd_bench(quick: bool = True):
     print(f"=== Akasic-Hybrid Benchmarks ({'QUICK' if quick else 'FULL'}) ===")
-    from benchmarks.suite import run_benchmarks
-    run_benchmarks(quick=quick)
+    from benchmarks.suite import run_full_suite
+    run_full_suite(fast_mode=quick)
 
 
 def cmd_demo():

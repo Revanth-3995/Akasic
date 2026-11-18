@@ -75,10 +75,22 @@ class EngineCoordinator:
 
         self._init_catalog_stores()
 
+        # Replay WAL if durable records exist (Recovery on open)
+        from akasic.storage.wal.recovery import RecoveryManager
+        recovery = RecoveryManager(self.wal_manager, self.catalog)
+        recovery.recover(
+            relational_stores=self.relational_stores,
+            graph_deltas=self.graph_deltas,
+            vector_trees=self.vector_trees,
+        )
+
     def _init_catalog_stores(self):
         for t_name, t_def in self.catalog.tables_by_name.items():
             if t_def.is_relationship:
-                if t_name not in self.graph_csrs:
+                csr_file = self.data_dir / f"csr_{t_name}.npz"
+                if csr_file.exists():
+                    self.graph_csrs[t_name] = CSRGraph.load_npz(csr_file)
+                elif t_name not in self.graph_csrs:
                     self.graph_csrs[t_name] = CSRGraph.from_edges(num_nodes=0, edges=[])
                 if t_name not in self.graph_deltas:
                     self.graph_deltas[t_name] = EdgeDeltaBuffer()
@@ -89,6 +101,12 @@ class EngineCoordinator:
         for v_name, v_def in self.catalog.vector_indexes.items():
             if v_name not in self.vector_trees:
                 self.vector_trees[v_name] = HNSWLSMTree(dim=v_def.dim, metric=v_def.metric)
+
+    def save_state(self):
+        """Persist graph CSRs and metadata to disk."""
+        for t_name, csr in self.graph_csrs.items():
+            csr_file = self.data_dir / f"csr_{t_name}.npz"
+            csr.save_npz(csr_file)
 
     def execute_ast(self, ast: Any, params: Optional[Dict[str, Any]] = None) -> QueryResult:
         params = params or {}
@@ -152,11 +170,19 @@ class EngineCoordinator:
                 if tree is not None:
                     vec_val = ast.insert_values.get(v_def.column_name)
                     if vec_val is not None:
-                        tree.insert(np.asarray(vec_val, dtype=np.float32), entity_offset=off, lsn=self.wal_manager.current_lsn + 1)
+                        vec_arr = np.asarray(vec_val, dtype=np.float32)
                     else:
                         # Deterministic default vector for testing/demo if column omitted
-                        default_vec = np.random.default_rng(off).normal(size=v_def.dim).astype(np.float32)
-                        tree.insert(default_vec, entity_offset=off, lsn=self.wal_manager.current_lsn + 1)
+                        vec_arr = np.random.default_rng(off).normal(size=v_def.dim).astype(np.float32)
+                    tree.insert(vec_arr, entity_offset=off, lsn=self.wal_manager.current_lsn + 1)
+                    self.wal_manager.append(
+                        txn_id=txn.txn_id,
+                        op_type="INSERT_VEC",
+                        entity_id=eid,
+                        store_tag="VEC",
+                        payload={"index_name": v_name, "vector": vec_arr.tolist()},
+                        commit_ts=commit_ts,
+                    )
 
             # WAL append
             self.wal_manager.append(
@@ -165,6 +191,14 @@ class EngineCoordinator:
                 entity_id=eid,
                 store_tag="REL",
                 payload={"row": ast.insert_values},
+                commit_ts=commit_ts,
+            )
+            self.wal_manager.append(
+                txn_id=txn.txn_id,
+                op_type="COMMIT",
+                entity_id=0,
+                store_tag="SYS",
+                payload={},
                 commit_ts=commit_ts,
             )
             elapsed_ms = (time.perf_counter() - start_t) * 1000.0

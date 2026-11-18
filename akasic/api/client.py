@@ -51,6 +51,7 @@ class Connection:
         return res
 
     def close(self):
+        self.coordinator.save_state()
         self.coordinator.wal_manager.close()
         self.coordinator.buffer_manager.flush_all()
         self.coordinator.catalog.save(self.catalog_path)

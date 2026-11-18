@@ -180,7 +180,30 @@ class HybridParser:
             raise ValueError(f"Malformed INSERT INTO syntax: {sql}")
         ast.table_name = m.group(1)
         cols = [c.strip() for c in m.group(2).split(",")]
-        raw_vals = [v.strip().strip("'\"") for v in m.group(3).split(",")]
+
+        # Tokenize values taking quotes into account
+        val_str = m.group(3).strip()
+        raw_vals = []
+        in_quote = False
+        quote_char = ''
+        curr_token = []
+        for ch in val_str:
+            if ch in ("'", '"'):
+                if not in_quote:
+                    in_quote = True
+                    quote_char = ch
+                elif quote_char == ch:
+                    in_quote = False
+                    quote_char = ''
+                curr_token.append(ch)
+            elif ch == ',' and not in_quote:
+                raw_vals.append("".join(curr_token).strip().strip("'\""))
+                curr_token = []
+            else:
+                curr_token.append(ch)
+        if curr_token:
+            raw_vals.append("".join(curr_token).strip().strip("'\""))
+
         values_dict = {}
         for c, v in zip(cols, raw_vals):
             # Parse numeric if possible

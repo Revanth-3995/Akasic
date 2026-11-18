@@ -10,6 +10,7 @@ Implements:
 
 from __future__ import annotations
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
@@ -66,6 +67,48 @@ class CSRGraph:
             edge_pos = start + match_idx[0]
             return self.edge_properties[prop_name][edge_pos]
         return None
+
+    def save_npz(self, filepath: str | Path):
+        path = Path(filepath)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data_dict = {
+            "num_nodes": np.array([self.num_nodes], dtype=np.int64),
+            "fwd_indptr": self.fwd_indptr,
+            "fwd_indices": self.fwd_indices,
+            "bwd_indptr": self.bwd_indptr,
+            "bwd_indices": self.bwd_indices,
+            "edge_ids": self.edge_ids,
+        }
+        for k, v in self.edge_properties.items():
+            data_dict[f"prop_{k}"] = v
+        np.savez(path, **data_dict)
+
+    @classmethod
+    def load_npz(cls, filepath: str | Path) -> CSRGraph:
+        path = Path(filepath)
+        if not path.exists():
+            return cls.from_edges(0, [])
+        with np.load(path, allow_pickle=True) as data:
+            num_nodes = int(data["num_nodes"][0])
+            fwd_indptr = data["fwd_indptr"]
+            fwd_indices = data["fwd_indices"]
+            bwd_indptr = data["bwd_indptr"]
+            bwd_indices = data["bwd_indices"]
+            edge_ids = data["edge_ids"]
+            props = {}
+            for k in data.files:
+                if k.startswith("prop_"):
+                    prop_name = k[len("prop_"):]
+                    props[prop_name] = data[k]
+            return cls(
+                num_nodes=num_nodes,
+                fwd_indptr=fwd_indptr,
+                fwd_indices=fwd_indices,
+                bwd_indptr=bwd_indptr,
+                bwd_indices=bwd_indices,
+                edge_properties=props,
+                edge_ids=edge_ids,
+            )
 
     @classmethod
     def from_edges(

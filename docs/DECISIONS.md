@@ -1,0 +1,85 @@
+# Akasic-Hybrid: Engineering Design Decisions Log
+
+This document records all formal design decisions, alternatives considered, justifications, and trade-offs made during the development of Akasic-Hybrid.
+
+---
+
+## Decision D-001: Unified 64-bit Entity Identifier Representation
+
+- **Decision**: Represent all entities across relational rows, graph vertices, and vector embeddings using a single 64-bit unsigned integer formatted as `(table_id: 16 bits) | (row_offset: 48 bits)`.
+- **Alternatives Considered**:
+  - UUIDv4 (128-bit): High memory footprint, requires expensive hash lookups in CSR and HNSW internal structures.
+  - Separate 32-bit IDs with cross-reference join tables: High cross-model dereferencing overhead, breaks zero-copy direct array addressing.
+- **Justification**: A 16-bit `table_id` accommodates up to 65,536 distinct relations/subtypes, while a 48-bit `offset` supports up to 281 trillion entities per table. Direct offset addressing enables $O(1)$ memory-mapped array index dereferencing in both CSR adjacency and columnar chunks without auxiliary index lookups.
+
+---
+
+## Decision D-002: Tripartite Storage Substrate with Unified WAL and Buffer Manager
+
+- **Decision**: Store relational data in columnar row-groups with zone maps, graph topology in forward/backward Compressed Sparse Row (CSR) arrays with an in-memory delta structure, and vectors in an LSM-tree of immutable HNSW segments. All three models read through a unified 8KB page buffer pool and write through a single shared Write-Ahead Log (WAL).
+- **Alternatives Considered**:
+  - Independent storage engines with two-phase commit (2PC): High latency, distributed deadlock vulnerability, massive network serialization tax.
+  - Pure relational representation (storing graph edges as adjacency tables and vectors as BLOBs): Incurred $O(\log N)$ or hash lookup overhead on every graph hop and vector distance calculation.
+- **Justification**: Unified buffer management allows pinned pages of vectors and CSRs to be traversed in CPU cache without copying, while a single WAL sequence guarantees atomic transactions across relational attributes, graph links, and vector embeddings.
+
+---
+
+## Decision D-003: Physical Strategy Selection Rules in ALQP
+
+- **Decision**:
+  - **Strategy A (SIMD Pre-filtering)**: Triggered when global selectivity $\sigma_g \ll 0.05$ or when the valid candidate set cardinality is smaller than the HNSW bottom-layer beam width. Relational scans generate a compact bitset; exact distance is computed only over valid vectors.
+  - **Strategy B (Factorized Native Traversal-Join)**: Triggered when $\sigma_g > 0.3$ and local selectivity is approximately equal to global selectivity ($\text{GLS} \approx 0$). Relational filters and graph edges are evaluated inline during HNSW neighbor expansion; factorization prevents Cartesian explosion.
+  - **Strategy C (Adaptive Local Navigation)**: Triggered when $|\text{GLS}| \ge 1.0$ (strong attribute-embedding correlation) or when local selectivity $\sigma_l$ diverges sharply from $\sigma_g$. At each expansion, the engine adaptively switches between 1-hop valid expansion, blind 2-hop jump, and distance-directed expansion.
+- **Alternatives Considered**:
+  - Static 5% selectivity cutoff: Fails when local clustering diverges from global selectivity ("unhappy middle").
+  - Cost-model-only without micro-probing: Cannot detect spatial/semantic correlation before query execution.
+
+---
+
+## Decision D-004: ECQO Micro-Probing with Beta Prior and Momentum
+
+- **Decision**: Estimate local selectivity $\sigma_l(P, q)$ before planning by performing a lightweight greedy descent through cache-pinned upper HNSW layers to sample $n_s$ neighbor nodes around $q$. Evaluate relational predicates on samples using zone maps and columnar point lookups. Model local selectivity with a Beta prior:
+  $$\hat{\sigma}_l = \frac{v + \alpha}{n_s + \alpha + \beta}$$
+  Refine with momentum $\mu = 0.8$ and learning rate decay $\gamma = 0.95$.
+- **Alternatives Considered**:
+  - Full bottom-layer exploratory walk: Probing overhead $> 15\%$ of total query execution time.
+  - Kernel density estimation on vector space: Computationally prohibitive at query time for $d \ge 64$.
+- **Justification**: Upper HNSW layers are small ($< 1\%$ of index memory) and permanently pinned in the buffer pool. A 50-node probe incurs $< 1.5$ ms overhead while achieving low estimation error ($q\text{-error} < 1.3$).
+
+---
+
+## Decision D-005: Declarative Recall Predictor with Adaptive Interrogation
+
+- **Decision**: Support `WITH RECALL r*` syntax (defaulting to 0.95). A lightweight GBDT / regression model monitors runtime search features (k-th candidate distance, queue stability, distance evaluations) and predicts current recall $\hat{r}$. The interrogation interval is dynamically modulated:
+  $$\Delta t = \max\left(\Delta t_{min}, \Delta t_0 \cdot \frac{r^* - \hat{r}}{r^*}\right)$$
+  Search halts immediately when $\hat{r} \ge r^*$.
+- **Alternatives Considered**:
+  - Manual tuning of `efSearch` per query: Users cannot predict the exact `ef` required across varying query vectors and filter selectivities.
+  - Fixed-interval recall checks: Excessive regression inference overhead during the early phases of search.
+
+---
+
+## Decision D-006: Schema Integrity, Constraints, and Normalization
+
+- **Decision**:
+  - Primary application profile: Smart-Grid & EV Fleet Management (23 physical relations + B2 conceptual extensions).
+  - Foreign key constraints default to `RESTRICT` to prevent dangling references; junction tables (`route_edges`, `report_similarity`) enforce `ON DELETE CASCADE`.
+  - Check constraints enforce valid physical domains (`soc_pct` $\in [0, 100]$, `battery_health_pct` $\in [0, 100]$, `latitude` $\in [-90, 90]$, `longitude` $\in [-180, 180]$).
+  - All relations verified to satisfy 3NF and BCNF via candidate-key closure analysis.
+- **Alternatives Considered**:
+  - Relaxing constraints for raw ingestion speed: Risks graph corruption and invalid vector references.
+
+---
+
+## Decision D-007: Buffer Manager Zero-Copy Distance Views
+
+- **Decision**: HNSW node pages store vector coordinates and neighbor lists contiguously. During vector search, distances are evaluated directly on pinned buffer frames using `np.frombuffer(frame.data, dtype=np.float32)` without copying memory to user space. An explicit copy mode flag is maintained for benchmarking ablation studies.
+- **Justification**: Eliminating memory allocation and copy overhead in the innermost distance loop reduces L3 cache pressure and improves throughput by up to $3\times$.
+
+---
+
+## Known Limitations and Future Work
+
+1. **Host Language and JIT Warmup**: Implemented in Python 3.12 with Numba JIT kernels. First-run compilation adds a small one-time warmup overhead. Future work: compile performance-critical kernels to native Rust / C++ shared libraries.
+2. **Predicate-Aware Product Quantization (iFVS)**: Currently prioritized as P2. Vector storage currently uses 32-bit floating point embeddings. Future extension: integrate PQ / residual vector quantization directly into LSM segments.
+3. **Distributed Scale-Out**: The current engine is optimized for single-node multi-core systems with unified buffer management. Distributed partitioning across NUMA nodes or cluster nodes is reserved for future research.

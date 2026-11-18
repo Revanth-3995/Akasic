@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""
+Akasic-Hybrid Unified Runner Script
+Usage:
+    python run.py setup
+    python run.py demo
+    python run.py test
+    python run.py bench [--quick | --full]
+    python run.py verify
+"""
+
+import sys
+import os
+import argparse
+import subprocess
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent
+VENV_PYTHON = ROOT_DIR / ".venv" / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
+PYTHON_EXE = str(VENV_PYTHON) if VENV_PYTHON.exists() else sys.executable
+
+
+def run_cmd(cmd: list[str], check: bool = True) -> int:
+    print(f"[RUN] {' '.join(cmd)}")
+    res = subprocess.run(cmd, cwd=str(ROOT_DIR))
+    if check and res.returncode != 0:
+        print(f"[ERROR] Command failed with exit code {res.returncode}")
+        sys.exit(res.returncode)
+    return res.returncode
+
+
+def cmd_setup():
+    print("=== Akasic-Hybrid Setup ===")
+    # Check dependencies
+    run_cmd([PYTHON_EXE, "-m", "pip", "install", "-r", "requirements.txt"])
+    # Verify Numba
+    try:
+        import numba
+        print(f"[OK] Numba installed version: {numba.__version__}")
+    except ImportError:
+        print("[WARN] Numba not installed or failed to import. Falling back to NumPy.")
+    print("[OK] Setup completed successfully.")
+
+
+def cmd_test():
+    print("=== Akasic-Hybrid Test Suite ===")
+    res = run_cmd([PYTHON_EXE, "-m", "pytest", "tests", "-v", "-m", "not slow"], check=False)
+    sys.exit(res)
+
+
+def cmd_bench(quick: bool = True):
+    print(f"=== Akasic-Hybrid Benchmarks ({'QUICK' if quick else 'FULL'}) ===")
+    from benchmarks.suite import run_benchmarks
+    run_benchmarks(quick=quick)
+
+
+def cmd_demo():
+    print("=== Akasic-Hybrid Demo Server ===")
+    # Ensure demo data exists
+    demo_db_path = ROOT_DIR / "data" / "demo_db"
+    if not demo_db_path.exists():
+        print("[INFO] Generating demo dataset...")
+        from akasic.datagen.ev_workload import generate_ev_workload
+        generate_ev_workload(preset="demo", output_dir=str(demo_db_path))
+    
+    # Launch uvicorn server
+    print("[INFO] Launching Akasic-Hybrid Interactive Web Dashboard...")
+    print("URL: http://127.0.0.1:8000")
+    run_cmd([PYTHON_EXE, "-m", "uvicorn", "akasic.api.server.app:app", "--host", "127.0.0.1", "--port", "8000"])
+
+
+def cmd_verify():
+    print("=== Akasic-Hybrid Verification Suite ===")
+    from scripts.verify_all import run_all_verification_gates
+    success = run_all_verification_gates()
+    sys.exit(0 if success else 1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Akasic-Hybrid Control Script")
+    subparsers = parser.add_subparsers(dest="command", help="Subcommand to run")
+
+    subparsers.add_parser("setup", help="Install dependencies and prepare environment")
+    subparsers.add_parser("demo", help="Generate demo data and launch web dashboard")
+    subparsers.add_parser("test", help="Execute unit and integration tests")
+    
+    bench_parser = subparsers.add_parser("bench", help="Run experimental benchmarks")
+    bench_parser.add_argument("--quick", action="store_true", default=True, help="Quick benchmark run (fewer reps)")
+    bench_parser.add_argument("--full", action="store_true", help="Full comprehensive benchmark run")
+
+    subparsers.add_parser("verify", help="Run all verification gates and print status table")
+
+    args = parser.parse_args()
+
+    if args.command == "setup":
+        cmd_setup()
+    elif args.command == "demo":
+        cmd_demo()
+    elif args.command == "test":
+        cmd_test()
+    elif args.command == "bench":
+        cmd_bench(quick=not args.full)
+    elif args.command == "verify":
+        cmd_verify()
+    else:
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    main()

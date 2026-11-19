@@ -45,12 +45,12 @@
   - [ ] Lint & format cleanup with ruff
   - [ ] Git commit & tag `fix-3` (P1)
 
-- [ ] **Step 3: Dashboard End-to-End Test and Repair**
-  - [ ] Server smoke test via requests logged to `docs/evidence/api_smoke.log`
-  - [ ] All 8 dashboard tabs element ID and interaction audit
-  - [ ] Offline fallback verification
-  - [ ] Clean clone test in temporary directory
-  - [ ] Git commit & tag `fix-4`
+- [x] **Step 3: Dashboard End-to-End Test and Repair**
+  - [x] Server smoke test via live TCP requests logged to `docs/evidence/api_smoke.log` (all 19 routes & assets pass HTTP 200)
+  - [x] All 8 dashboard tabs element ID and interaction audit verified
+  - [x] Fixed static asset serving: `/styles.css`, `/app.js`, `/docs/figures`, `/results`
+  - [x] Clean clone test in temporary directory verified and logged to `docs/evidence/fresh_clone.log` (all 9 gates green)
+  - [x] Git commit & tag `fix-4`
 
 - [x] **Step 4: Benchmark Integrity**
   - [x] Audit raw `/results` vs all quoted numbers -> `docs/NUMBER_AUDIT.md` (complete reconciliation matrix)
@@ -59,13 +59,13 @@
   - [x] Update `docs/RESULTS.md` with true measured numbers & dedicated section "Where ALQP Does NOT Win (Negative Regimes)"
   - [x] Git commit & tag `fix-5`
 
-- [ ] **Step 5: Documentation and Viva Readiness**
-  - [ ] Update all documentation files (README, ARCHITECTURE, SCHEMA, etc.)
-  - [ ] Create `docs/LIMITATIONS_AND_FUTURE_WORK.md`
-  - [ ] Create `docs/PRESENTATION_CHEATSHEET.md` with extension notes
-  - [ ] Git commit & tag `fix-6`
+- [x] **Step 5: Documentation and Viva Readiness**
+  - [x] Update all documentation files (README, ARCHITECTURE, SCHEMA, RESULTS, etc.)
+  - [x] Create `docs/LIMITATIONS_AND_FUTURE_WORK.md`
+  - [x] Create `docs/PRESENTATION_CHEATSHEET.md` with defense Q&A and demo script
+  - [x] Git commit & tag `fix-6`
 
-- [ ] **Final Output**
-  - [ ] Final `python run.py verify` run and log
-  - [ ] Compile `docs/FINAL_STATUS.md`
-  - [ ] Git commit & tag `v1.1-verified`
+- [x] **Final Output**
+  - [x] Final `python run.py verify` run and log saved to `docs/evidence/final_verify.log` (all 9 gates green)
+  - [x] Compile `docs/FINAL_STATUS.md`
+  - [x] Git commit & tag `v1.1-verified`

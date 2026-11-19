@@ -16,7 +16,7 @@ import numpy as np
 from akasic.catalog.entity_id import unpack_entity_id
 from akasic.catalog.schema import Catalog
 from akasic.storage.graph.delta import EdgeDeltaBuffer
-from akasic.storage.relational.store import RelationalTableStore
+from akasic.storage.relational.store import RelationalTableStore, IntegrityError
 from akasic.storage.vector.lsm import HNSWLSMTree
 from akasic.storage.wal.wal import WALManager, WALRecord
 
@@ -77,8 +77,12 @@ class RecoveryManager:
                 if store is not None:
                     if rec.op_type == "INSERT_REL":
                         row_data = rec.payload.get("row", {})
-                        store.insert(row_data, commit_ts=rec.commit_ts)
-                        replayed_count += 1
+                        try:
+                            store.insert(row_data, commit_ts=rec.commit_ts)
+                            replayed_count += 1
+                        except IntegrityError:
+                            # Idempotent replay: row already inserted or PK exists
+                            pass
             elif rec.store_tag == "GRAPH":
                 rel_name = rec.payload.get("rel_table") or (table_def.name if table_def else None)
                 delta = graph_deltas.get(rel_name) if rel_name else None

@@ -1,11 +1,11 @@
 {
-  "iterations": 8000,
+  "iterations": 15000,
   "vector_dim": 64,
-  "bytes_processed_mb": 1.95,
-  "zero_copy_latency_ms": 100.75,
-  "copy_mode_latency_ms": 127.83,
-  "zero_copy_throughput_gbps": 0.02,
-  "copy_mode_throughput_gbps": 0.01,
-  "copy_overhead_pct": 26.9,
-  "speedup_factor": 1.27
+  "bytes_processed_mb": 3.66,
+  "zero_copy_latency_ms": 86.0,
+  "copy_mode_latency_ms": 91.65,
+  "zero_copy_throughput_gbps": 0.04,
+  "copy_mode_throughput_gbps": 0.04,
+  "copy_overhead_pct": 6.6,
+  "speedup_factor": 1.07
 }

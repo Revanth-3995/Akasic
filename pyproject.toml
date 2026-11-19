@@ -49,9 +49,6 @@ include = ["akasic*"]
 line-length = 100
 target-version = "py312"
 
-[tool.ruff.lint]
-ignore = ["BLE001", "S110", "SIM115", "PLC0206", "SIM102", "PLW1510", "RUF059"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [

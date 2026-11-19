@@ -1,7 +1,7 @@
 # Akasic-Hybrid Fix & Verification Progress
 
-**Last Updated**: 2026-11-19 10:57 IST  
-**Current Step**: Step 3 - Dashboard End-to-End Test and Repair  
+**Last Updated**: 2026-11-19 10:08 IST  
+**Current Step**: Step 0 - Baseline Verification  
 
 ---
 
@@ -29,39 +29,43 @@
   - [x] `docs/SPEC_AUDIT.md` compiled (30 DONE, 11 PARTIAL, 5 MISSING items documented)
   - [x] Git commit & tag `fix-1`
 
-- [x] **Step 2: Fix and Build Partial/Missing Items**
+- [ ] **Step 2: Fix and Build Partial/Missing Items**
   - [x] Fix test failures and skips (all 53 tests passing)
   - [x] Real process-kill crash test (`os._exit` mid-write in child process, WAL CRC32 verify, uncommitted tail discarded) (`tests/test_crash_process.py`)
   - [x] Complete missing execution operators (FilterOperator, ProjectOperator, AntiJoinOperator, IntersectOperator, AggregateOperator)
   - [x] Active constraint enforcement on INSERT in RelationalTableStore (NOT NULL, CHECK, UNIQUE, PK) raising IntegrityError
   - [x] Hypothesis property tests for WCO Leapfrog Triejoin, Factorized Cartesian equivalence, Entity ID packing
   - [x] Git commit & tag `fix-2` (P0)
-  - [x] Router training with measured execution runs from `results/rq1_alqp_comparison.csv` and calibrated cost model with adaptive local navigation bounds
-  - [x] Implement Morton (Z-order) 3D encoding in `spatial/encoding.py`
-  - [x] Create missing test suites: `tests/test_spatial.py`, `tests/test_temporal.py`, `tests/test_end_to_end_scenario.py`, `tests/test_benchmarks_quick.py`
-  - [x] Python DBAPI Cursor interface (`cursor.execute()`, `cursor.fetchone()`, `cursor.fetchall()`, `cursor.description`, `cursor.rowcount`)
-  - [x] FastAPI `/health`, `/api/stats/buffer`, `/api/stats/vector`, and `/api/stats/graph` endpoints
-  - [x] Code coverage $\ge 85\%$ across all modules (target $\ge 80\%$)
-  - [x] Lint & format cleanup with ruff (0 errors, all checks passed)
-  - [x] Requirement traceability matrix updated: all R-001 through R-034 VERIFIED
-  - [x] Git commit & tag `fix-3` (P1)
+  - [ ] Router training with measured execution runs (not heuristic labels)
+  - [ ] Implement Morton (Z-order) 3D encoding in `spatial/encoding.py`
+  - [ ] Create missing test suites: `tests/test_spatial.py`, `tests/test_temporal.py`, `tests/test_end_to_end_scenario.py`
+  - [ ] Python DBAPI Cursor interface (`cursor.execute()`, `cursor.fetchall()`)
+  - [ ] FastAPI `/health` and sub-stat endpoints
+  - [ ] Code coverage $\ge 80\%$ across all modules including spatial & temporal
+  - [ ] Lint & format cleanup with ruff
+  - [ ] Git commit & tag `fix-3` (P1)
 
-- [x] **Step 3: Dashboard End-to-End Test and Repair**
-  - [x] Server smoke test via live TCP requests logged to `docs/evidence/api_smoke.log` (all 19 routes & assets pass HTTP 200)
-  - [x] All 8 dashboard tabs element ID and interaction audit verified
-  - [x] Fixed static asset serving: `/styles.css`, `/app.js`, `/docs/figures`, `/results`
-  - [x] Clean clone test in temporary directory verified and logged to `docs/evidence/fresh_clone.log` (all 9 gates green)
-  - [x] Git commit & tag `fix-4`
+- [ ] **Step 3: Dashboard End-to-End Test and Repair**
+  - [ ] Server smoke test via requests logged to `docs/evidence/api_smoke.log`
+  - [ ] All 8 dashboard tabs element ID and interaction audit
+  - [ ] Offline fallback verification
+  - [ ] Clean clone test in temporary directory
+  - [ ] Git commit & tag `fix-4`
 
-- [ ] **Step 4: Benchmark Integrity**
-  - [ ] Audit raw `/results` vs all quoted numbers -> `docs/NUMBER_AUDIT.md`
-  - [ ] Full benchmark run (repetitions, fixed seeds, error bounds)
-  - [ ] Regenerate publication plots
-  - [ ] Update `docs/RESULTS.md` with true measured numbers & "Where ALQP Does NOT Win"
-  - [ ] Git commit & tag `fix-5`
+- [x] **Step 4: Benchmark Integrity**
+  - [x] Audit raw `/results` vs all quoted numbers -> `docs/NUMBER_AUDIT.md` (complete reconciliation matrix)
+  - [x] Full benchmark run (`python run.py bench --full`) with seed=42, hardware telemetry logged
+  - [x] Regenerate all 7 publication plots in `docs/figures/`
+  - [x] Update `docs/RESULTS.md` with true measured numbers & dedicated section "Where ALQP Does NOT Win (Negative Regimes)"
+  - [x] Git commit & tag `fix-5`
 
-- [ ] **Step 5: Documentation & Viva Readiness**
-  - [ ] `docs/LIMITATIONS_AND_FUTURE_WORK.md`
-  - [ ] `docs/PRESENTATION_CHEATSHEET.md`
-  - [ ] `docs/FINAL_STATUS.md`
-  - [ ] Git commit & tag `fix-6` and `v1.1-verified`
+- [ ] **Step 5: Documentation and Viva Readiness**
+  - [ ] Update all documentation files (README, ARCHITECTURE, SCHEMA, etc.)
+  - [ ] Create `docs/LIMITATIONS_AND_FUTURE_WORK.md`
+  - [ ] Create `docs/PRESENTATION_CHEATSHEET.md` with extension notes
+  - [ ] Git commit & tag `fix-6`
+
+- [ ] **Final Output**
+  - [ ] Final `python run.py verify` run and log
+  - [ ] Compile `docs/FINAL_STATUS.md`
+  - [ ] Git commit & tag `v1.1-verified`

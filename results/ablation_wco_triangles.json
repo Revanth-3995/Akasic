@@ -1,34 +1,42 @@
 [
   {
-    "num_vertices": 30,
-    "num_edges": 117,
-    "triangles_found": 55,
-    "wco_latency_ms": 5.587,
-    "naive_latency_ms": 0.188,
-    "speedup_factor": 0.03
+    "num_vertices": 40,
+    "num_edges": 204,
+    "triangles_found": 137,
+    "wco_latency_ms": 7.806,
+    "naive_latency_ms": 0.381,
+    "speedup_factor": 0.05
   },
   {
-    "num_vertices": 60,
-    "num_edges": 450,
-    "triangles_found": 402,
-    "wco_latency_ms": 36.824,
-    "naive_latency_ms": 2.029,
-    "speedup_factor": 0.06
+    "num_vertices": 80,
+    "num_edges": 781,
+    "triangles_found": 869,
+    "wco_latency_ms": 45.539,
+    "naive_latency_ms": 2.173,
+    "speedup_factor": 0.05
   },
   {
-    "num_vertices": 100,
-    "num_edges": 1187,
-    "triangles_found": 1673,
-    "wco_latency_ms": 155.66,
-    "naive_latency_ms": 5.025,
-    "speedup_factor": 0.03
+    "num_vertices": 140,
+    "num_edges": 2315,
+    "triangles_found": 4572,
+    "wco_latency_ms": 202.65,
+    "naive_latency_ms": 10.994,
+    "speedup_factor": 0.05
   },
   {
-    "num_vertices": 160,
-    "num_edges": 3052,
-    "triangles_found": 6984,
-    "wco_latency_ms": 640.376,
-    "naive_latency_ms": 21.067,
-    "speedup_factor": 0.03
+    "num_vertices": 220,
+    "num_edges": 5761,
+    "triangles_found": 17848,
+    "wco_latency_ms": 1058.38,
+    "naive_latency_ms": 53.035,
+    "speedup_factor": 0.05
+  },
+  {
+    "num_vertices": 300,
+    "num_edges": 10726,
+    "triangles_found": 45593,
+    "wco_latency_ms": 2231.78,
+    "naive_latency_ms": 116.915,
+    "speedup_factor": 0.05
   }
 ]

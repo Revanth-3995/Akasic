@@ -9,7 +9,7 @@
   "cpu": {
     "physical_cores": 10,
     "logical_cores": 12,
-    "current_freq_mhz": 1700.0,
+    "current_freq_mhz": 1457.0,
     "min_freq_mhz": 0.0,
     "max_freq_mhz": 1700.0,
     "simd_features": []
@@ -17,8 +17,8 @@
   "memory": {
     "total_bytes": 16890978304,
     "total_gb": 15.73,
-    "available_gb": 6.41,
-    "ram_used_pct": 59.2
+    "available_gb": 6.34,
+    "ram_used_pct": 59.7
   },
   "python": {
     "version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",

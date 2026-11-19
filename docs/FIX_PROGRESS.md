@@ -18,16 +18,16 @@
   - [x] 0.3 `docs/VERIFICATION_REPORT.md` compiled
   - [x] Git commit & tag `fix-0`
 
-- [ ] **Step 1: Spec-Compliance Audit**
-  - [ ] Audit Storage (64-bit ID, row groups, MVCC, CSR, HNSW-LSM, WAL, Buffer Manager, Crash tests)
-  - [ ] Audit Execution (Vectorized ops, WCO join, Factorized tree, SIP, Strategies A/B/C)
-  - [ ] Audit Planner (Cost model, ECQO, GLS, GBDT router, Declarative recall, EXPLAIN)
-  - [ ] Audit Language/API (DDL/DML, Hybrid SQL/Cypher, Python DBAPI, CLI, FastAPI)
-  - [ ] Audit Schema/Data (23 relations + sys_* views, constraints enforcement, normal forms)
-  - [ ] Audit Spatial/Temporal (Z-order/Hilbert, Haversine, sliding windows, predictive safety)
-  - [ ] Audit Dashboard/Docs (All 8 tabs, ER diagrams, traceability)
-  - [ ] `docs/SPEC_AUDIT.md` compiled
-  - [ ] Git commit & tag `fix-1`
+- [x] **Step 1: Spec-Compliance Audit**
+  - [x] Audit Storage (64-bit ID, row groups, MVCC, CSR, HNSW-LSM, WAL, Buffer Manager, Crash tests)
+  - [x] Audit Execution (Vectorized ops, WCO join, Factorized tree, SIP, Strategies A/B/C)
+  - [x] Audit Planner (Cost model, ECQO, GLS, GBDT router, Declarative recall, EXPLAIN)
+  - [x] Audit Language/API (DDL/DML, Hybrid SQL/Cypher, Python DBAPI, CLI, FastAPI)
+  - [x] Audit Schema/Data (23 relations + sys_* views, constraints enforcement, normal forms)
+  - [x] Audit Spatial/Temporal (Z-order/Hilbert, Haversine, sliding windows, predictive safety)
+  - [x] Audit Dashboard/Docs (All 8 tabs, ER diagrams, traceability)
+  - [x] `docs/SPEC_AUDIT.md` compiled (30 DONE, 11 PARTIAL, 5 MISSING items documented)
+  - [x] Git commit & tag `fix-1`
 
 - [ ] **Step 2: Fix and Build Partial/Missing Items**
   - [ ] Fix test failures and skips

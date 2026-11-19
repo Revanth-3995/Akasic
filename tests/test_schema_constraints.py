@@ -36,3 +36,50 @@ def test_ev_schema_invariants():
             assert total_vecs == rep_store.total_rows
         finally:
             conn.close()
+
+
+def test_relational_store_integrity_constraints():
+    from akasic.catalog.schema import TableDef, ColumnDef
+    from akasic.storage.relational.store import RelationalTableStore, IntegrityError
+
+    cols = {
+        "id": ColumnDef(name="id", data_type="int64", is_pk=True),
+        "username": ColumnDef(name="username", data_type="string", nullable=False, is_unique=True),
+        "battery_soc": ColumnDef(
+            name="battery_soc",
+            data_type="float32",
+            nullable=False,
+            check_expr="battery_soc >= 0.0 AND battery_soc <= 1.0",
+        ),
+    }
+    t_def = TableDef(table_id=10, name="users_test", columns=cols, primary_key=["id"])
+    store = RelationalTableStore(t_def)
+
+    # Valid insert
+    store.insert({"id": 1, "username": "alice", "battery_soc": 0.85})
+    assert store.total_rows == 1
+
+    # Invariant 1: Duplicate primary key must raise IntegrityError
+    with pytest.raises(IntegrityError, match="PRIMARY KEY constraint failed"):
+        store.insert({"id": 1, "username": "bob", "battery_soc": 0.50})
+
+    # Invariant 2: NOT NULL column missing / None must raise IntegrityError
+    with pytest.raises(IntegrityError, match="NOT NULL constraint failed"):
+        store.insert({"id": 2, "username": None, "battery_soc": 0.50})
+
+    # Invariant 3: UNIQUE column duplicate must raise IntegrityError
+    with pytest.raises(IntegrityError, match="UNIQUE constraint failed"):
+        store.insert({"id": 3, "username": "alice", "battery_soc": 0.50})
+
+    # Invariant 4: CHECK constraint violated (battery_soc > 1.0) must raise IntegrityError
+    with pytest.raises(IntegrityError, match="CHECK constraint failed"):
+        store.insert({"id": 4, "username": "charlie", "battery_soc": 1.50})
+
+    # Invariant 5: CHECK constraint violated (battery_soc < 0.0) must raise IntegrityError
+    with pytest.raises(IntegrityError, match="CHECK constraint failed"):
+        store.insert({"id": 5, "username": "david", "battery_soc": -0.20})
+
+    # Valid insert should succeed
+    store.insert({"id": 6, "username": "eve", "battery_soc": 0.0})
+    assert store.total_rows == 2
+

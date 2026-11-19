@@ -67,16 +67,21 @@ class RecoveryManager:
 
             table_id, offset = unpack_entity_id(rec.entity_id) if rec.entity_id != 0 else (0, 0)
             table_def = self.catalog.get_table(table_id)
+            tbl_name = rec.payload.get("table")
+            if not table_def and tbl_name:
+                table_def = self.catalog.get_table(tbl_name)
 
-            if rec.store_tag == "REL" and table_def is not None:
-                store = relational_stores.get(table_def.name)
+            if rec.store_tag == "REL":
+                target_table = tbl_name or (table_def.name if table_def else None)
+                store = relational_stores.get(target_table) if target_table else None
                 if store is not None:
                     if rec.op_type == "INSERT_REL":
                         row_data = rec.payload.get("row", {})
                         store.insert(row_data, commit_ts=rec.commit_ts)
                         replayed_count += 1
-            elif rec.store_tag == "GRAPH" and table_def is not None:
-                delta = graph_deltas.get(table_def.name)
+            elif rec.store_tag == "GRAPH":
+                rel_name = rec.payload.get("rel_table") or (table_def.name if table_def else None)
+                delta = graph_deltas.get(rel_name) if rel_name else None
                 if delta is not None and rec.op_type == "INSERT_EDGE":
                     src = rec.payload.get("src", 0)
                     dst = rec.payload.get("dst", 0)
@@ -85,8 +90,8 @@ class RecoveryManager:
                     delta.insert_edge(e_id, src, dst, props=props, commit_ts=rec.commit_ts)
                     replayed_count += 1
             elif rec.store_tag == "VEC":
-                idx_name = rec.payload.get("index_name")
-                tree = vector_trees.get(idx_name)
+                idx_name = rec.payload.get("index_name") or rec.payload.get("index")
+                tree = vector_trees.get(idx_name) if idx_name else None
                 if tree is not None:
                     if rec.op_type == "INSERT_VEC":
                         vec = np.array(rec.payload.get("vector"), dtype=np.float32)

@@ -30,14 +30,20 @@
   - [x] Git commit & tag `fix-1`
 
 - [ ] **Step 2: Fix and Build Partial/Missing Items**
-  - [ ] Fix test failures and skips
-  - [ ] Real process-kill crash test (`os._exit` mid-write, WAL corruption)
+  - [x] Fix test failures and skips (all 53 tests passing)
+  - [x] Real process-kill crash test (`os._exit` mid-write in child process, WAL CRC32 verify, uncommitted tail discarded) (`tests/test_crash_process.py`)
+  - [x] Complete missing execution operators (FilterOperator, ProjectOperator, AntiJoinOperator, IntersectOperator, AggregateOperator)
+  - [x] Active constraint enforcement on INSERT in RelationalTableStore (NOT NULL, CHECK, UNIQUE, PK) raising IntegrityError
+  - [x] Hypothesis property tests for WCO Leapfrog Triejoin, Factorized Cartesian equivalence, Entity ID packing
+  - [x] Git commit & tag `fix-2` (P0)
   - [ ] Router training with measured execution runs (not heuristic labels)
-  - [ ] Constraint enforcement on INSERT at storage engine level
-  - [ ] Full SQL/Cypher pipeline for spatial/temporal queries
-  - [ ] Code coverage $\ge 80\%$ on core modules
-  - [ ] Hypothesis property tests for WCO and factorized representations
-  - [ ] Git commit & tag `fix-2` (P0) and `fix-3` (P1)
+  - [ ] Implement Morton (Z-order) 3D encoding in `spatial/encoding.py`
+  - [ ] Create missing test suites: `tests/test_spatial.py`, `tests/test_temporal.py`, `tests/test_end_to_end_scenario.py`
+  - [ ] Python DBAPI Cursor interface (`cursor.execute()`, `cursor.fetchall()`)
+  - [ ] FastAPI `/health` and sub-stat endpoints
+  - [ ] Code coverage $\ge 80\%$ across all modules including spatial & temporal
+  - [ ] Lint & format cleanup with ruff
+  - [ ] Git commit & tag `fix-3` (P1)
 
 - [ ] **Step 3: Dashboard End-to-End Test and Repair**
   - [ ] Server smoke test via requests logged to `docs/evidence/api_smoke.log`

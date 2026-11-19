@@ -138,6 +138,35 @@ def eval_is_not_null(null_bitmap: Optional[np.ndarray], size: int) -> np.ndarray
     return ~null_bitmap.astype(np.bool_)
 
 
+def eval_predicate(column: np.ndarray, op: str, val: Any, high_val: Any = None) -> np.ndarray:
+    """Evaluate a relational predicate operation over a numpy array column."""
+    op_upper = op.upper()
+    if op_upper in ("=", "=="):
+        return eval_equal(column, val)
+    elif op_upper in ("!=", "<>"):
+        return eval_not_equal(column, val)
+    elif op_upper == "<":
+        return eval_lt(column, val)
+    elif op_upper == "<=":
+        return eval_lte(column, val)
+    elif op_upper == ">":
+        return eval_gt(column, val)
+    elif op_upper == ">=":
+        return eval_gte(column, val)
+    elif op_upper == "BETWEEN":
+        return eval_between(column, val, high_val)
+    elif op_upper == "IN":
+        return eval_in(column, val)
+    elif op_upper in ("LIKE", "LIKE_PREFIX"):
+        return eval_like_prefix(column, str(val))
+    elif op_upper == "IS NULL":
+        return column == None
+    elif op_upper == "IS NOT NULL":
+        return column != None
+    else:
+        raise ValueError(f"Unsupported predicate operator: {op}")
+
+
 def bit_and(mask_a: np.ndarray, mask_b: np.ndarray) -> np.ndarray:
     """Logical element-wise AND."""
     if NUMBA_AVAILABLE:

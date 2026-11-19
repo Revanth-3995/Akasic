@@ -14,6 +14,7 @@ from akasic.catalog.entity_id import (
     MAX_OFFSET,
 )
 from akasic.catalog.schema import Catalog, ColumnDef, VectorIndexDef
+from hypothesis import given, strategies as st, settings
 
 
 def test_entity_id_pack_unpack_scalar():
@@ -109,4 +110,17 @@ def test_catalog_lifecycle():
         assert cat_loaded.get_table(1).name == "vehicles"
         assert cat_loaded.get_table("road_edges").is_relationship
         assert "vehicle_embeddings" in cat_loaded.vector_indexes
+
+
+@settings(max_examples=100, deadline=None)
+@given(
+    t_id=st.integers(min_value=0, max_value=MAX_TABLE_ID),
+    offset=st.integers(min_value=0, max_value=MAX_OFFSET),
+)
+def test_entity_id_hypothesis_roundtrip(t_id, offset):
+    eid = pack_entity_id(t_id, offset)
+    assert entity_table_id(eid) == t_id
+    assert entity_offset(eid) == offset
+    assert unpack_entity_id(eid) == (t_id, offset)
+
 

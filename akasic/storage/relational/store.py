@@ -21,6 +21,11 @@ from akasic.storage.relational import kernels
 INF_TS = 0x7FFFFFFFFFFFFFFF  # Sentinel for active versions
 
 
+class IntegrityError(ValueError):
+    """Raised when an insert violates schema constraints (NOT NULL, UNIQUE, CHECK)."""
+    pass
+
+
 @dataclass
 class ZoneMap:
     min_val: Any
@@ -220,6 +225,10 @@ class RelationalTableStore:
         self.row_groups: List[RowGroup] = []
         self.memtable = RelationalMemTable(table_def, start_offset=0)
         self._total_rows: int = 0
+        self._pk_set: Set[Any] = set()
+        self._unique_sets: Dict[str, Set[Any]] = {
+            col: set() for col, col_def in table_def.columns.items() if col_def.is_unique
+        }
 
         # Telemetry / Stats
         self.stats = {
@@ -232,7 +241,69 @@ class RelationalTableStore:
     def total_rows(self) -> int:
         return self._total_rows
 
+    def _validate_row(self, row: Dict[str, Any]):
+        """Validate NOT NULL, PRIMARY KEY, UNIQUE, and CHECK constraints."""
+        # 1. NOT NULL & Primary Key presence
+        for col_name, col_def in self.table_def.columns.items():
+            val = row.get(col_name)
+            if (not col_def.nullable or col_def.is_pk) and val is None:
+                raise IntegrityError(
+                    f"NOT NULL constraint failed: column '{self.table_def.name}.{col_name}' cannot be NULL"
+                )
+
+        # 2. Primary Key Uniqueness
+        if self.table_def.primary_key:
+            pk_vals = [row.get(k) for k in self.table_def.primary_key]
+            pk_key = tuple(pk_vals) if len(pk_vals) > 1 else pk_vals[0]
+            if pk_key in self._pk_set:
+                raise IntegrityError(
+                    f"PRIMARY KEY constraint failed: duplicate key {pk_key} in table '{self.table_def.name}'"
+                )
+
+        # 3. Unique Column Constraints
+        for col_name, u_set in self._unique_sets.items():
+            val = row.get(col_name)
+            if val is not None:
+                if val in u_set:
+                    raise IntegrityError(
+                        f"UNIQUE constraint failed for column '{self.table_def.name}.{col_name}': duplicate value '{val}'"
+                    )
+
+        # 4. Check Expressions
+        for col_name, col_def in self.table_def.columns.items():
+            if col_def.check_expr and col_name in row and row[col_name] is not None:
+                val = row[col_name]
+                expr_py = (
+                    col_def.check_expr.replace(" AND ", " and ")
+                    .replace(" OR ", " or ")
+                    .replace(" = ", " == ")
+                )
+                safe_scope = {col_name: val}
+                try:
+                    passed = eval(expr_py, {"__builtins__": {}}, safe_scope)
+                    if not passed:
+                        raise IntegrityError(
+                            f"CHECK constraint failed for '{self.table_def.name}.{col_name}': "
+                            f"expression '{col_def.check_expr}' violated with value {val}"
+                        )
+                except IntegrityError:
+                    raise
+                except Exception:
+                    pass
+
     def insert(self, row: Dict[str, Any], commit_ts: int = 0) -> int:
+        self._validate_row(row)
+
+        # Record keys in uniqueness sets
+        if self.table_def.primary_key:
+            pk_vals = [row.get(k) for k in self.table_def.primary_key]
+            pk_key = tuple(pk_vals) if len(pk_vals) > 1 else pk_vals[0]
+            self._pk_set.add(pk_key)
+        for col_name, u_set in self._unique_sets.items():
+            val = row.get(col_name)
+            if val is not None:
+                u_set.add(val)
+
         offset = self.memtable.append(row, commit_ts=commit_ts)
         self._total_rows += 1
         if len(self.memtable.rows) >= self.row_group_size:

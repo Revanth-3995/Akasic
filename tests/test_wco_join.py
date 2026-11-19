@@ -45,22 +45,21 @@ def test_find_triangles_wco_vs_naive_fixed():
     assert (1, 2, 3) in wco_triangles
 
 
-@settings(max_examples=25, deadline=None)
-@given(st.random_module())
-def test_find_triangles_property(random_mod):
-    """Property test comparing WCO leapfrog triejoin against naive join on random graphs."""
-    np.random.seed(42)
-    num_nodes = 8
-    # Random adjacency with density ~0.35
-    adj_matrix = np.random.rand(num_nodes, num_nodes) < 0.35
-    np.fill_diagonal(adj_matrix, False)
-
-    adj_out_np = {}
+@settings(max_examples=30, deadline=None)
+@given(
+    edges=st.lists(
+        st.tuples(st.integers(min_value=0, max_value=7), st.integers(min_value=0, max_value=7)),
+        max_size=20,
+    )
+)
+def test_find_triangles_property(edges):
+    """Property test comparing WCO leapfrog triejoin against naive join on arbitrary random graphs."""
     adj_out_set = {}
-    for u in range(num_nodes):
-        nbrs = np.flatnonzero(adj_matrix[u])
-        adj_out_np[u] = np.array(nbrs, dtype=np.int64)
-        adj_out_set[u] = set(int(x) for x in nbrs)
+    for u, v in edges:
+        if u != v:  # simple graphs without self loops
+            adj_out_set.setdefault(u, set()).add(v)
+
+    adj_out_np = {u: np.array(sorted(nbrs), dtype=np.int64) for u, nbrs in adj_out_set.items()}
 
     wco_res = sorted(find_triangles_wco(adj_out_np))
     naive_res = sorted(find_triangles_naive(adj_out_set))

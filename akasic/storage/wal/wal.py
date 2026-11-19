@@ -85,9 +85,10 @@ class WALManager:
         serialized = json.dumps(asdict(rec)).encode("utf-8")
         header = struct.pack(">I", len(serialized))
         self._file_handle.write(header + serialized)
+        self._file_handle.flush()
 
         if self.fsync_on_commit and op_type in ("COMMIT", "CHECKPOINT"):
-            self.flush()
+            os.fsync(self._file_handle.fileno())
 
         return rec
 

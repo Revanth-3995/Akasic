@@ -1,4 +1,5 @@
 import pytest
+from hypothesis import given, strategies as st, settings
 from akasic.execution.factorized.tree import FactorizedNode
 
 
@@ -46,4 +47,27 @@ def test_factorized_representation_compression_and_equivalence():
 
     assert flat_rows[-1]["telemetry_id"] == 19
     assert flat_rows[-1]["report_id"] == 1019
+
+
+@settings(max_examples=30, deadline=None)
+@given(
+    n_a=st.integers(min_value=1, max_value=8),
+    n_b=st.integers(min_value=1, max_value=8),
+)
+def test_factorized_unroll_equals_cartesian_product_property(n_a, n_b):
+    root = FactorizedNode(key_col="root_id", key_val=99)
+    for i in range(n_a):
+        root.add_child("branch_a", FactorizedNode(key_col="a_id", key_val=i))
+    for j in range(n_b):
+        root.add_child("branch_b", FactorizedNode(key_col="b_id", key_val=j))
+
+    expected_tuples = n_a * n_b
+    assert root.count_flat_tuples() == expected_tuples
+    unrolled = root.unroll_tuples()
+    assert len(unrolled) == expected_tuples
+
+    # Check that every pair (i, j) exists exactly once
+    pairs = {(r["a_id"], r["b_id"]) for r in unrolled}
+    assert len(pairs) == expected_tuples
+
 

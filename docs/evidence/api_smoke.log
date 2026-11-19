@@ -1,0 +1,324 @@
+# Akasic-Hybrid API Smoke Test Verification Log
+# Timestamp: 2026-11-19 11:04:21
+
+[
+  {
+    "timestamp": "2026-11-19 11:04:19",
+    "method": "GET",
+    "endpoint": "/health",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "status": "healthy",
+      "engine": "Akasic-Hybrid",
+      "version": "0.1.0",
+      "timestamp": 1795066459.608208
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "GET",
+    "endpoint": "/stats",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "status": "online",
+      "wal_lsn": 460,
+      "active_transactions": 0,
+      "tables": {
+        "test_api_vehicles": 5,
+        "smoke_live_nodes": 2,
+        "regions": 4,
+        "road_nodes": 20,
+        "fleets": 4,
+        "vehicles": 50,
+        "charging_stations": 5,
+        "weather_events": 4,
+        "telemetry_readings": 0,
+        "maintenance_reports": 60
+      },
+      "vector_indexes": {
+        "vehicle_embeddings": {
+          "memtable_count": 50,
+          "segments_count": 0,
+          "total_vectors": 50,
+          "total_tombstones": 0
+        },
+        "report_embeddings": {
+          "memtable_count": 60,
+          "segments_count": 0,
+          "total_vectors": 60,
+          "total_tombstones": 0
+        }
+      },
+      "buffer_manager": {
+        "page_hits": 0,
+        "page_misses": 0,
+        "evictions": 0,
+        "bytes_read": 0,
+        "bytes_written": 0,
+        "hit_rate": 1.0,
+        "pool_size_frames": 512,
+        "allocated_pages": 0
+      },
+      "hardware": {
+        "l3_saturation": 0.35819999999999996,
+        "mem_bandwidth_gbps": 20.5225,
+        "ram_used_pct": 59.7
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "GET",
+    "endpoint": "/api/stats/buffer",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "hit_rate": 1.0,
+      "pool_size_frames": 512,
+      "allocated_pages": 0,
+      "stats": {
+        "page_hits": 0,
+        "page_misses": 0,
+        "evictions": 0,
+        "bytes_read": 0,
+        "bytes_written": 0
+      },
+      "frames": []
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "GET",
+    "endpoint": "/api/stats/vector",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "vector_indexes": {
+        "vehicle_embeddings": {
+          "dim": 64,
+          "metric": "cosine",
+          "memtable_vectors": 50,
+          "segments_count": 0,
+          "total_tombstones": 0,
+          "segments": []
+        },
+        "report_embeddings": {
+          "dim": 64,
+          "metric": "cosine",
+          "memtable_vectors": 60,
+          "segments_count": 0,
+          "total_tombstones": 0,
+          "segments": []
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "GET",
+    "endpoint": "/api/stats/graph",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "graph_topology": {
+        "road_edges": {
+          "num_nodes": 20,
+          "static_edges": 94,
+          "delta_edges": 0
+        }
+      }
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "GET",
+    "endpoint": "/schema",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "num_tables": 11
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "GET",
+    "endpoint": "/telemetry",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "num_plans": 0
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "POST",
+    "endpoint": "/query [CREATE TABLE]",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "status": "success",
+      "columns": [
+        "status"
+      ],
+      "rows": [
+        {
+          "status": "Table smoke_live_nodes already exists"
+        }
+      ],
+      "total_count": 1,
+      "execution_time_ms": 0.0,
+      "explain_output": null
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "POST",
+    "endpoint": "/query [INSERT]",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "status": "success",
+      "columns": [
+        "entity_id",
+        "offset"
+      ],
+      "rows": [
+        {
+          "entity_id": 562949953421314,
+          "offset": 2
+        }
+      ],
+      "total_count": 1,
+      "execution_time_ms": 26.09680000023218,
+      "explain_output": null
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:20",
+    "method": "POST",
+    "endpoint": "/query [SELECT]",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "rows_returned": 3
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "POST",
+    "endpoint": "/explain",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "has_report": true
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "POST",
+    "endpoint": "/checkpoint",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "status": "checkpoint_flushed",
+      "checkpoint_lsn": 463
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "POST",
+    "endpoint": "/compact",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "status": "compaction_complete",
+      "jobs": []
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "GET",
+    "endpoint": "/api/scenarios/predictive_safety",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "recs": 5
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "GET",
+    "endpoint": "/ (Dashboard Index)",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": "HTML page served"
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "GET",
+    "endpoint": "/styles.css",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": "CSS stylesheet served"
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "GET",
+    "endpoint": "/app.js",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": "JS controller served"
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "POST",
+    "endpoint": "/v1/query",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": {
+      "status": "success",
+      "columns": [
+        "id",
+        "_offset"
+      ],
+      "rows": [
+        {
+          "id": 6277431,
+          "_offset": 1
+        }
+      ],
+      "total_count": 1,
+      "execution_time_ms": 3.383100000064587,
+      "explain_output": null
+    }
+  },
+  {
+    "timestamp": "2026-11-19 11:04:21",
+    "method": "GET",
+    "endpoint": "/docs/figures/er_diagram.png",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": "ER diagram image served"
+  }
+]

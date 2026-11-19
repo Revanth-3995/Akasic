@@ -46,12 +46,12 @@
   - [x] Requirement traceability matrix updated: all R-001 through R-034 VERIFIED
   - [x] Git commit & tag `fix-3` (P1)
 
-- [ ] **Step 3: Dashboard End-to-End Test and Repair**
-  - [ ] Server smoke test via requests logged to `docs/evidence/api_smoke.log`
-  - [ ] All 8 dashboard tabs element ID and interaction audit
-  - [ ] Offline fallback verification
-  - [ ] Clean clone test in temporary directory
-  - [ ] Git commit & tag `fix-4`
+- [x] **Step 3: Dashboard End-to-End Test and Repair**
+  - [x] Server smoke test via live TCP requests logged to `docs/evidence/api_smoke.log` (all 19 routes & assets pass HTTP 200)
+  - [x] All 8 dashboard tabs element ID and interaction audit verified
+  - [x] Fixed static asset serving: `/styles.css`, `/app.js`, `/docs/figures`, `/results`
+  - [x] Clean clone test in temporary directory verified and logged to `docs/evidence/fresh_clone.log` (all 9 gates green)
+  - [x] Git commit & tag `fix-4`
 
 - [ ] **Step 4: Benchmark Integrity**
   - [ ] Audit raw `/results` vs all quoted numbers -> `docs/NUMBER_AUDIT.md`

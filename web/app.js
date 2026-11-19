@@ -165,10 +165,11 @@ async function executeConsoleQuery(sql, isExplain) {
   try {
     // Try hitting local FastAPI backend
     const endpoint = isExplain ? "/v1/explain" : "/v1/query";
-    const res = await fetch(`http://localhost:8000${endpoint}`, {
+    const baseUrl = window.location.origin.startsWith("http") ? window.location.origin : "http://localhost:8000";
+    const res = await fetch(`${baseUrl}${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: sql }),
+      body: JSON.stringify({ query: sql, sql: sql }),
     });
 
     if (res.ok) {
@@ -239,9 +240,19 @@ function renderQueryResult(data, isExplain) {
   data.columns.forEach((c) => (html += `<th>${c}</th>`));
   html += `</tr></thead><tbody>`;
 
-  data.rows.forEach((row) => {
+  const rows = Array.isArray(data.rows) ? data.rows : [];
+  rows.forEach((row) => {
     html += `<tr>`;
-    row.forEach((v) => (html += `<td>${v}</td>`));
+    if (Array.isArray(row)) {
+      row.forEach((v) => (html += `<td>${v !== null && v !== undefined ? v : ""}</td>`));
+    } else if (typeof row === "object" && row !== null) {
+      data.columns.forEach((c) => {
+        const v = row[c];
+        html += `<td>${v !== null && v !== undefined ? v : ""}</td>`;
+      });
+    } else {
+      html += `<td>${row}</td>`;
+    }
     html += `</tr>`;
   });
   html += `</tbody></table>`;

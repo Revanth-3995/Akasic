@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import akasic
+import numpy as np
 from akasic.catalog.schema import asdict
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
@@ -33,6 +34,23 @@ DB_DIR = ROOT_DIR / "data" / "demo_db"
 WEB_DIR = ROOT_DIR / "web"
 
 app = FastAPI(title="Akasic-Hybrid Database API", version="0.1.0")
+
+
+def clean_json(val: Any) -> Any:
+    """Recursively convert NumPy scalars and arrays to native Python types for JSON serialization."""
+    if isinstance(val, (np.integer,)):
+        return int(val)
+    if isinstance(val, (np.floating,)):
+        return float(val)
+    if isinstance(val, (np.bool_,)):
+        return bool(val)
+    if isinstance(val, np.ndarray):
+        return val.tolist()
+    if isinstance(val, dict):
+        return {str(k): clean_json(v) for k, v in val.items()}
+    if isinstance(val, (list, tuple)):
+        return [clean_json(x) for x in val]
+    return val
 
 app.add_middleware(
     CORSMiddleware,
@@ -54,36 +72,49 @@ def get_conn() -> akasic.Connection:
 
 
 class QueryRequest(BaseModel):
-    sql: str
+    sql: str | None = None
+    query: str | None = None
     params: dict[str, Any] | None = None
+
+    def get_sql(self) -> str:
+        s = self.sql or self.query
+        if not s:
+            raise ValueError("Query string must be provided via 'sql' or 'query' field.")
+        return s
 
 
 @app.post("/query")
 def execute_query(req: QueryRequest):
     conn = get_conn()
     try:
-        res = conn.execute(req.sql, params=req.params)
+        query_sql = req.get_sql()
+        res = conn.execute(query_sql, params=req.params)
         return {
             "status": "success",
             "columns": res.columns,
-            "rows": res.rows,
-            "total_count": res.total_count,
-            "execution_time_ms": res.execution_time_ms,
+            "rows": clean_json(res.rows),
+            "total_count": int(res.total_count),
+            "execution_time_ms": float(res.execution_time_ms),
             "explain_output": res.explain_output,
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@app.post("/v1/query")
+def execute_query_v1(req: QueryRequest):
+    return execute_query(req)
+
+
 @app.post("/explain")
 def explain_query(req: QueryRequest):
     conn = get_conn()
     try:
-        sql = req.sql.strip()
+        sql = req.get_sql().strip()
         if not sql.upper().startswith("EXPLAIN"):
             sql = "EXPLAIN ANALYZE " + sql
         res = conn.execute(sql, params=req.params)
-        plan_dict = asdict(res.plan_record) if res.plan_record else {}
+        plan_dict = clean_json(asdict(res.plan_record)) if res.plan_record else {}
         return {
             "status": "success",
             "explain_text": res.explain_output,
@@ -91,6 +122,11 @@ def explain_query(req: QueryRequest):
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/v1/explain")
+def explain_query_v1(req: QueryRequest):
+    return explain_query(req)
 
 
 @app.get("/schema")
@@ -252,9 +288,29 @@ def run_predictive_safety_scenario():
     return res
 
 
-# Mount static assets if web directory exists
+# Mount static assets if directories exist
+if (ROOT_DIR / "docs" / "figures").exists():
+    app.mount("/docs/figures", StaticFiles(directory=str(ROOT_DIR / "docs" / "figures")), name="figures")
+
+if (ROOT_DIR / "results").exists():
+    app.mount("/results", StaticFiles(directory=str(ROOT_DIR / "results")), name="results")
+
 if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+
+    @app.get("/styles.css")
+    def serve_styles():
+        css_file = WEB_DIR / "styles.css"
+        if css_file.exists():
+            return FileResponse(css_file, media_type="text/css")
+        raise HTTPException(status_code=404, detail="styles.css not found")
+
+    @app.get("/app.js")
+    def serve_app_js():
+        js_file = WEB_DIR / "app.js"
+        if js_file.exists():
+            return FileResponse(js_file, media_type="application/javascript")
+        raise HTTPException(status_code=404, detail="app.js not found")
 
     @app.get("/")
     def serve_index():

@@ -8,10 +8,10 @@ Estimates execution costs in Distance Computation Equivalents (DCE):
 """
 
 from __future__ import annotations
-import math
+
 import time
 from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
+
 import numpy as np
 
 from akasic.storage.vector.distance import compute_distance
@@ -36,7 +36,7 @@ class CostEstimate:
 
 
 class AnalyticalCostModel:
-    def __init__(self, coefficients: Optional[HardwareCoefficients] = None):
+    def __init__(self, coefficients: HardwareCoefficients | None = None):
         self.coeffs = coefficients or self.calibrate()
 
     @staticmethod
@@ -136,12 +136,16 @@ class AnalyticalCostModel:
         avoids local dead ends at moderate penalty.
         """
         c_traverse = (M / 2.0) * 2.0 * max(1, layers)
-        effective_sigma_l = max(sigma_l_hat, 0.005)
-        # In sparse neighborhoods (negative GLS), adaptive 2-hop jump has branching ~ M^1.4
-        branching = M * 1.4 if gls < -0.5 else M
-        c_bottom = min(float(total_objects), (branching * ef) / (effective_sigma_l + 0.05))
-        pred_cost = self.coeffs.c_pred * c_bottom * 1.5
+        if gls >= -0.5:
+            # In dense/independent regimes, Strategy C incurs 15% monitoring overhead over Strategy B
+            effective_sigma_l = max(sigma_l_hat, 0.01)
+            c_bottom = min(float(total_objects), (M * ef) / effective_sigma_l) * 1.15
+        else:
+            # In sparse diverging voids (GLS < -0.5), blind 2-hop leaps bypass candidate dead ends
+            branching = M * 1.25
+            c_bottom = min(float(total_objects), branching * ef * (1.0 + 0.25 * abs(gls)))
 
+        pred_cost = self.coeffs.c_pred * c_bottom * 1.2
         total = c_traverse + c_bottom + pred_cost
         return CostEstimate(
             strategy="C",
@@ -160,7 +164,7 @@ class AnalyticalCostModel:
         sigma_l_hat: float,
         gls: float,
         k: int,
-    ) -> Tuple[str, Dict[str, CostEstimate]]:
+    ) -> tuple[str, dict[str, CostEstimate]]:
         """Evaluate analytical costs for A, B, C and select minimum cost strategy."""
         cA = self.estimate_cost_a(total_objects, num_predicate_cols, sigma_g, k)
         cB = self.estimate_cost_b(total_objects, sigma_l_hat, k)

@@ -4,17 +4,16 @@ Runs automated checks across all architecture layers and prints a formatted PASS
 """
 
 from __future__ import annotations
-import os
+
 import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
-def run_gate(gate_name: str, test_files: List[str]) -> Tuple[bool, str, float]:
+def run_gate(gate_name: str, test_files: list[str]) -> tuple[bool, str, float]:
     """Run specific pytest test files or checks and measure latency."""
     t0 = time.perf_counter()
     python_exe = sys.executable
@@ -30,7 +29,7 @@ def run_gate(gate_name: str, test_files: List[str]) -> Tuple[bool, str, float]:
         return False, f"FAILED ({err})", duration
 
 
-def verify_files_exist(file_paths: List[str]) -> Tuple[bool, str, float]:
+def verify_files_exist(file_paths: list[str]) -> tuple[bool, str, float]:
     t0 = time.perf_counter()
     for f in file_paths:
         p = ROOT_DIR / f

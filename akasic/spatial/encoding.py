@@ -8,9 +8,10 @@ Implements:
 """
 
 from __future__ import annotations
+
 import math
 from dataclasses import dataclass
-from typing import List, Optional, Tuple
+
 import numpy as np
 
 EARTH_RADIUS_KM = 6371.0088
@@ -98,4 +99,72 @@ class BoundingBox:
             min_lon=center_lon - delta_lon,
             max_lon=center_lon + delta_lon,
         )
+
+
+def morton_encode_3d(
+    lat: float,
+    lon: float,
+    alt_m: float = 0.0,
+    bits_per_dim: int = 16,
+) -> int:
+    """
+    Compute 3D Morton (Z-order) curve code interleaving quantized (lat, lon, alt).
+    Yields a (3 * bits_per_dim)-bit integer.
+    """
+    max_val = (1 << bits_per_dim) - 1
+    # Normalize lat [-90, 90] -> [0, max_val]
+    q_lat = int(np.clip((lat + 90.0) / 180.0 * max_val, 0, max_val))
+    # Normalize lon [-180, 180] -> [0, max_val]
+    q_lon = int(np.clip((lon + 180.0) / 360.0 * max_val, 0, max_val))
+    # Normalize alt [-500, 10000] -> [0, max_val]
+    q_alt = int(np.clip((alt_m + 500.0) / 10500.0 * max_val, 0, max_val))
+
+    code = 0
+    for i in range(bits_per_dim):
+        b_x = (q_lat >> i) & 1
+        b_y = (q_lon >> i) & 1
+        b_z = (q_alt >> i) & 1
+        code |= (b_x << (3 * i)) | (b_y << (3 * i + 1)) | (b_z << (3 * i + 2))
+    return code
+
+
+def morton_decode_3d(
+    code: int,
+    bits_per_dim: int = 16,
+) -> tuple[float, float, float]:
+    """
+    Decode 3D Morton code back to approximate (lat, lon, alt_m).
+    """
+    max_val = (1 << bits_per_dim) - 1
+    q_lat = 0
+    q_lon = 0
+    q_alt = 0
+    for i in range(bits_per_dim):
+        b_x = (code >> (3 * i)) & 1
+        b_y = (code >> (3 * i + 1)) & 1
+        b_z = (code >> (3 * i + 2)) & 1
+        q_lat |= b_x << i
+        q_lon |= b_y << i
+        q_alt |= b_z << i
+
+    lat = (q_lat / max_val) * 180.0 - 90.0
+    lon = (q_lon / max_val) * 360.0 - 180.0
+    alt_m = (q_alt / max_val) * 10500.0 - 500.0
+    return lat, lon, alt_m
+
+
+def morton_encode_3d_array(
+    lats: np.ndarray,
+    lons: np.ndarray,
+    alts: np.ndarray | None = None,
+    bits_per_dim: int = 16,
+) -> np.ndarray:
+    """Vectorized Morton encoding for numpy arrays of coordinates."""
+    n = len(lats)
+    alts_arr = alts if alts is not None else np.zeros(n, dtype=np.float64)
+    codes = np.empty(n, dtype=np.int64)
+    for i in range(n):
+        codes[i] = morton_encode_3d(float(lats[i]), float(lons[i]), float(alts_arr[i]), bits_per_dim=bits_per_dim)
+    return codes
+
 

@@ -11,12 +11,13 @@ Implements:
 """
 
 from __future__ import annotations
-import os
+
 import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
+
 import numpy as np
 import psutil
 
@@ -26,7 +27,7 @@ PAGE_SIZE = 8192  # 8 KB standard database page
 @dataclass
 class BufferFrame:
     frame_id: int
-    page_id: Optional[int] = None
+    page_id: int | None = None
     pin_count: int = 0
     is_dirty: bool = False
     ref_bit: bool = False
@@ -38,7 +39,7 @@ class BufferManager:
     def __init__(
         self,
         pool_size_frames: int = 512,  # 512 * 8KB = 4MB default test pool
-        data_dir: Optional[str | Path] = None,
+        data_dir: str | Path | None = None,
         copy_mode: bool = False,
     ):
         self.pool_size = pool_size_frames
@@ -48,9 +49,9 @@ class BufferManager:
         self.copy_mode = copy_mode
 
         self._lock = threading.Lock()
-        self.frames: List[BufferFrame] = [BufferFrame(frame_id=i) for i in range(pool_size_frames)]
+        self.frames: list[BufferFrame] = [BufferFrame(frame_id=i) for i in range(pool_size_frames)]
         # Map page_id -> frame_id
-        self.page_table: Dict[int, int] = {}
+        self.page_table: dict[int, int] = {}
         self._clock_hand: int = 0
 
         # Stats
@@ -175,7 +176,7 @@ class BufferManager:
             return arr.copy()
         return arr
 
-    def get_sys_buffer_frames(self) -> List[Dict[str, Any]]:
+    def get_sys_buffer_frames(self) -> list[dict[str, Any]]:
         """Return inspectable view of buffer frames for dashboard/telemetry."""
         with self._lock:
             rows = []
@@ -192,7 +193,7 @@ class BufferManager:
             return rows
 
     @staticmethod
-    def calibrate_hardware_state() -> Dict[str, float]:
+    def calibrate_hardware_state() -> dict[str, float]:
         """
         Sample CPU cache pressure and memory bandwidth indicators using psutil.
         Used to populate hardware_snapshots.

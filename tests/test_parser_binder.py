@@ -1,7 +1,6 @@
-import pytest
-import numpy as np
 import tempfile
-from pathlib import Path
+
+import numpy as np
 
 import akasic
 from akasic.api.parser.grammar import HybridParser
@@ -112,5 +111,18 @@ def test_client_end_to_end_execution():
             )
             assert explain_res.explain_output is not None
             assert "AKASIC-HYBRID QUERY PLAN REPORT" in explain_res.explain_output
+
+            # 5. DBAPI Cursor fetchone and fetchall testing
+            cur = conn.cursor()
+            cur.execute("SELECT v.id, v.status FROM vehicles v WHERE v.status = 'available' LIMIT 5;")
+            assert cur.rowcount == 5
+            assert cur.description is not None
+            row1 = cur.fetchone()
+            assert row1 is not None
+            assert row1["status"] == "available"
+            rest = cur.fetchall()
+            assert len(rest) == 4
+            assert cur.fetchone() is None
+            cur.close()
         finally:
             conn.close()

@@ -7,11 +7,13 @@ Evaluates:
 """
 
 from __future__ import annotations
+
 import csv
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
+
 import numpy as np
 
 from akasic.catalog.schema import ColumnDef, TableDef
@@ -26,13 +28,15 @@ from akasic.storage.vector.lsm import HNSWLSMTree
 def run_rq2_benchmark(
     n_samples: int = 1200,
     dim: int = 32,
-    sample_sizes: List[int] = [8, 16, 32, 64],
+    sample_sizes: list[int] | None = None,
     num_queries: int = 15,
     seed: int = 42,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     Measure ECQO q-error and overhead across different micro-probe budgets.
     """
+    if sample_sizes is None:
+        sample_sizes = [8, 16, 32, 64]
     gen = CorrelatedWorkloadGenerator(
         num_objects=n_samples,
         dim=dim,
@@ -69,7 +73,7 @@ def run_rq2_benchmark(
 
     prober = ECQOMicroProber(default_samples=32)
 
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     predicates = [("battery_health_pct", "<=", thresh, None)]
 
     # Query vectors
@@ -109,7 +113,7 @@ def run_rq2_benchmark(
 
             # Measure Execution Latency with Strategy B
             t_exec0 = time.perf_counter()
-            strat_res = run_strategy_b_factorized_join(
+            run_strategy_b_factorized_join(
                 table_store=store,
                 vector_tree=vec_tree,
                 query_vector=q_vec,
@@ -154,7 +158,7 @@ def run_rq2_benchmark(
 
 
 def save_rq2_results(
-    results: List[Dict[str, Any]],
+    results: list[dict[str, Any]],
     csv_path: str = "results/rq2_ecqo_microprobe.csv",
     json_path: str = "results/rq2_ecqo_microprobe.json",
 ):

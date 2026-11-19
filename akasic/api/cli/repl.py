@@ -3,12 +3,13 @@ Command-Line Interface and Interactive REPL for Akasic-Hybrid.
 """
 
 from __future__ import annotations
+
 import sys
-from pathlib import Path
+
 import typer
 from rich.console import Console
-from rich.table import Table
 from rich.panel import Panel
+from rich.table import Table
 
 import akasic
 
@@ -99,6 +100,7 @@ def serve(
 ):
     """Launch FastAPI server with interactive web dashboard."""
     import uvicorn
+
     from akasic.api.server.app import app as fastapi_app
     console.print(f"[bold green]Starting Akasic-Hybrid Web Server on http://{host}:{port}[/bold green]")
     uvicorn.run(fastapi_app, host=host, port=port)

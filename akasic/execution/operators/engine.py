@@ -13,15 +13,16 @@ Implements standard Volcano-style or vectorized batch operators:
 """
 
 from __future__ import annotations
-import heapq
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
 import numpy as np
 
-from akasic.catalog.schema import TableDef
 from akasic.execution.operators.sip import SIPContext
 from akasic.storage.graph.csr import CSRGraph
-from akasic.storage.graph.delta import EdgeDeltaBuffer, INF_TS
+from akasic.storage.graph.delta import INF_TS, EdgeDeltaBuffer
 from akasic.storage.graph.traversal import bfs_k_hop
 from akasic.storage.relational.store import RelationalTableStore
 from akasic.storage.vector.lsm import HNSWLSMTree
@@ -31,15 +32,15 @@ from akasic.storage.vector.lsm import HNSWLSMTree
 class RecordBatch:
     num_rows: int
     offsets: np.ndarray  # int64 global row offsets
-    columns: Dict[str, np.ndarray]  # col_name -> 1D numpy array
-    scores: Optional[np.ndarray] = None  # optional vector distance/similarity scores
+    columns: dict[str, np.ndarray]  # col_name -> 1D numpy array
+    scores: np.ndarray | None = None  # optional vector distance/similarity scores
 
 
 class Operator:
     def open(self):
         pass
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         raise NotImplementedError
 
     def close(self):
@@ -50,8 +51,8 @@ class ScanOperator(Operator):
     def __init__(
         self,
         table_store: RelationalTableStore,
-        columns: Optional[List[str]] = None,
-        predicates: Optional[List[Tuple[str, str, Any, Optional[Any]]]] = None,
+        columns: list[str] | None = None,
+        predicates: list[tuple[str, str, Any, Any | None]] | None = None,
         snapshot_ts: int = INF_TS,
         batch_size: int = 2048,
     ):
@@ -60,8 +61,8 @@ class ScanOperator(Operator):
         self.predicates = predicates or []
         self.snapshot_ts = snapshot_ts
         self.batch_size = batch_size
-        self._offsets: Optional[np.ndarray] = None
-        self._cols_data: Optional[Dict[str, np.ndarray]] = None
+        self._offsets: np.ndarray | None = None
+        self._cols_data: dict[str, np.ndarray] | None = None
         self._cursor: int = 0
 
     def open(self):
@@ -72,7 +73,7 @@ class ScanOperator(Operator):
         )
         self._cursor = 0
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         if self._offsets is None or self._cursor >= len(self._offsets):
             return None
         end = min(self._cursor + self.batch_size, len(self._offsets))
@@ -89,7 +90,7 @@ class VectorSearchOperator(Operator):
         query_vector: np.ndarray,
         k: int = 10,
         ef_search: int = 50,
-        sip_context: Optional[SIPContext] = None,
+        sip_context: SIPContext | None = None,
         strategy: str = "standard",
     ):
         self.vector_tree = vector_tree
@@ -103,7 +104,7 @@ class VectorSearchOperator(Operator):
     def open(self):
         self._emitted = False
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         if self._emitted:
             return None
 
@@ -136,7 +137,7 @@ class ExpandOperator(Operator):
         self,
         child: Operator,
         csr: CSRGraph,
-        delta: Optional[EdgeDeltaBuffer] = None,
+        delta: EdgeDeltaBuffer | None = None,
         max_hops: int = 1,
         snapshot_ts: int = INF_TS,
     ):
@@ -149,7 +150,7 @@ class ExpandOperator(Operator):
     def open(self):
         self.child.open()
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         batch = self.child.next_batch()
         if batch is None:
             return None
@@ -190,7 +191,7 @@ class HashJoinOperator(Operator):
         self.left = left
         self.right = right
         self.join_key = join_key
-        self.hash_table: Dict[Any, List[Dict[str, Any]]] = {}
+        self.hash_table: dict[Any, list[dict[str, Any]]] = {}
         self._probe_exhausted = False
 
     def open(self):
@@ -212,7 +213,7 @@ class HashJoinOperator(Operator):
                 row["_offset"] = b.offsets[i]
                 self.hash_table.setdefault(k, []).append(row)
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         while True:
             right_batch = self.right.next_batch()
             if right_batch is None:
@@ -222,8 +223,8 @@ class HashJoinOperator(Operator):
             if probe_keys is None:
                 continue
 
-            joined_rows: List[Dict[str, Any]] = []
-            joined_offsets: List[int] = []
+            joined_rows: list[dict[str, Any]] = []
+            joined_offsets: list[int] = []
 
             for i in range(right_batch.num_rows):
                 pk = probe_keys[i]
@@ -246,7 +247,7 @@ class TopKOperator(Operator):
         self.k = k
         self.sort_col = sort_col
         self.ascending = ascending
-        self._all_rows: List[Dict[str, Any]] = []
+        self._all_rows: list[dict[str, Any]] = []
         self._emitted = False
 
     def open(self):
@@ -254,7 +255,7 @@ class TopKOperator(Operator):
         self._all_rows.clear()
         self._emitted = False
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         if self._emitted:
             return None
 
@@ -279,7 +280,7 @@ class TopKOperator(Operator):
             return None
 
         offsets = np.array([r["_offset"] for r in top], dtype=np.int64)
-        col_names = [c for c in top[0].keys() if not c.startswith("_")]
+        col_names = [c for c in top[0] if not c.startswith("_")]
         col_data = {c: np.array([r[c] for r in top]) for c in col_names}
         return RecordBatch(num_rows=len(top), offsets=offsets, columns=col_data)
 
@@ -290,8 +291,8 @@ class FilterOperator(Operator):
     def __init__(
         self,
         child: Operator,
-        predicates: Optional[List[Tuple[str, str, Any, Optional[Any]]]] = None,
-        predicate_fn: Optional[Callable[[Dict[str, Any]], bool]] = None,
+        predicates: list[tuple[str, str, Any, Any | None]] | None = None,
+        predicate_fn: Callable[[dict[str, Any]], bool] | None = None,
     ):
         self.child = child
         self.predicates = predicates or []
@@ -300,7 +301,7 @@ class FilterOperator(Operator):
     def open(self):
         self.child.open()
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         while True:
             batch = self.child.next_batch()
             if batch is None:
@@ -347,14 +348,14 @@ class FilterOperator(Operator):
 class ProjectOperator(Operator):
     """Projects only requested columns from child operator batches."""
 
-    def __init__(self, child: Operator, columns: List[str]):
+    def __init__(self, child: Operator, columns: list[str]):
         self.child = child
         self.columns = columns
 
     def open(self):
         self.child.open()
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         batch = self.child.next_batch()
         if batch is None:
             return None
@@ -374,7 +375,7 @@ class AntiJoinOperator(Operator):
         self.left = left
         self.right = right
         self.join_key = join_key
-        self.right_keys: Set[Any] = set()
+        self.right_keys: set[Any] = set()
 
     def open(self):
         self.left.open()
@@ -388,7 +389,7 @@ class AntiJoinOperator(Operator):
             if keys is not None:
                 self.right_keys.update(keys.tolist())
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         while True:
             batch = self.left.next_batch()
             if batch is None:
@@ -416,11 +417,11 @@ class AntiJoinOperator(Operator):
 class IntersectOperator(Operator):
     """Set intersection of offsets or join keys between left and right operators."""
 
-    def __init__(self, left: Operator, right: Operator, join_key: Optional[str] = None):
+    def __init__(self, left: Operator, right: Operator, join_key: str | None = None):
         self.left = left
         self.right = right
         self.join_key = join_key
-        self.right_set: Set[Any] = set()
+        self.right_set: set[Any] = set()
 
     def open(self):
         self.left.open()
@@ -435,7 +436,7 @@ class IntersectOperator(Operator):
             else:
                 self.right_set.update(b.offsets.tolist())
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         while True:
             batch = self.left.next_batch()
             if batch is None:
@@ -467,8 +468,8 @@ class AggregateOperator(Operator):
     def __init__(
         self,
         child: Operator,
-        aggregates: Dict[str, str],  # col_name -> "COUNT" | "SUM" | "AVG" | "MIN" | "MAX"
-        group_by: Optional[List[str]] = None,
+        aggregates: dict[str, str],  # col_name -> "COUNT" | "SUM" | "AVG" | "MIN" | "MAX"
+        group_by: list[str] | None = None,
     ):
         self.child = child
         self.aggregates = aggregates
@@ -479,11 +480,11 @@ class AggregateOperator(Operator):
         self.child.open()
         self._emitted = False
 
-    def next_batch(self) -> Optional[RecordBatch]:
+    def next_batch(self) -> RecordBatch | None:
         if self._emitted:
             return None
 
-        all_rows: List[Dict[str, Any]] = []
+        all_rows: list[dict[str, Any]] = []
         while True:
             b = self.child.next_batch()
             if b is None:
@@ -499,7 +500,7 @@ class AggregateOperator(Operator):
 
         # Global aggregation if no group_by
         if not self.group_by:
-            result_cols: Dict[str, np.ndarray] = {}
+            result_cols: dict[str, np.ndarray] = {}
             for col_name, agg_func in self.aggregates.items():
                 agg_type = agg_func.upper()
                 vals = [r[col_name] for r in all_rows if col_name in r and r[col_name] is not None]
@@ -526,12 +527,12 @@ class AggregateOperator(Operator):
             )
 
         # Group-by aggregation
-        groups: Dict[Tuple[Any, ...], List[Dict[str, Any]]] = {}
+        groups: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
         for r in all_rows:
             key = tuple(r.get(g) for g in self.group_by)
             groups.setdefault(key, []).append(r)
 
-        output_rows: List[Dict[str, Any]] = []
+        output_rows: list[dict[str, Any]] = []
         for grp_key, rows in groups.items():
             out_row = {g: grp_key[idx] for idx, g in enumerate(self.group_by)}
             for col_name, agg_func in self.aggregates.items():
@@ -554,7 +555,7 @@ class AggregateOperator(Operator):
                 out_row[f"{agg_type.lower()}_{col_name}"] = res_val
             output_rows.append(out_row)
 
-        cols = {c: np.array([r[c] for r in output_rows]) for c in output_rows[0].keys()}
+        cols = {c: np.array([r[c] for r in output_rows]) for c in output_rows[0]}
         return RecordBatch(
             num_rows=len(output_rows),
             offsets=np.arange(len(output_rows), dtype=np.int64),

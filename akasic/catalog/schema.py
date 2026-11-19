@@ -9,11 +9,12 @@ Supports:
 """
 
 from __future__ import annotations
+
 import json
 import os
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Any
 
 
 @dataclass
@@ -23,8 +24,8 @@ class ColumnDef:
     nullable: bool = True
     is_pk: bool = False
     is_unique: bool = False
-    references: Optional[str] = None  # e.g., "regions.id"
-    check_expr: Optional[str] = None  # e.g., "battery_health_pct >= 0 AND battery_health_pct <= 100"
+    references: str | None = None  # e.g., "regions.id"
+    check_expr: str | None = None  # e.g., "battery_health_pct >= 0 AND battery_health_pct <= 100"
 
 
 @dataclass
@@ -42,29 +43,29 @@ class VectorIndexDef:
 class TableDef:
     table_id: int
     name: str
-    columns: Dict[str, ColumnDef] = field(default_factory=dict)
-    primary_key: List[str] = field(default_factory=list)
-    unique_constraints: List[List[str]] = field(default_factory=list)
+    columns: dict[str, ColumnDef] = field(default_factory=dict)
+    primary_key: list[str] = field(default_factory=list)
+    unique_constraints: list[list[str]] = field(default_factory=list)
     is_relationship: bool = False
-    src_table: Optional[str] = None
-    dst_table: Optional[str] = None
-    src_col: Optional[str] = None
-    dst_col: Optional[str] = None
-    vector_indexes: Dict[str, VectorIndexDef] = field(default_factory=dict)
+    src_table: str | None = None
+    dst_table: str | None = None
+    src_col: str | None = None
+    dst_col: str | None = None
+    vector_indexes: dict[str, VectorIndexDef] = field(default_factory=dict)
 
 
 class Catalog:
     def __init__(self):
-        self.tables_by_id: Dict[int, TableDef] = {}
-        self.tables_by_name: Dict[str, TableDef] = {}
-        self.vector_indexes: Dict[str, VectorIndexDef] = {}
+        self.tables_by_id: dict[int, TableDef] = {}
+        self.tables_by_name: dict[str, TableDef] = {}
+        self.vector_indexes: dict[str, VectorIndexDef] = {}
         self._next_table_id: int = 1
 
     def create_node_table(
         self,
         name: str,
-        columns: List[ColumnDef],
-        table_id: Optional[int] = None,
+        columns: list[ColumnDef],
+        table_id: int | None = None,
     ) -> TableDef:
         if name in self.tables_by_name:
             raise ValueError(f"Table '{name}' already exists in catalog.")
@@ -94,8 +95,8 @@ class Catalog:
         dst_table: str,
         src_col: str,
         dst_col: str,
-        columns: List[ColumnDef],
-        table_id: Optional[int] = None,
+        columns: list[ColumnDef],
+        table_id: int | None = None,
     ) -> TableDef:
         if name in self.tables_by_name:
             raise ValueError(f"Relationship table '{name}' already exists in catalog.")
@@ -155,12 +156,12 @@ class Catalog:
         table.vector_indexes[name] = v_def
         return v_def
 
-    def get_table(self, identifier: str | int) -> Optional[TableDef]:
+    def get_table(self, identifier: str | int) -> TableDef | None:
         if isinstance(identifier, int):
             return self.tables_by_id.get(identifier)
         return self.tables_by_name.get(identifier)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "next_table_id": self._next_table_id,
             "tables": {t_name: asdict(t) for t_name, t in self.tables_by_name.items()},
@@ -168,10 +169,10 @@ class Catalog:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> Catalog:
+    def from_dict(cls, data: dict[str, Any]) -> Catalog:
         cat = cls()
         cat._next_table_id = data.get("next_table_id", 1)
-        for t_name, t_data in data.get("tables", {}).items():
+        for t_data in data.get("tables", {}).values():
             cols = {c_name: ColumnDef(**c_dict) for c_name, c_dict in t_data.get("columns", {}).items()}
             v_idxs = {v_name: VectorIndexDef(**v_dict) for v_name, v_dict in t_data.get("vector_indexes", {}).items()}
             table = TableDef(

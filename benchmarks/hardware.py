@@ -4,17 +4,18 @@ Captures CPU, RAM, SIMD instructions, OS, and Python environment details.
 """
 
 from __future__ import annotations
+
 import json
-import os
 import platform
 import sys
 from pathlib import Path
-from typing import Any, Dict
-import psutil
+from typing import Any
+
 import numpy as np
+import psutil
 
 
-def get_hardware_info() -> Dict[str, Any]:
+def get_hardware_info() -> dict[str, Any]:
     """Capture comprehensive hardware and software execution environment."""
     freq = psutil.cpu_freq()
     vm = psutil.virtual_memory()
@@ -28,7 +29,7 @@ def get_hardware_info() -> Dict[str, Any]:
     except Exception:
         pass
 
-    info: Dict[str, Any] = {
+    info: dict[str, Any] = {
         "platform": {
             "system": platform.system(),
             "release": platform.release(),

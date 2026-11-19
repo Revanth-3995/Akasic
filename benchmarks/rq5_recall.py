@@ -7,11 +7,13 @@ Evaluates:
 """
 
 from __future__ import annotations
+
 import csv
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
+
 import numpy as np
 
 from akasic.planner.recall.predictor import DeclarativeRecallPredictor
@@ -22,15 +24,17 @@ from akasic.storage.vector.hnsw import HNSWIndex
 def run_rq5_benchmark(
     n_vectors: int = 2000,
     dim: int = 32,
-    target_recalls: List[float] = [0.70, 0.80, 0.90, 0.95, 0.98, 0.99],
+    target_recalls: list[float] | None = None,
     fixed_ef: int = 128,
     k: int = 10,
     num_queries: int = 25,
     seed: int = 42,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     Measure achieved recall, distance computations, and computational savings.
     """
+    if target_recalls is None:
+        target_recalls = [0.7, 0.8, 0.9, 0.95, 0.98, 0.99]
     np.random.seed(seed)
     print(f"[RQ5] Generating {n_vectors} vectors (dim={dim}) for declarative recall test...")
 
@@ -46,7 +50,7 @@ def run_rq5_benchmark(
     queries /= np.linalg.norm(queries, axis=1, keepdims=True)
 
     predictor = DeclarativeRecallPredictor()
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
 
     print(f"[RQ5] Evaluating target recalls {target_recalls} vs fixed efSearch={fixed_ef}...")
 
@@ -70,7 +74,7 @@ def run_rq5_benchmark(
             fixed_res = index.search(query=q, k=k, ef_search=fixed_ef)
             lat_f = (time.perf_counter() - t_f0) * 1000.0
             comps_f = index.distance_computations
-            found_f = set(idx for _, idx in fixed_res)
+            found_f = {idx for _, idx in fixed_res}
             rec_f = len(found_f & gt_top_k) / k
 
             achieved_recalls_fixed.append(rec_f)
@@ -84,7 +88,7 @@ def run_rq5_benchmark(
             decl_res = index.search(query=q, k=k, ef_search=predicted_ef)
             lat_d = (time.perf_counter() - t_d0) * 1000.0
             comps_d = index.distance_computations
-            found_d = set(idx for _, idx in decl_res)
+            found_d = {idx for _, idx in decl_res}
             rec_d = len(found_d & gt_top_k) / k
 
             achieved_recalls_decl.append(rec_d)
@@ -124,7 +128,7 @@ def run_rq5_benchmark(
 
 
 def save_rq5_results(
-    results: List[Dict[str, Any]],
+    results: list[dict[str, Any]],
     csv_path: str = "results/rq5_declarative_recall.csv",
     json_path: str = "results/rq5_declarative_recall.json",
 ):

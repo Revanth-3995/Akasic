@@ -1,6 +1,6 @@
-import pytest
 from pathlib import Path
-from scripts.check_normal_forms import generate_normalization_report, get_ev_relations
+
+from scripts.check_normal_forms import get_ev_relations
 
 
 def test_schema_normalization_3nf_and_bcnf():

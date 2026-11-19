@@ -1,4 +1,3 @@
-import pytest
 import numpy as np
 
 from akasic.datagen.generator import CorrelatedWorkloadGenerator

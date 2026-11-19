@@ -1,11 +1,10 @@
-import pytest
 
 from akasic.api.server.app import (
     QueryRequest,
     execute_query,
     explain_query,
-    get_schema,
     get_engine_stats,
+    get_schema,
     get_telemetry,
     trigger_checkpoint,
 )
@@ -36,8 +35,10 @@ def test_server_api_endpoints():
     ))
     assert res_ddl["status"] == "success"
 
+    import random
+    vid = random.randint(1, 1000000000)
     res_dml = execute_query(QueryRequest(
-        sql="INSERT INTO test_api_vehicles (id, model, battery_health_pct) VALUES (1, 'Model Y', 95.0);"
+        sql=f"INSERT INTO test_api_vehicles (id, model, battery_health_pct) VALUES ({vid}, 'Model Y', 95.0);"
     ))
     assert res_dml["status"] == "success"
 

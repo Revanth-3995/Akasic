@@ -1,20 +1,22 @@
-import pytest
-import numpy as np
 import tempfile
 from pathlib import Path
 
+import numpy as np
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
 from akasic.catalog.entity_id import (
-    pack_entity_id,
-    unpack_entity_id,
-    entity_table_id,
-    entity_offset,
-    pack_entity_ids_vectorized,
-    unpack_entity_ids_vectorized,
-    MAX_TABLE_ID,
     MAX_OFFSET,
+    MAX_TABLE_ID,
+    entity_offset,
+    entity_table_id,
+    pack_entity_id,
+    pack_entity_ids_vectorized,
+    unpack_entity_id,
+    unpack_entity_ids_vectorized,
 )
-from akasic.catalog.schema import Catalog, ColumnDef, VectorIndexDef
-from hypothesis import given, strategies as st, settings
+from akasic.catalog.schema import Catalog, ColumnDef
 
 
 def test_entity_id_pack_unpack_scalar():

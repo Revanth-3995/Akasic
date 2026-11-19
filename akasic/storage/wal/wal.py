@@ -9,13 +9,15 @@ Implements:
 """
 
 from __future__ import annotations
+
 import json
 import os
 import struct
 import zlib
-from dataclasses import dataclass, asdict
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any
 
 
 @dataclass
@@ -25,7 +27,7 @@ class WALRecord:
     op_type: str       # BEGIN, COMMIT, ABORT, CHECKPOINT, INSERT_REL, UPDATE_REL, DELETE_REL, INSERT_EDGE, INSERT_VEC, DELETE_VEC
     entity_id: int
     store_tag: str     # REL, GRAPH, VEC, SYS
-    payload: Dict[str, Any]
+    payload: dict[str, Any]
     commit_ts: int = 0
     crc32: int = 0
 
@@ -51,8 +53,7 @@ class WALManager:
         self._file_handle.seek(0)
         max_lsn = 0
         for rec in self.read_all_records():
-            if rec.lsn > max_lsn:
-                max_lsn = rec.lsn
+            max_lsn = max(max_lsn, rec.lsn)
         self._current_lsn = max_lsn
 
     @property
@@ -65,7 +66,7 @@ class WALManager:
         op_type: str,
         entity_id: int,
         store_tag: str,
-        payload: Dict[str, Any],
+        payload: dict[str, Any],
         commit_ts: int = 0,
     ) -> WALRecord:
         """Append record with next monotonic LSN."""

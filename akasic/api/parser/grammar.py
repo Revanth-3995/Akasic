@@ -16,9 +16,10 @@ Parses:
 """
 
 from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 
 @dataclass
@@ -27,9 +28,9 @@ class GraphPatternAST:
     rel_type: str
     min_hops: int = 1
     max_hops: int = 1
-    dst_table: Optional[str] = None
-    dst_anchor_param: Optional[str] = None
-    dst_anchor_val: Optional[Any] = None
+    dst_table: str | None = None
+    dst_anchor_param: str | None = None
+    dst_anchor_val: Any | None = None
 
 
 @dataclass
@@ -39,18 +40,18 @@ class QueryAST:
     query_type: str = "SELECT"  # SELECT, CREATE_TABLE, CREATE_INDEX, INSERT, UPDATE, DELETE, BEGIN, COMMIT, ROLLBACK
     table_name: str = ""
     alias: str = ""
-    projections: List[str] = field(default_factory=list)
-    predicates: List[Tuple[str, str, Any, Optional[Any]]] = field(default_factory=list)
-    spatial_predicates: List[Dict[str, Any]] = field(default_factory=list)
-    graph_pattern: Optional[GraphPatternAST] = None
-    order_by_vector_col: Optional[str] = None
-    order_by_param: Optional[str] = None
+    projections: list[str] = field(default_factory=list)
+    predicates: list[tuple[str, str, Any, Any | None]] = field(default_factory=list)
+    spatial_predicates: list[dict[str, Any]] = field(default_factory=list)
+    graph_pattern: GraphPatternAST | None = None
+    order_by_vector_col: str | None = None
+    order_by_param: str | None = None
     limit_k: int = 10
     target_recall: float = 0.95
     # DDL / DML fields
     raw_sql: str = ""
-    columns_def: List[Dict[str, Any]] = field(default_factory=list)
-    insert_values: Dict[str, Any] = field(default_factory=dict)
+    columns_def: list[dict[str, Any]] = field(default_factory=list)
+    insert_values: dict[str, Any] = field(default_factory=dict)
     index_name: str = ""
     index_dim: int = 64
     index_metric: str = "cosine"
@@ -93,7 +94,7 @@ class HybridParser:
             return ast
 
         # 4. DDL: CREATE NODE TABLE / CREATE TABLE
-        if upper_sql.startswith("CREATE NODE TABLE") or upper_sql.startswith("CREATE TABLE"):
+        if upper_sql.startswith(("CREATE NODE TABLE", "CREATE TABLE")):
             ast.query_type = "CREATE_TABLE"
             self._parse_create_table(clean_sql, ast)
             return ast
@@ -159,7 +160,7 @@ class HybridParser:
         body = m.group(2)
         ast.columns_def = self._parse_column_definitions(body)
 
-    def _parse_column_definitions(self, body: str) -> List[Dict[str, Any]]:
+    def _parse_column_definitions(self, body: str) -> list[dict[str, Any]]:
         col_defs = []
         for line in body.split(","):
             parts = line.strip().split()

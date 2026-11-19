@@ -14,10 +14,11 @@ Provides REST APIs:
 """
 
 from __future__ import annotations
-import os
+
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -42,7 +43,7 @@ app.add_middleware(
 )
 
 # Global database connection instance
-_conn: Optional[akasic.Connection] = None
+_conn: akasic.Connection | None = None
 
 
 def get_conn() -> akasic.Connection:
@@ -54,7 +55,7 @@ def get_conn() -> akasic.Connection:
 
 class QueryRequest(BaseModel):
     sql: str
-    params: Optional[Dict[str, Any]] = None
+    params: dict[str, Any] | None = None
 
 
 @app.post("/query")
@@ -136,6 +137,72 @@ def get_engine_stats():
     }
 
 
+@app.get("/health")
+def get_health():
+    """Health check endpoint for container orchestrators and monitoring probes."""
+    return {
+        "status": "healthy",
+        "engine": "Akasic-Hybrid",
+        "version": "0.1.0",
+        "timestamp": time.time(),
+    }
+
+
+@app.get("/api/stats/buffer")
+def get_buffer_stats():
+    """Detailed buffer pool frames and hit rate metrics."""
+    conn = get_conn()
+    bm = conn.coordinator.buffer_manager
+    return {
+        "hit_rate": bm.hit_rate,
+        "pool_size_frames": bm.pool_size,
+        "allocated_pages": len(bm.page_table),
+        "stats": bm.stats,
+        "frames": bm.get_sys_buffer_frames(),
+    }
+
+
+@app.get("/api/stats/vector")
+def get_vector_stats():
+    """Vector LSM-tree segments, tombstones, and dimension telemetry."""
+    conn = get_conn()
+    vec_stats = {}
+    for name, tree in conn.coordinator.vector_trees.items():
+        vec_stats[name] = {
+            "dim": tree.dim,
+            "metric": tree.metric,
+            "memtable_vectors": len(tree.memtable),
+            "segments_count": len(tree.segments),
+            "total_tombstones": sum(s.tombstone_count for s in tree.segments) + len(tree.memtable.tombstones),
+            "segments": [
+                {
+                    "segment_id": s.segment_id,
+                    "level": s.level,
+                    "num_vectors": s.num_vectors,
+                    "tombstones": s.tombstone_count,
+                }
+                for s in tree.segments
+            ],
+        }
+    return {"vector_indexes": vec_stats}
+
+
+@app.get("/api/stats/graph")
+def get_graph_stats():
+    """Graph topology stats for CSR and edge delta buffers."""
+    conn = get_conn()
+    graph_stats = {}
+    for name, csr in conn.coordinator.graph_csrs.items():
+        delta = conn.coordinator.graph_deltas.get(name)
+        graph_stats[name] = {
+            "num_nodes": csr.num_nodes,
+            "static_edges": len(csr.fwd_indices),
+            "delta_edges": len(delta) if delta else 0,
+        }
+    return {"graph_topology": graph_stats}
+
+
+
 @app.get("/telemetry")
 def get_telemetry():
     conn = get_conn()
@@ -151,7 +218,7 @@ def trigger_compaction():
     from akasic.storage.vector.compactor import VectorCompactor
     compactor = VectorCompactor()
     results = []
-    for v_name, tree in conn.coordinator.vector_trees.items():
+    for tree in conn.coordinator.vector_trees.values():
         job = compactor.compact(tree, force=True)
         if job:
             results.append(asdict(job))

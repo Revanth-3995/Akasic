@@ -5,11 +5,13 @@ across a 2D grid of Global Selectivity (sigma_g) x Global-Local Selectivity Dive
 """
 
 from __future__ import annotations
+
 import csv
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
+
 import numpy as np
 
 from akasic.catalog.schema import ColumnDef, TableDef
@@ -31,16 +33,20 @@ from akasic.storage.vector.lsm import HNSWLSMTree
 def run_rq1_grid(
     n_samples: int = 1000,
     dim: int = 32,
-    sigma_g_values: List[float] = [0.01, 0.05, 0.20, 0.60],
-    gls_targets: List[float] = [0.2, 0.8, 1.5, 2.5],
+    sigma_g_values: list[float] | None = None,
+    gls_targets: list[float] | None = None,
     num_queries_per_cell: int = 3,
     k: int = 10,
     seed: int = 42,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     Execute benchmark across sigma_g x GLS grid.
     """
-    results: List[Dict[str, Any]] = []
+    if gls_targets is None:
+        gls_targets = [0.2, 0.8, 1.5, 2.5]
+    if sigma_g_values is None:
+        sigma_g_values = [0.01, 0.05, 0.2, 0.6]
+    results: list[dict[str, Any]] = []
 
     # Initialize ALQP components
     cost_model = AnalyticalCostModel()
@@ -117,7 +123,7 @@ def run_rq1_grid(
                     k=k,
                     metric="cosine",
                 )
-                gt_set = set(idx for _, idx in gt_results)
+                gt_set = {idx for _, idx in gt_results}
 
                 # 1. Run Strategy A
                 res_a = run_strategy_a_simd_prefilter(
@@ -127,7 +133,7 @@ def run_rq1_grid(
                     predicates=predicates,
                     k=k,
                 )
-                recall_a = len(set(idx for _, idx in res_a.results) & gt_set) / max(len(gt_set), 1)
+                recall_a = len({idx for _, idx in res_a.results} & gt_set) / max(len(gt_set), 1)
 
                 # 2. Run Strategy B
                 res_b = run_strategy_b_factorized_join(
@@ -137,7 +143,7 @@ def run_rq1_grid(
                     predicates=predicates,
                     k=k,
                 )
-                recall_b = len(set(idx for _, idx in res_b.results) & gt_set) / max(len(gt_set), 1)
+                recall_b = len({idx for _, idx in res_b.results} & gt_set) / max(len(gt_set), 1)
 
                 # 3. Run Strategy C
                 res_c = run_strategy_c_adaptive_navigation(
@@ -147,7 +153,7 @@ def run_rq1_grid(
                     predicates=predicates,
                     k=k,
                 )
-                recall_c = len(set(idx for _, idx in res_c.results) & gt_set) / max(len(gt_set), 1)
+                recall_c = len({idx for _, idx in res_c.results} & gt_set) / max(len(gt_set), 1)
 
                 # Determine Oracle Best
                 cands = [("A", res_a.latency_ms, recall_a), ("B", res_b.latency_ms, recall_b), ("C", res_c.latency_ms, recall_c)]
@@ -228,7 +234,7 @@ def run_rq1_grid(
 
 
 def save_rq1_results(
-    results: List[Dict[str, Any]],
+    results: list[dict[str, Any]],
     csv_path: str = "results/rq1_alqp_comparison.csv",
     json_path: str = "results/rq1_alqp_comparison.json",
 ):

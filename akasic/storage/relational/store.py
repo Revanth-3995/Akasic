@@ -11,11 +11,13 @@ Implements:
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple, Union
+
+from dataclasses import dataclass
+from typing import Any
+
 import numpy as np
 
-from akasic.catalog.schema import TableDef, ColumnDef
+from akasic.catalog.schema import ColumnDef, TableDef
 from akasic.storage.relational import kernels
 
 INF_TS = 0x7FFFFFFFFFFFFFFF  # Sentinel for active versions
@@ -23,7 +25,6 @@ INF_TS = 0x7FFFFFFFFFFFFFFF  # Sentinel for active versions
 
 class IntegrityError(ValueError):
     """Raised when an insert violates schema constraints (NOT NULL, UNIQUE, CHECK)."""
-    pass
 
 
 @dataclass
@@ -63,12 +64,12 @@ class ColumnChunk:
         name: str,
         dtype: np.dtype,
         data: np.ndarray,
-        null_bitmap: Optional[np.ndarray] = None,
+        null_bitmap: np.ndarray | None = None,
         encoding: str = "RAW",
-        dict_values: Optional[np.ndarray] = None,
-        dict_codes: Optional[np.ndarray] = None,
-        rle_runs: Optional[np.ndarray] = None,
-        rle_values: Optional[np.ndarray] = None,
+        dict_values: np.ndarray | None = None,
+        dict_codes: np.ndarray | None = None,
+        rle_runs: np.ndarray | None = None,
+        rle_values: np.ndarray | None = None,
     ):
         self.name = name
         self.dtype = dtype
@@ -112,7 +113,7 @@ class ColumnChunk:
         return self.data
 
     @classmethod
-    def from_array(cls, name: str, values: List[Any], col_def: ColumnDef) -> ColumnChunk:
+    def from_array(cls, name: str, values: list[Any], col_def: ColumnDef) -> ColumnChunk:
         n = len(values)
         null_bitmap = np.array([v is None for v in values], dtype=np.bool_)
         has_nulls = np.any(null_bitmap)
@@ -159,7 +160,7 @@ class RowGroup:
         group_id: int,
         base_offset: int,
         num_rows: int,
-        columns: Dict[str, ColumnChunk],
+        columns: dict[str, ColumnChunk],
         begin_ts: np.ndarray,
         end_ts: np.ndarray,
     ):
@@ -181,11 +182,11 @@ class RelationalMemTable:
     def __init__(self, table_def: TableDef, start_offset: int = 0):
         self.table_def = table_def
         self.start_offset = start_offset
-        self.rows: List[Dict[str, Any]] = []
-        self.begin_ts_list: List[int] = []
-        self.end_ts_list: List[int] = []
+        self.rows: list[dict[str, Any]] = []
+        self.begin_ts_list: list[int] = []
+        self.end_ts_list: list[int] = []
 
-    def append(self, row: Dict[str, Any], commit_ts: int = 0) -> int:
+    def append(self, row: dict[str, Any], commit_ts: int = 0) -> int:
         offset = self.start_offset + len(self.rows)
         self.rows.append(row)
         self.begin_ts_list.append(commit_ts)
@@ -197,12 +198,12 @@ class RelationalMemTable:
         if 0 <= idx < len(self.end_ts_list):
             self.end_ts_list[idx] = commit_ts
 
-    def flush(self, group_id: int) -> Optional[RowGroup]:
+    def flush(self, group_id: int) -> RowGroup | None:
         n = len(self.rows)
         if n == 0:
             return None
 
-        chunks: Dict[str, ColumnChunk] = {}
+        chunks: dict[str, ColumnChunk] = {}
         for col_name, col_def in self.table_def.columns.items():
             vals = [r.get(col_name) for r in self.rows]
             chunks[col_name] = ColumnChunk.from_array(col_name, vals, col_def)
@@ -222,11 +223,11 @@ class RelationalTableStore:
     def __init__(self, table_def: TableDef, row_group_size: int = 2048):
         self.table_def = table_def
         self.row_group_size = row_group_size
-        self.row_groups: List[RowGroup] = []
+        self.row_groups: list[RowGroup] = []
         self.memtable = RelationalMemTable(table_def, start_offset=0)
         self._total_rows: int = 0
-        self._pk_set: Set[Any] = set()
-        self._unique_sets: Dict[str, Set[Any]] = {
+        self._pk_set: set[Any] = set()
+        self._unique_sets: dict[str, set[Any]] = {
             col: set() for col, col_def in table_def.columns.items() if col_def.is_unique
         }
 
@@ -241,7 +242,7 @@ class RelationalTableStore:
     def total_rows(self) -> int:
         return self._total_rows
 
-    def _validate_row(self, row: Dict[str, Any]):
+    def _validate_row(self, row: dict[str, Any]):
         """Validate NOT NULL, PRIMARY KEY, UNIQUE, and CHECK constraints."""
         # 1. NOT NULL & Primary Key presence
         for col_name, col_def in self.table_def.columns.items():
@@ -291,7 +292,7 @@ class RelationalTableStore:
                 except Exception:
                     pass
 
-    def insert(self, row: Dict[str, Any], commit_ts: int = 0) -> int:
+    def insert(self, row: dict[str, Any], commit_ts: int = 0) -> int:
         self._validate_row(row)
 
         # Record keys in uniqueness sets
@@ -319,7 +320,7 @@ class RelationalTableStore:
             self.row_groups.append(rg)
         self.memtable = RelationalMemTable(self.table_def, start_offset=self._total_rows)
 
-    def get_row_by_offset(self, offset: int, snapshot_ts: int = INF_TS) -> Optional[Dict[str, Any]]:
+    def get_row_by_offset(self, offset: int, snapshot_ts: int = INF_TS) -> dict[str, Any] | None:
         """Point lookup by 48-bit row offset."""
         # Check active memtable first
         if offset >= self.memtable.start_offset:
@@ -353,21 +354,21 @@ class RelationalTableStore:
 
     def scan(
         self,
-        predicates: Optional[List[Tuple[str, str, Any, Optional[Any]]]] = None,
+        predicates: list[tuple[str, str, Any, Any | None]] | None = None,
         snapshot_ts: int = INF_TS,
-        columns: Optional[List[str]] = None,
-    ) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
+        columns: list[str] | None = None,
+    ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
         """
         Vectorized scan with zone-map pruning.
         Predicates format: [(col_name, op, value, optional_high_value), ...]
         Returns: (matching_offsets_array, dict_of_column_arrays)
         """
         predicates = predicates or []
-        res_offsets: List[np.ndarray] = []
-        res_cols: Dict[str, List[np.ndarray]] = {c: [] for c in (columns or list(self.table_def.columns.keys()))}
+        res_offsets: list[np.ndarray] = []
+        res_cols: dict[str, list[np.ndarray]] = {c: [] for c in (columns or list(self.table_def.columns.keys()))}
 
         # Flush any uncommitted memtable rows temporarily into a volatile scan view
-        active_rg: Optional[RowGroup] = None
+        active_rg: RowGroup | None = None
         if len(self.memtable.rows) > 0:
             active_rg = self.memtable.flush(group_id=999999)
 
@@ -432,7 +433,7 @@ class RelationalTableStore:
             if len(match_indices) > 0:
                 global_offsets = rg.base_offset + match_indices
                 res_offsets.append(global_offsets)
-                for c in res_cols.keys():
+                for c in res_cols:
                     if c in rg.columns:
                         c_data = rg.columns[c].get_decompressed_data()
                         res_cols[c].append(c_data[match_indices])
@@ -442,6 +443,6 @@ class RelationalTableStore:
             final_data = {c: np.concatenate(arrs) if arrs else np.empty(0) for c, arrs in res_cols.items()}
         else:
             final_offsets = np.empty(0, dtype=np.int64)
-            final_data = {c: np.empty(0) for c in res_cols.keys()}
+            final_data = {c: np.empty(0) for c in res_cols}
 
         return final_offsets, final_data

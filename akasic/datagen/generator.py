@@ -6,15 +6,16 @@ allowing independent sweeping of Global Selectivity (sigma_g) and GLS.
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+
 import numpy as np
 
 
 @dataclass
 class SyntheticDataset:
     vectors: np.ndarray       # shape (N, dim)
-    attributes: Dict[str, np.ndarray]  # attribute arrays
+    attributes: dict[str, np.ndarray]  # attribute arrays
     cluster_labels: np.ndarray
     centroids: np.ndarray
 

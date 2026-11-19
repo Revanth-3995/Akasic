@@ -20,8 +20,9 @@ Usage:
 """
 
 from __future__ import annotations
+
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from akasic.api.parser.grammar import HybridParser
 from akasic.api.planner_bridge.bridge import EngineCoordinator, QueryResult
@@ -41,7 +42,11 @@ class Connection:
         self.coordinator = EngineCoordinator(data_dir=self.db_path, catalog=catalog)
         self.parser = HybridParser()
 
-    def execute(self, sql: str, params: Optional[Dict[str, Any]] = None) -> QueryResult:
+    def cursor(self) -> Cursor:
+        """Create a new DBAPI cursor."""
+        return Cursor(self)
+
+    def execute(self, sql: str, params: dict[str, Any] | None = None) -> QueryResult:
         """Parse and execute hybrid SQL/Cypher statement."""
         ast = self.parser.parse(sql)
         res = self.coordinator.execute_ast(ast, params=params)
@@ -55,6 +60,50 @@ class Connection:
         self.coordinator.wal_manager.close()
         self.coordinator.buffer_manager.flush_all()
         self.coordinator.catalog.save(self.catalog_path)
+
+
+class Cursor:
+    """Python DBAPI 2.0 compatible cursor for Akasic-Hybrid."""
+
+    def __init__(self, connection: Connection):
+        self.connection = connection
+        self._last_result: QueryResult | None = None
+        self._row_idx: int = 0
+
+    @property
+    def description(self) -> list[tuple[str, None, None, None, None, None, None]] | None:
+        if self._last_result is None:
+            return None
+        return [(col, None, None, None, None, None, None) for col in self._last_result.columns]
+
+    @property
+    def rowcount(self) -> int:
+        return self._last_result.total_count if self._last_result else -1
+
+    def execute(self, sql: str, params: dict[str, Any] | None = None) -> Cursor:
+        """Execute a query and store results for fetching."""
+        self._last_result = self.connection.execute(sql, params=params)
+        self._row_idx = 0
+        return self
+
+    def fetchone(self) -> dict[str, Any] | None:
+        """Fetch the next row of a query result set."""
+        if self._last_result is None or self._row_idx >= len(self._last_result.rows):
+            return None
+        row = self._last_result.rows[self._row_idx]
+        self._row_idx += 1
+        return row
+
+    def fetchall(self) -> list[dict[str, Any]]:
+        """Fetch all remaining rows of a query result set."""
+        if self._last_result is None:
+            return []
+        rows = self._last_result.rows[self._row_idx:]
+        self._row_idx = len(self._last_result.rows)
+        return rows
+
+    def close(self):
+        self._last_result = None
 
 
 def connect(db_path: str | Path = "./data/default_db") -> Connection:

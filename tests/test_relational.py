@@ -1,12 +1,9 @@
-import pytest
-import numpy as np
 
-from akasic.catalog.schema import TableDef, ColumnDef
+from akasic.catalog.schema import ColumnDef, TableDef
 from akasic.storage.relational.store import (
     ColumnChunk,
-    ZoneMap,
     RelationalTableStore,
-    INF_TS,
+    ZoneMap,
 )
 
 

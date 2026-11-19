@@ -9,9 +9,11 @@ Implements:
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
+
 import numpy as np
 
 
@@ -25,7 +27,7 @@ class CSRGraph:
     bwd_indptr: np.ndarray    # shape (num_nodes + 1,), dtype int64
     bwd_indices: np.ndarray   # shape (num_edges,), dtype int64
     # Edge Properties (aligned with fwd_indices)
-    edge_properties: Dict[str, np.ndarray] = field(default_factory=dict)
+    edge_properties: dict[str, np.ndarray] = field(default_factory=dict)
     # Edge IDs (global offset or row index)
     edge_ids: np.ndarray = field(default_factory=lambda: np.empty(0, dtype=np.int64))
 
@@ -55,7 +57,7 @@ class CSRGraph:
         end = self.bwd_indptr[v + 1]
         return self.bwd_indices[start:end]
 
-    def get_edge_property(self, prop_name: str, u: int, v: int) -> Optional[Any]:
+    def get_edge_property(self, prop_name: str, u: int, v: int) -> Any | None:
         """Look up edge property between u and v."""
         if u < 0 or u >= self.num_nodes or prop_name not in self.edge_properties:
             return None
@@ -114,7 +116,7 @@ class CSRGraph:
     def from_edges(
         cls,
         num_nodes: int,
-        edges: List[Tuple[int, int, int, Dict[str, Any]]],  # (src, dst, edge_id, props)
+        edges: list[tuple[int, int, int, dict[str, Any]]],  # (src, dst, edge_id, props)
     ) -> CSRGraph:
         """Build forward and backward CSR structures from edge list."""
         if num_nodes == 0:
@@ -145,7 +147,7 @@ class CSRGraph:
         for _, _, _, p in sorted_fwd:
             prop_keys.update(p.keys())
 
-        prop_arrays: Dict[str, list] = {k: [] for k in prop_keys}
+        prop_arrays: dict[str, list] = {k: [] for k in prop_keys}
 
         for i, (src, dst, e_id, p) in enumerate(sorted_fwd):
             fwd_indices[i] = dst

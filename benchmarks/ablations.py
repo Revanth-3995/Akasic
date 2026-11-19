@@ -5,22 +5,24 @@ Ablation Benchmarks:
 """
 
 from __future__ import annotations
+
 import csv
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
+
 import numpy as np
 
 from akasic.execution.wco_join.leapfrog import find_triangles_naive, find_triangles_wco
-from akasic.storage.buffer_manager.pool import BufferManager, PAGE_SIZE
+from akasic.storage.buffer_manager.pool import BufferManager
 
 
 def run_zero_copy_ablation(
     n_iterations: int = 15000,
     vec_dim: int = 64,
     seed: int = 42,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Measure zero-copy np.frombuffer vs explicit array copy mode.
     """
@@ -91,15 +93,17 @@ def run_zero_copy_ablation(
 
 
 def run_wco_triangles_ablation(
-    vertex_counts: List[int] = [40, 80, 140, 220, 320],
+    vertex_counts: list[int] | None = None,
     edge_density: float = 0.12,
     seed: int = 42,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     Measure WCO Leapfrog Triejoin vs Naive Join on finding triangles.
     """
+    if vertex_counts is None:
+        vertex_counts = [40, 80, 140, 220, 320]
     np.random.seed(seed)
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     print(f"[Ablation: WCO] Evaluating triangle enumeration across vertex sizes {vertex_counts}...")
 
     for n in vertex_counts:
@@ -155,8 +159,8 @@ def run_wco_triangles_ablation(
 
 
 def save_ablation_results(
-    zero_copy_res: Dict[str, Any],
-    wco_res: List[Dict[str, Any]],
+    zero_copy_res: dict[str, Any],
+    wco_res: list[dict[str, Any]],
 ):
     Path("results").mkdir(parents=True, exist_ok=True)
     with open("results/ablation_zerocopy.json", "w", encoding="utf-8") as f:

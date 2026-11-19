@@ -1,21 +1,16 @@
-import pytest
-import numpy as np
 
-from akasic.catalog.schema import TableDef, ColumnDef
-from akasic.storage.relational.store import RelationalTableStore
-from akasic.storage.vector.lsm import HNSWLSMTree
+from akasic.catalog.schema import ColumnDef, TableDef
 from akasic.execution.operators.engine import (
-    ScanOperator,
-    VectorSearchOperator,
-    HashJoinOperator,
-    TopKOperator,
-    FilterOperator,
-    ProjectOperator,
-    AntiJoinOperator,
-    IntersectOperator,
     AggregateOperator,
+    AntiJoinOperator,
+    FilterOperator,
+    HashJoinOperator,
+    IntersectOperator,
+    ProjectOperator,
+    ScanOperator,
+    TopKOperator,
 )
-from akasic.execution.operators.sip import SIPContext
+from akasic.storage.relational.store import RelationalTableStore
 
 
 def test_scan_and_topk_operators():

@@ -9,42 +9,39 @@ Implements:
 """
 
 from __future__ import annotations
-import heapq
+
 import time
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from dataclasses import dataclass
+from typing import Any
+
 import numpy as np
 
-from akasic.catalog.schema import TableDef
 from akasic.execution.factorized.tree import FactorizedNode
-from akasic.storage.graph.csr import CSRGraph
-from akasic.storage.graph.delta import EdgeDeltaBuffer, INF_TS
-from akasic.storage.graph.traversal import bfs_k_hop
+from akasic.storage.graph.delta import INF_TS
 from akasic.storage.relational.store import RelationalTableStore
 from akasic.storage.vector.distance import batch_compute_distance, compute_distance
-from akasic.storage.vector.hnsw import HNSWIndex
 from akasic.storage.vector.lsm import HNSWLSMTree
 
 
 @dataclass
 class StrategyResult:
     strategy_code: str
-    results: List[Tuple[float, int]]  # (distance, entity_offset)
+    results: list[tuple[float, int]]  # (distance, entity_offset)
     latency_ms: float
     distance_computations: int
     nodes_visited: int
-    achieved_recall: Optional[float] = None
-    factorized_tree: Optional[FactorizedNode] = None
+    achieved_recall: float | None = None
+    factorized_tree: FactorizedNode | None = None
 
 
 def run_exact_ground_truth(
     vectors: np.ndarray,  # N x D
     all_offsets: np.ndarray,  # N
-    valid_offsets: Set[int],
+    valid_offsets: set[int],
     query: np.ndarray,
     k: int = 10,
     metric: str = "cosine",
-) -> List[Tuple[float, int]]:
+) -> list[tuple[float, int]]:
     """Ground truth exact brute-force search over valid candidates."""
     valid_mask = np.array([off in valid_offsets for off in all_offsets], dtype=np.bool_)
     surviving_indices = np.flatnonzero(valid_mask)
@@ -64,7 +61,7 @@ def run_strategy_a_simd_prefilter(
     table_store: RelationalTableStore,
     vector_tree: HNSWLSMTree,
     query_vector: np.ndarray,
-    predicates: List[Tuple[str, str, Any, Optional[Any]]],
+    predicates: list[tuple[str, str, Any, Any | None]],
     k: int = 10,
     metric: str = "cosine",
     snapshot_ts: int = INF_TS,
@@ -88,7 +85,7 @@ def run_strategy_a_simd_prefilter(
 
     # Collect surviving vectors across segments and memtable
     dist_comps = 0
-    scored_candidates: List[Tuple[float, int]] = []
+    scored_candidates: list[tuple[float, int]] = []
 
     # Map entity_offset -> vector
     # Look up vectors from segments/memtable
@@ -127,7 +124,7 @@ def run_strategy_b_factorized_join(
     table_store: RelationalTableStore,
     vector_tree: HNSWLSMTree,
     query_vector: np.ndarray,
-    predicates: List[Tuple[str, str, Any, Optional[Any]]],
+    predicates: list[tuple[str, str, Any, Any | None]],
     k: int = 10,
     ef_search: int = 50,
     snapshot_ts: int = INF_TS,
@@ -168,7 +165,7 @@ def run_strategy_c_adaptive_navigation(
     table_store: RelationalTableStore,
     vector_tree: HNSWLSMTree,
     query_vector: np.ndarray,
-    predicates: List[Tuple[str, str, Any, Optional[Any]]],
+    predicates: list[tuple[str, str, Any, Any | None]],
     k: int = 10,
     ef_search: int = 50,
     heuristic: str = "blind_two_hop",

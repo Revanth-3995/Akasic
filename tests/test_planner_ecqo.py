@@ -1,10 +1,9 @@
-import pytest
 import numpy as np
 
-from akasic.catalog.schema import TableDef, ColumnDef
+from akasic.catalog.schema import ColumnDef, TableDef
+from akasic.planner.ecqo.prober import ECQOMicroProber
 from akasic.storage.relational.store import RelationalTableStore
 from akasic.storage.vector.lsm import HNSWLSMTree
-from akasic.planner.ecqo.prober import ECQOMicroProber
 
 
 def test_ecqo_prober_estimation_and_momentum():

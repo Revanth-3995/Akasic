@@ -5,25 +5,26 @@ Coordinates Parser -> Binder -> ALQP Planner -> Storage Substrate -> Vectorized 
 """
 
 from __future__ import annotations
+
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
+
 import numpy as np
 
 from akasic.catalog.entity_id import pack_entity_id
 from akasic.catalog.schema import Catalog, ColumnDef, VectorIndexDef
-from akasic.execution.operators.sip import SIPContext
 from akasic.execution.strategies.strategy_runners import (
+    StrategyResult,
     run_strategy_a_simd_prefilter,
     run_strategy_b_factorized_join,
     run_strategy_c_adaptive_navigation,
-    StrategyResult,
 )
-from akasic.planner.cost_model.gls import compute_gls, compute_global_selectivity
+from akasic.planner.cost_model.gls import compute_global_selectivity, compute_gls
 from akasic.planner.cost_model.model import AnalyticalCostModel
 from akasic.planner.ecqo.prober import ECQOMicroProber, ProbeResult
-from akasic.planner.gbdt.router import GBDTStrategyRouter, RouterFeatures, RoutingDecision
+from akasic.planner.gbdt.router import GBDTStrategyRouter, RouterFeatures
 from akasic.planner.recall.predictor import DeclarativeRecallPredictor
 from akasic.planner.telemetry.logger import PlanAuditRecord, TelemetryLogger
 from akasic.storage.buffer_manager.pool import BufferManager
@@ -37,28 +38,28 @@ from akasic.storage.wal.wal import WALManager
 
 @dataclass
 class QueryResult:
-    columns: List[str]
-    rows: List[Dict[str, Any]]
+    columns: list[str]
+    rows: list[dict[str, Any]]
     total_count: int
     execution_time_ms: float
-    plan_record: Optional[PlanAuditRecord] = None
-    explain_output: Optional[str] = None
+    plan_record: PlanAuditRecord | None = None
+    explain_output: str | None = None
 
 
 class EngineCoordinator:
     def __init__(
         self,
         data_dir: str | Path = "./data/default_db",
-        catalog: Optional[Catalog] = None,
+        catalog: Catalog | None = None,
     ):
         self.data_dir = Path(data_dir)
         self.data_dir.mkdir(parents=True, exist_ok=True)
 
         self.catalog = catalog or Catalog()
-        self.relational_stores: Dict[str, RelationalTableStore] = {}
-        self.graph_csrs: Dict[str, CSRGraph] = {}
-        self.graph_deltas: Dict[str, EdgeDeltaBuffer] = {}
-        self.vector_trees: Dict[str, HNSWLSMTree] = {}
+        self.relational_stores: dict[str, RelationalTableStore] = {}
+        self.graph_csrs: dict[str, CSRGraph] = {}
+        self.graph_deltas: dict[str, EdgeDeltaBuffer] = {}
+        self.vector_trees: dict[str, HNSWLSMTree] = {}
 
         # Core subsystems
         wal_path = self.data_dir / "akasic.wal"
@@ -108,7 +109,7 @@ class EngineCoordinator:
             csr_file = self.data_dir / f"csr_{t_name}.npz"
             csr.save_npz(csr_file)
 
-    def execute_ast(self, ast: Any, params: Optional[Dict[str, Any]] = None) -> QueryResult:
+    def execute_ast(self, ast: Any, params: dict[str, Any] | None = None) -> QueryResult:
         params = params or {}
         start_t = time.perf_counter()
 
@@ -210,15 +211,15 @@ class EngineCoordinator:
 
         raise ValueError(f"Unhandled query type: {ast.query_type}")
 
-    def _execute_select(self, ast: Any, params: Dict[str, Any], start_t: float) -> QueryResult:
+    def _execute_select(self, ast: Any, params: dict[str, Any], start_t: float) -> QueryResult:
         plan_t0 = time.perf_counter()
         table_store = self.relational_stores.get(ast.table_name)
         if not table_store:
             raise ValueError(f"Table '{ast.table_name}' does not exist.")
 
         # Identify vector index
-        target_vec_tree: Optional[HNSWLSMTree] = None
-        target_vdef: Optional[VectorIndexDef] = None
+        target_vec_tree: HNSWLSMTree | None = None
+        target_vdef: VectorIndexDef | None = None
         for v_name, v_def in self.catalog.vector_indexes.items():
             if v_def.table_name == ast.table_name:
                 target_vec_tree = self.vector_trees.get(v_name)
@@ -231,7 +232,7 @@ class EngineCoordinator:
             target_vdef = self.catalog.vector_indexes[v_name]
 
         # Extract query vector from params
-        query_vec: Optional[np.ndarray] = None
+        query_vec: np.ndarray | None = None
         if ast.order_by_param:
             param_key = ast.order_by_param.lstrip("$")
             if param_key in params:
@@ -248,7 +249,7 @@ class EngineCoordinator:
         sigma_g = compute_global_selectivity(len(matching_offsets), total_rows)
 
         # 2. ECQO Micro-Probing
-        probe_res: Optional[ProbeResult] = None
+        probe_res: ProbeResult | None = None
         if target_vec_tree is not None:
             probe_res = self.ecqo_prober.probe(
                 vector_tree=target_vec_tree,
@@ -323,7 +324,7 @@ class EngineCoordinator:
 
         # 6. Physical Strategy Execution
         exec_t0 = time.perf_counter()
-        strat_res: Optional[StrategyResult] = None
+        strat_res: StrategyResult | None = None
         has_vectors = (
             target_vec_tree is not None
             and (len(target_vec_tree.memtable) > 0 or len(target_vec_tree.segments) > 0)
@@ -364,7 +365,7 @@ class EngineCoordinator:
                 nodes_visited=len(matching_offsets),
             )
 
-        exec_ms = (time.perf_counter() - exec_t0) * 1000.0
+        (time.perf_counter() - exec_t0) * 1000.0
         total_exec_ms = (time.perf_counter() - start_t) * 1000.0
 
         # Populate audit record execution metrics
@@ -374,7 +375,7 @@ class EngineCoordinator:
         self.telemetry_logger.record_plan(plan_rec)
 
         # 7. Hydrate result rows
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for dist, off in strat_res.results:
             row_dict = table_store.get_row_by_offset(off) or {"id": off}
             row_dict["_vector_distance"] = float(dist)

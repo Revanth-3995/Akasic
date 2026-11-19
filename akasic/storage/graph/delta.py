@@ -6,8 +6,10 @@ Provides unified snapshot-isolated adjacency queries combining static CSR and dy
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+
+from dataclasses import dataclass
+from typing import Any
+
 import numpy as np
 
 from akasic.storage.graph.csr import CSRGraph
@@ -20,18 +22,18 @@ class DeltaEdge:
     edge_id: int
     src: int
     dst: int
-    props: Dict[str, Any]
+    props: dict[str, Any]
     commit_ts: int = 0
     tombstone_ts: int = INF_TS
 
 
 class EdgeDeltaBuffer:
     def __init__(self):
-        self.edges: List[DeltaEdge] = []
+        self.edges: list[DeltaEdge] = []
         # Index: src -> list of DeltaEdge
-        self.fwd_delta: Dict[int, List[DeltaEdge]] = {}
+        self.fwd_delta: dict[int, list[DeltaEdge]] = {}
         # Index: dst -> list of DeltaEdge
-        self.bwd_delta: Dict[int, List[DeltaEdge]] = {}
+        self.bwd_delta: dict[int, list[DeltaEdge]] = {}
 
     def __len__(self) -> int:
         return len(self.edges)
@@ -41,7 +43,7 @@ class EdgeDeltaBuffer:
         edge_id: int,
         src: int,
         dst: int,
-        props: Optional[Dict[str, Any]] = None,
+        props: dict[str, Any] | None = None,
         commit_ts: int = 0,
     ) -> DeltaEdge:
         edge = DeltaEdge(
@@ -56,14 +58,14 @@ class EdgeDeltaBuffer:
         self.bwd_delta.setdefault(dst, []).append(edge)
         return edge
 
-    def out_neighbors(self, csr: CSRGraph, u: int, snapshot_ts: int = INF_TS) -> Tuple[np.ndarray, List[Dict[str, Any]], List[int]]:
+    def out_neighbors(self, csr: CSRGraph, u: int, snapshot_ts: int = INF_TS) -> tuple[np.ndarray, list[dict[str, Any]], list[int]]:
         """
         Return outgoing neighbors combining static CSR and dynamic delta under snapshot visibility.
         Returns: (neighbor_nodes_array, edge_props_list, edge_ids_list)
         """
-        nbr_nodes: List[int] = []
-        nbr_props: List[Dict[str, Any]] = []
-        nbr_edge_ids: List[int] = []
+        nbr_nodes: list[int] = []
+        nbr_props: list[dict[str, Any]] = []
+        nbr_edge_ids: list[int] = []
 
         # 1. CSR static edges
         if u < csr.num_nodes:
@@ -93,7 +95,7 @@ class EdgeDeltaBuffer:
 
     def merge_into_csr(self, csr: CSRGraph) -> CSRGraph:
         """Merge all surviving delta edges into a new consolidated CSRGraph."""
-        all_edges: List[Tuple[int, int, int, Dict[str, Any]]] = []
+        all_edges: list[tuple[int, int, int, dict[str, Any]]] = []
 
         # 1. Extract static CSR edges
         for u in range(csr.num_nodes):

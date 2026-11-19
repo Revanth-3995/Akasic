@@ -7,7 +7,7 @@ Asymptotically Optimal (AGM) bound for cyclic and multi-way graph patterns
 """
 
 from __future__ import annotations
-from typing import Any, Callable, Dict, Iterator, List, Optional, Set, Tuple
+
 import numpy as np
 
 
@@ -37,7 +37,7 @@ class LeapfrogArrayIterator:
         self.idx += int(pos)
 
 
-def leapfrog_intersect(iterators: List[LeapfrogArrayIterator]) -> List[int]:
+def leapfrog_intersect(iterators: list[LeapfrogArrayIterator]) -> list[int]:
     """
     Intersect k sorted iterators in worst-case optimal time.
     Advances iterators using leapfrog seeking.
@@ -45,7 +45,7 @@ def leapfrog_intersect(iterators: List[LeapfrogArrayIterator]) -> List[int]:
     if not iterators or any(it.at_end() for it in iterators):
         return []
 
-    results: List[int] = []
+    results: list[int] = []
     k = len(iterators)
     p = 0  # current leader index
 
@@ -73,14 +73,14 @@ def leapfrog_intersect(iterators: List[LeapfrogArrayIterator]) -> List[int]:
 
 
 def find_triangles_wco(
-    adj_out: Dict[int, np.ndarray],
-    nodes: Optional[List[int]] = None,
-) -> List[Tuple[int, int, int]]:
+    adj_out: dict[int, np.ndarray],
+    nodes: list[int] | None = None,
+) -> list[tuple[int, int, int]]:
     """
     Find all directed triangles (u, v, w) where (u->v, v->w, u->w) using WCO join.
     Runs in O(|E|^{3/2}) time.
     """
-    triangles: List[Tuple[int, int, int]] = []
+    triangles: list[tuple[int, int, int]] = []
     all_nodes = nodes if nodes is not None else sorted(adj_out.keys())
 
     for u in all_nodes:
@@ -99,9 +99,9 @@ def find_triangles_wco(
 
 
 def find_triangles_naive(
-    adj_out: Dict[int, Set[int]],
-    nodes: Optional[List[int]] = None,
-) -> List[Tuple[int, int, int]]:
+    adj_out: dict[int, set[int]],
+    nodes: list[int] | None = None,
+) -> list[tuple[int, int, int]]:
     """Naive reference nested-loop implementation for property test validation."""
     triangles = []
     all_nodes = nodes if nodes is not None else list(adj_out.keys())

@@ -1,9 +1,8 @@
-import pytest
-import numpy as np
 import tempfile
-from pathlib import Path
 
-from akasic.storage.buffer_manager.pool import BufferManager, PAGE_SIZE
+import numpy as np
+
+from akasic.storage.buffer_manager.pool import BufferManager
 
 
 def test_buffer_pool_pin_unpin_and_eviction():
@@ -13,8 +12,8 @@ def test_buffer_pool_pin_unpin_and_eviction():
 
         # Pin pages 1, 2, 3
         f1 = bm.pin_page(1)
-        f2 = bm.pin_page(2)
-        f3 = bm.pin_page(3)
+        bm.pin_page(2)
+        bm.pin_page(3)
 
         assert bm.stats["page_misses"] == 3
         assert bm.stats["page_hits"] == 0
@@ -24,7 +23,7 @@ def test_buffer_pool_pin_unpin_and_eviction():
         assert f1.pin_count == 0
 
         # Pin page 4 (causes eviction of unpinned page 1 via clock-sweep)
-        f4 = bm.pin_page(4)
+        bm.pin_page(4)
         assert bm.stats["evictions"] == 1
         assert 1 not in bm.page_table
         assert 4 in bm.page_table

@@ -8,7 +8,7 @@ Computes:
 """
 
 import math
-from typing import Optional, Set
+
 import numpy as np
 
 from akasic.storage.vector.distance import batch_compute_distance
@@ -25,7 +25,7 @@ def compute_local_selectivity_exact(
     query_vector: np.ndarray,
     all_vectors: np.ndarray,
     all_offsets: np.ndarray,
-    valid_offsets: Set[int],
+    valid_offsets: set[int],
     m: int = 50,
     metric: str = "cosine",
 ) -> float:

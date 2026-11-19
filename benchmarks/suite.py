@@ -4,11 +4,9 @@ Executes RQ1 - RQ5 + Ablations, persists results to results/, and generates plot
 """
 
 from __future__ import annotations
+
 import argparse
-import sys
 import time
-from pathlib import Path
-from typing import Optional
 
 from benchmarks.ablations import (
     run_wco_triangles_ablation,

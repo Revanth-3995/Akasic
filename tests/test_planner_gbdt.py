@@ -1,5 +1,5 @@
-import pytest
 import time
+
 import numpy as np
 
 from akasic.planner.gbdt.router import (
@@ -27,7 +27,7 @@ def test_router_inference_latency_under_2ms():
     latencies = []
     for _ in range(50):
         t0 = time.perf_counter()
-        decision = router.route(feats)
+        router.route(feats)
         lat = (time.perf_counter() - t0) * 1000.0
         latencies.append(lat)
 

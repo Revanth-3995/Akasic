@@ -17,8 +17,8 @@
   "memory": {
     "total_bytes": 16890978304,
     "total_gb": 15.73,
-    "available_gb": 5.08,
-    "ram_used_pct": 67.7
+    "available_gb": 6.41,
+    "ram_used_pct": 59.2
   },
   "python": {
     "version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",

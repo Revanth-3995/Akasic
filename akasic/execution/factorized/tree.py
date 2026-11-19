@@ -11,17 +11,18 @@ Example:
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+from typing import Any
 
 
 @dataclass
 class FactorizedNode:
     key_col: str
     key_val: Any
-    attributes: Dict[str, Any] = field(default_factory=dict)
+    attributes: dict[str, Any] = field(default_factory=dict)
     # Child relations: rel_name -> list of child FactorizedNodes
-    children: Dict[str, List[FactorizedNode]] = field(default_factory=dict)
+    children: dict[str, list[FactorizedNode]] = field(default_factory=dict)
 
     def add_child(self, rel_name: str, child: FactorizedNode):
         self.children.setdefault(rel_name, []).append(child)
@@ -46,7 +47,7 @@ class FactorizedNode:
                 prod *= branch_tuples
         return prod
 
-    def unroll_tuples(self, prefix: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    def unroll_tuples(self, prefix: dict[str, Any] | None = None) -> list[dict[str, Any]]:
         """Flatten factorized tree into relational rows."""
         current = dict(prefix or {})
         current[self.key_col] = self.key_val
@@ -56,8 +57,8 @@ class FactorizedNode:
             return [current]
 
         # Cartesian product across child branches
-        branch_results: List[List[Dict[str, Any]]] = []
-        for rel_name, rel_children in self.children.items():
+        branch_results: list[list[dict[str, Any]]] = []
+        for rel_children in self.children.values():
             branch_tuples = []
             for c in rel_children:
                 branch_tuples.extend(c.unroll_tuples())

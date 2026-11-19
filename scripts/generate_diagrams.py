@@ -4,11 +4,14 @@ Renders clean, publication-grade PNG diagrams in docs/figures/ using Matplotlib.
 """
 
 from __future__ import annotations
+
 from pathlib import Path
+
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as patches
+from matplotlib import patches
 
 OUT_DIR = Path("docs/figures")
 OUT_DIR.mkdir(parents=True, exist_ok=True)

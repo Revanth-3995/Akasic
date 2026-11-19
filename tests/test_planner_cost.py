@@ -1,6 +1,7 @@
 import pytest
+
+from akasic.planner.cost_model.gls import compute_gls
 from akasic.planner.cost_model.model import AnalyticalCostModel, HardwareCoefficients
-from akasic.planner.cost_model.gls import compute_gls, compute_global_selectivity
 
 
 def test_analytical_cost_model_calibration():

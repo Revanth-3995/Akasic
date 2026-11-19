@@ -1,4 +1,3 @@
-import pytest
 import numpy as np
 
 from akasic.storage.graph.csr import CSRGraph

@@ -1,4 +1,3 @@
-import pytest
 import numpy as np
 
 from akasic.storage.vector.lsm import HNSWLSMTree

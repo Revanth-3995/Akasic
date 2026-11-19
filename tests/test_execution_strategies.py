@@ -1,15 +1,14 @@
-import pytest
 import numpy as np
 
-from akasic.catalog.schema import TableDef, ColumnDef
-from akasic.storage.relational.store import RelationalTableStore
-from akasic.storage.vector.lsm import HNSWLSMTree
+from akasic.catalog.schema import ColumnDef, TableDef
 from akasic.execution.strategies.strategy_runners import (
+    run_exact_ground_truth,
     run_strategy_a_simd_prefilter,
     run_strategy_b_factorized_join,
     run_strategy_c_adaptive_navigation,
-    run_exact_ground_truth,
 )
+from akasic.storage.relational.store import RelationalTableStore
+from akasic.storage.vector.lsm import HNSWLSMTree
 
 
 def test_strategies_match_exact_filtered_search():

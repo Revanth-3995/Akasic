@@ -12,10 +12,11 @@ Implements from scratch:
 """
 
 from __future__ import annotations
+
 import heapq
 import math
 import random
-from typing import Callable, Dict, List, Optional, Set, Tuple, Union
+
 import numpy as np
 
 from akasic.storage.vector.distance import compute_distance
@@ -39,16 +40,16 @@ class HNSWIndex:
         self.rng = random.Random(random_seed)
 
         # Storage
-        self.vectors: List[np.ndarray] = []
+        self.vectors: list[np.ndarray] = []
         # graph[layer][node_id] -> list of neighbor node_ids
-        self.graph: List[Dict[int, List[int]]] = []
-        self.node_levels: List[int] = []
-        self.enter_node: Optional[int] = None
+        self.graph: list[dict[int, list[int]]] = []
+        self.node_levels: list[int] = []
+        self.enter_node: int | None = None
         self.max_level: int = -1
 
         # Global entity mapping: node_id -> entity_offset
-        self.node_to_offset: List[int] = []
-        self.offset_to_node: Dict[int, int] = {}
+        self.node_to_offset: list[int] = []
+        self.offset_to_node: dict[int, int] = {}
 
         # Telemetry stats
         self.distance_computations: int = 0
@@ -134,7 +135,7 @@ class HNSWIndex:
 
         return node_id
 
-    def _select_neighbors(self, candidates: List[Tuple[float, int]], m_max: int) -> List[int]:
+    def _select_neighbors(self, candidates: list[tuple[float, int]], m_max: int) -> list[int]:
         """Simple greedy heuristic selection: pick closest m_max nodes."""
         candidates.sort(key=lambda x: x[0])
         return [c[1] for c in candidates[:m_max]]
@@ -142,16 +143,16 @@ class HNSWIndex:
     def _search_layer(
         self,
         query: np.ndarray,
-        entry_points: List[int],
+        entry_points: list[int],
         ef: int,
         layer: int,
-    ) -> List[Tuple[float, int]]:
+    ) -> list[tuple[float, int]]:
         """Beam search on a single layer."""
-        visited: Set[int] = set(entry_points)
+        visited: set[int] = set(entry_points)
         # candidates: min-heap of (dist, node_id)
-        candidates: List[Tuple[float, int]] = []
+        candidates: list[tuple[float, int]] = []
         # nearest: max-heap of (-dist, node_id) of size up to ef
-        nearest: List[Tuple[float, int]] = []
+        nearest: list[tuple[float, int]] = []
 
         for ep in entry_points:
             d = self._dist(query, self.vectors[ep])
@@ -186,10 +187,10 @@ class HNSWIndex:
         query: np.ndarray,
         k: int = 10,
         ef_search: int = 50,
-        valid_offsets: Optional[Set[int]] = None,
-        tombstones: Optional[Set[int]] = None,
+        valid_offsets: set[int] | None = None,
+        tombstones: set[int] | None = None,
         strategy: str = "standard",
-    ) -> List[Tuple[float, int]]:
+    ) -> list[tuple[float, int]]:
         """
         Search for top-k closest vectors to query.
         Returns: list of (distance, entity_offset).
@@ -221,10 +222,10 @@ class HNSWIndex:
                         changed = True
 
         # 2. Layer 0 beam search with filtering and strategy heuristics
-        visited: Set[int] = {curr_ep}
-        candidates: List[Tuple[float, int]] = [(curr_dist, curr_ep)]
+        visited: set[int] = {curr_ep}
+        candidates: list[tuple[float, int]] = [(curr_dist, curr_ep)]
         # Track valid results in a max-heap: (-dist, node_id)
-        results: List[Tuple[float, int]] = []
+        results: list[tuple[float, int]] = []
 
         # Check if entry point itself is valid
         ep_offset = self.node_to_offset[curr_ep]

@@ -7,18 +7,17 @@ Evaluates:
 """
 
 from __future__ import annotations
+
 import csv
 import json
 import sqlite3
-import tempfile
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any
+
 import numpy as np
 
 from akasic.catalog.schema import ColumnDef, TableDef
-from akasic.datagen.generator import CorrelatedWorkloadGenerator
-from akasic.execution.strategies.strategy_runners import run_strategy_b_factorized_join
 from akasic.storage.graph.csr import CSRGraph
 from akasic.storage.graph.traversal import bfs_k_hop
 from akasic.storage.relational.store import RelationalTableStore
@@ -54,7 +53,7 @@ class DecoupledSystemBaseline:
         self.conn.commit()
 
         # 2. Graph Engine (Adjacency list)
-        self.adj: Dict[int, List[int]] = {i: [] for i in range(n)}
+        self.adj: dict[int, list[int]] = {i: [] for i in range(n)}
         # Add random edges
         for i in range(n):
             k_edges = np.random.randint(1, 4)
@@ -75,7 +74,7 @@ class DecoupledSystemBaseline:
         anchor_node: int = 0,
         max_hops: int = 2,
         k: int = 10,
-    ) -> Tuple[List[Tuple[float, int]], float, int, Dict[str, float]]:
+    ) -> tuple[list[tuple[float, int]], float, int, dict[str, float]]:
         """
         Executes hybrid query with strict system boundary separation.
         Returns: (results, total_latency_ms, total_network_bytes, stage_breakdown_ms)
@@ -156,15 +155,17 @@ class DecoupledSystemBaseline:
 
 
 def run_rq4_benchmark(
-    dataset_sizes: List[int] = [500, 1000, 2000, 3000],
+    dataset_sizes: list[int] | None = None,
     dim: int = 32,
     num_queries: int = 10,
     seed: int = 42,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """
     Compare Unified Engine vs Decoupled 3-Engine baseline.
     """
-    results: List[Dict[str, Any]] = []
+    if dataset_sizes is None:
+        dataset_sizes = [500, 1000, 2000, 3000]
+    results: list[dict[str, Any]] = []
     print(f"[RQ4] Starting Unified vs Decoupled benchmark across sizes: {dataset_sizes}...")
 
     for n in dataset_sizes:
@@ -279,7 +280,7 @@ def run_rq4_benchmark(
 
 
 def save_rq4_results(
-    results: List[Dict[str, Any]],
+    results: list[dict[str, Any]],
     csv_path: str = "results/rq4_unified_vs_decoupled.csv",
     json_path: str = "results/rq4_unified_vs_decoupled.json",
 ):

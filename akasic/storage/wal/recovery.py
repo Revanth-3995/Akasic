@@ -9,14 +9,15 @@ Implements:
 """
 
 from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Set, Tuple
+
 import numpy as np
 
 from akasic.catalog.entity_id import unpack_entity_id
 from akasic.catalog.schema import Catalog
 from akasic.storage.graph.delta import EdgeDeltaBuffer
-from akasic.storage.relational.store import RelationalTableStore
+from akasic.storage.relational.store import IntegrityError, RelationalTableStore
 from akasic.storage.vector.lsm import HNSWLSMTree
 from akasic.storage.wal.wal import WALManager, WALRecord
 
@@ -37,25 +38,24 @@ class RecoveryManager:
 
     def recover(
         self,
-        relational_stores: Dict[str, RelationalTableStore],
-        graph_deltas: Dict[str, EdgeDeltaBuffer],
-        vector_trees: Dict[str, HNSWLSMTree],
+        relational_stores: dict[str, RelationalTableStore],
+        graph_deltas: dict[str, EdgeDeltaBuffer],
+        vector_trees: dict[str, HNSWLSMTree],
         from_checkpoint_lsn: int = 0,
     ) -> RecoveryStats:
         """
         Replay WAL records from checkpoint_lsn into fresh MemTables.
         """
         # Pass 1: Analysis pass to find committed transactions
-        committed_txns: Set[int] = set()
-        all_records: List[WALRecord] = []
+        committed_txns: set[int] = set()
+        all_records: list[WALRecord] = []
         max_lsn = 0
 
         for rec in self.wal_manager.read_all_records():
             if rec.lsn < from_checkpoint_lsn:
                 continue
             all_records.append(rec)
-            if rec.lsn > max_lsn:
-                max_lsn = rec.lsn
+            max_lsn = max(max_lsn, rec.lsn)
             if rec.op_type == "COMMIT":
                 committed_txns.add(rec.txn_id)
 
@@ -74,11 +74,14 @@ class RecoveryManager:
             if rec.store_tag == "REL":
                 target_table = tbl_name or (table_def.name if table_def else None)
                 store = relational_stores.get(target_table) if target_table else None
-                if store is not None:
-                    if rec.op_type == "INSERT_REL":
-                        row_data = rec.payload.get("row", {})
+                if store is not None and rec.op_type == "INSERT_REL":
+                    row_data = rec.payload.get("row", {})
+                    try:
                         store.insert(row_data, commit_ts=rec.commit_ts)
                         replayed_count += 1
+                    except IntegrityError:
+                        # Idempotent replay: row already inserted or PK exists
+                        pass
             elif rec.store_tag == "GRAPH":
                 rel_name = rec.payload.get("rel_table") or (table_def.name if table_def else None)
                 delta = graph_deltas.get(rel_name) if rel_name else None

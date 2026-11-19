@@ -1,4 +1,3 @@
-import pytest
 import numpy as np
 
 from akasic.storage.relational import kernels

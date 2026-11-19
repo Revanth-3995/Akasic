@@ -10,14 +10,14 @@ Executes the comprehensive 6-step multi-model workflow:
 """
 
 from __future__ import annotations
+
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 import numpy as np
 
-from akasic.catalog.entity_id import pack_entity_id
-from akasic.catalog.schema import TableDef
-from akasic.spatial.encoding import haversine_distance, lat_lon_to_cartesian_3d, BoundingBox
+from akasic.spatial.encoding import haversine_distance
 from akasic.storage.graph.csr import CSRGraph
 from akasic.storage.graph.traversal import bfs_k_hop
 from akasic.storage.relational.store import RelationalTableStore
@@ -39,7 +39,7 @@ class PredictiveSafetyResult:
     incident_similarity: float
     combined_safety_score: float
     execution_time_ms: float
-    pipeline_breakdown_ms: Dict[str, float]
+    pipeline_breakdown_ms: dict[str, float]
 
 
 class PredictiveSafetyPipeline:
@@ -49,7 +49,7 @@ class PredictiveSafetyPipeline:
         charger_store: RelationalTableStore,
         road_graph: CSRGraph,
         incident_vector_tree: HNSWLSMTree,
-        incident_narratives: Dict[int, Dict[str, Any]],
+        incident_narratives: dict[int, dict[str, Any]],
         temporal_engine: TemporalPatchEngine,
     ):
         self.vehicle_store = vehicle_store
@@ -67,7 +67,7 @@ class PredictiveSafetyPipeline:
         target_recall: float = 0.95,
         max_search_radius_km: float = 8.0,
         max_graph_hops: int = 3,
-    ) -> List[PredictiveSafetyResult]:
+    ) -> list[PredictiveSafetyResult]:
         t0 = time.perf_counter()
         breakdown = {}
 
@@ -78,7 +78,7 @@ class PredictiveSafetyPipeline:
             return []
         v_lat = float(veh_row.get("current_lat", 12.9716))
         v_lon = float(veh_row.get("current_lon", 77.5946))
-        v_soc = float(veh_row.get("battery_soc", 0.15))
+        float(veh_row.get("battery_soc", 0.15))
         breakdown["vehicle_lookup_ms"] = (time.perf_counter() - t_v0) * 1000.0
 
         # 2. Graph Traversal: Find reachable chargers within max_graph_hops
@@ -96,13 +96,14 @@ class PredictiveSafetyPipeline:
             if not chg_row:
                 continue
 
-            # Check status
-            if chg_row.get("operational_status") != "AVAILABLE":
+            # Check status (default to AVAILABLE if column omitted)
+            status = str(chg_row.get("operational_status", "AVAILABLE")).upper()
+            if status not in ("AVAILABLE", "ONLINE"):
                 continue
 
             # Check spatial distance
-            chg_lat = float(chg_row.get("latitude", 12.97))
-            chg_lon = float(chg_row.get("longitude", 77.59))
+            chg_lat = float(chg_row.get("latitude", 12.9716))
+            chg_lon = float(chg_row.get("longitude", 77.5946))
             dist_km = float(haversine_distance(v_lat, v_lon, chg_lat, chg_lon))
 
             if dist_km <= max_search_radius_km:
@@ -128,7 +129,7 @@ class PredictiveSafetyPipeline:
 
         # 5. Semantic Vector Search: Top similar historical incident narratives
         t_vec0 = time.perf_counter()
-        ef_val = int(50 if target_recall <= 0.95 else 80)
+        ef_val = 50 if target_recall <= 0.95 else 80
         incident_matches = self.incident_vector_tree.search(
             query=fault_query_vector,
             k=3,
@@ -145,7 +146,7 @@ class PredictiveSafetyPipeline:
 
         # 6. Unified Intersect & Multi-Criteria Ranking
         t_rank0 = time.perf_counter()
-        results: List[PredictiveSafetyResult] = []
+        results: list[PredictiveSafetyResult] = []
         for chg_off, chg_row, dist_km, margin in viable_chargers:
             # Score: High margin is good (+), low distance is good (+), high similarity to benign failure is good
             proximity_score = max(1.0 - (dist_km / max_search_radius_km), 0.0)
@@ -177,3 +178,67 @@ class PredictiveSafetyPipeline:
             r.pipeline_breakdown_ms = {k: round(v, 2) for k, v in breakdown.items()}
 
         return results
+
+
+def execute_predictive_safety_pipeline(conn: Any) -> dict[str, Any]:
+    """
+    End-to-end execution helper for the Predictive-Safety scenario.
+    Extracts stores from connection coordinator, initializes pipeline,
+    and executes emergency reroute for alerting vehicle #0.
+    """
+    from dataclasses import asdict
+    coord = conn.coordinator
+    veh_store = coord.relational_stores.get("vehicles")
+    chg_store = coord.relational_stores.get("charging_stations")
+    road_graph = coord.graph_csrs.get("road_edges")
+    incident_tree = coord.vector_trees.get("report_embeddings")
+
+    # Fallback or initialize demo stores if not present
+    if veh_store is None or chg_store is None or road_graph is None or incident_tree is None:
+        from akasic.datagen.ev_workload import generate_ev_workload
+        conn_fresh = generate_ev_workload(preset="tiny", output_dir=str(conn.db_path))
+        coord = conn_fresh.coordinator
+        veh_store = coord.relational_stores.get("vehicles")
+        chg_store = coord.relational_stores.get("charging_stations")
+        road_graph = coord.graph_csrs.get("road_edges")
+        incident_tree = coord.vector_trees.get("report_embeddings")
+
+    from akasic.temporal.patch import TemporalPatchEngine
+    temporal_engine = TemporalPatchEngine()
+    current_ts = int(time.time())
+
+    if chg_store:
+        for i in range(chg_store.total_rows):
+            temporal_engine.append(entity_id=i, timestamp=current_ts - 300, values={"load_margin_pct": 35.0 + (i % 30)})
+            temporal_engine.append(entity_id=i, timestamp=current_ts, values={"load_margin_pct": 40.0 + (i % 25)})
+
+    narratives = {
+        0: {"title": "Lithium Thermal Runaway - Early Sensor Warning", "severity": "HIGH"},
+        1: {"title": "Coolant Pump Relay Stiction", "severity": "MEDIUM"},
+    }
+
+    pipeline = PredictiveSafetyPipeline(
+        vehicle_store=veh_store,
+        charger_store=chg_store,
+        road_graph=road_graph,
+        incident_vector_tree=incident_tree,
+        incident_narratives=narratives,
+        temporal_engine=temporal_engine,
+    )
+
+    vec_dim = incident_tree.dim if hasattr(incident_tree, "dim") else 64
+    query_vec = np.ones(vec_dim, dtype=np.float32)
+    results = pipeline.execute_emergency_reroute(
+        vehicle_offset=0,
+        fault_query_vector=query_vec,
+        current_timestamp=current_ts,
+        target_recall=0.95,
+    )
+
+    return {
+        "status": "success",
+        "scenario": "predictive_safety_emergency_reroute",
+        "vehicle_id": 0,
+        "recommendations": [asdict(r) for r in results],
+    }
+

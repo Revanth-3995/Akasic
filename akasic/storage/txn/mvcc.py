@@ -8,10 +8,11 @@ Implements:
 """
 
 from __future__ import annotations
+
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set
+from typing import Any
 
 
 class WriteConflictError(Exception):
@@ -22,11 +23,11 @@ class WriteConflictError(Exception):
 class Transaction:
     txn_id: int
     snapshot_ts: int
-    commit_ts: Optional[int] = None
+    commit_ts: int | None = None
     status: str = "ACTIVE"  # ACTIVE, COMMITTED, ABORTED
     isolation_level: str = "SNAPSHOT_ISOLATION"
     start_ts: float = field(default_factory=time.time)
-    write_set: Set[int] = field(default_factory=set)  # entity_ids modified in this txn
+    write_set: set[int] = field(default_factory=set)  # entity_ids modified in this txn
 
 
 class TransactionManager:
@@ -34,10 +35,10 @@ class TransactionManager:
         self._lock = threading.Lock()
         self._current_ts: int = 100
         self._next_txn_id: int = 1
-        self.active_transactions: Dict[int, Transaction] = {}
-        self.committed_transactions: Dict[int, Transaction] = {}
+        self.active_transactions: dict[int, Transaction] = {}
+        self.committed_transactions: dict[int, Transaction] = {}
         # Entity ID -> commit timestamp of latest committer
-        self._last_committed_write: Dict[int, int] = {}
+        self._last_committed_write: dict[int, int] = {}
 
     def get_timestamp(self) -> int:
         with self._lock:
@@ -102,7 +103,7 @@ class TransactionManager:
                 txn.status = "ABORTED"
                 del self.active_transactions[txn.txn_id]
 
-    def get_sys_transactions(self) -> List[Dict[str, Any]]:
+    def get_sys_transactions(self) -> list[dict[str, Any]]:
         """Return list of transactions for sys_transactions view."""
         with self._lock:
             records = []

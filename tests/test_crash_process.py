@@ -7,14 +7,12 @@ to simulate SIGKILL / power loss. The parent process then boots recovery and
 verifies atomic cross-store consistency and CRC32 verification.
 """
 
-import os
-import sys
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
-import pytest
-import numpy as np
 
+import numpy as np
 
 CHILD_SCRIPT = """
 import os
@@ -135,11 +133,11 @@ def test_process_crash_wal_recovery():
 
         # Boot recovery in parent process
         from akasic.catalog.schema import Catalog, ColumnDef
-        from akasic.storage.wal.wal import WALManager
-        from akasic.storage.wal.recovery import RecoveryManager
+        from akasic.storage.graph.delta import EdgeDeltaBuffer
         from akasic.storage.relational.store import RelationalTableStore
         from akasic.storage.vector.lsm import HNSWLSMTree
-        from akasic.storage.graph.delta import EdgeDeltaBuffer
+        from akasic.storage.wal.recovery import RecoveryManager
+        from akasic.storage.wal.wal import WALManager
 
         catalog = Catalog()
         t_def = catalog.create_node_table(

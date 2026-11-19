@@ -10,9 +10,9 @@ Implements:
 """
 
 from __future__ import annotations
-import heapq
+
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Tuple
+
 import numpy as np
 
 from akasic.storage.vector.hnsw import HNSWIndex
@@ -23,7 +23,7 @@ class VectorSegment:
     segment_id: int
     level: int
     index: HNSWIndex
-    tombstones: Set[int] = field(default_factory=set)  # set of node_ids marked deleted
+    tombstones: set[int] = field(default_factory=set)  # set of node_ids marked deleted
     flushed_lsn: int = 0
 
     @property
@@ -49,7 +49,7 @@ class VectorMemTable:
         self.metric = metric
         self.max_size = max_size
         self.index = HNSWIndex(dim=dim, metric=metric, M=16, ef_construction=100)
-        self.tombstones: Set[int] = set()
+        self.tombstones: set[int] = set()
 
     def __len__(self) -> int:
         return len(self.index)
@@ -82,7 +82,7 @@ class HNSWLSMTree:
         self.growth_factor = growth_factor
 
         self.memtable = VectorMemTable(dim=dim, metric=metric, max_size=memtable_max_size)
-        self.segments: List[VectorSegment] = []  # active immutable segments
+        self.segments: list[VectorSegment] = []  # active immutable segments
         self._next_segment_id: int = 1
 
     def insert(self, vector: np.ndarray, entity_offset: int, lsn: int = 0) -> int:
@@ -100,7 +100,7 @@ class HNSWLSMTree:
                 found = True
         return found
 
-    def flush_memtable(self, flushed_lsn: int = 0) -> Optional[VectorSegment]:
+    def flush_memtable(self, flushed_lsn: int = 0) -> VectorSegment | None:
         """Freeze current MemTable and flush as immutable Level 1 segment."""
         if len(self.memtable) == 0:
             return None
@@ -125,14 +125,14 @@ class HNSWLSMTree:
         query: np.ndarray,
         k: int = 10,
         ef_search: int = 50,
-        valid_offsets: Optional[Set[int]] = None,
+        valid_offsets: set[int] | None = None,
         strategy: str = "standard",
-    ) -> List[Tuple[float, int]]:
+    ) -> list[tuple[float, int]]:
         """
         Multi-segment search: query MemTable + all active segments and merge top-k.
         Returns list of (distance, entity_offset).
         """
-        all_results: List[Tuple[float, int]] = []
+        all_results: list[tuple[float, int]] = []
 
         # 1. Search MemTable
         if len(self.memtable) > 0:
@@ -159,7 +159,7 @@ class HNSWLSMTree:
             all_results.extend(seg_res)
 
         # 3. Global Top-K merge with deduplication (closer distance takes precedence)
-        offset_map: Dict[int, float] = {}
+        offset_map: dict[int, float] = {}
         for dist, off in all_results:
             if off not in offset_map or dist < offset_map[off]:
                 offset_map[off] = dist

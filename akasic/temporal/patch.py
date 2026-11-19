@@ -8,8 +8,9 @@ Implements:
 """
 
 from __future__ import annotations
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+
+from dataclasses import dataclass
+
 import numpy as np
 
 
@@ -17,7 +18,7 @@ import numpy as np
 class TelemetryRecord:
     timestamp: int
     entity_id: int
-    values: Dict[str, float]
+    values: dict[str, float]
 
 
 class TemporalPatchEngine:
@@ -28,9 +29,9 @@ class TemporalPatchEngine:
     def __init__(self, window_size_seconds: int = 3600):
         self.window_size_seconds = window_size_seconds
         # Map entity_id -> list of TelemetryRecord sorted by timestamp
-        self.buffers: Dict[int, List[TelemetryRecord]] = {}
+        self.buffers: dict[int, list[TelemetryRecord]] = {}
 
-    def append(self, entity_id: int, timestamp: int, values: Dict[str, float]):
+    def append(self, entity_id: int, timestamp: int, values: dict[str, float]):
         if entity_id not in self.buffers:
             self.buffers[entity_id] = []
         self.buffers[entity_id].append(
@@ -41,7 +42,7 @@ class TemporalPatchEngine:
         self,
         entity_id: int,
         as_of_ts: int,
-    ) -> Optional[TelemetryRecord]:
+    ) -> TelemetryRecord | None:
         """Retrieve most recent telemetry record as of specified snapshot timestamp."""
         records = self.buffers.get(entity_id, [])
         if not records:
@@ -59,8 +60,8 @@ class TemporalPatchEngine:
         self,
         entity_id: int,
         end_ts: int,
-        duration_seconds: Optional[int] = None,
-    ) -> List[TelemetryRecord]:
+        duration_seconds: int | None = None,
+    ) -> list[TelemetryRecord]:
         """Extract all telemetry records in [end_ts - duration, end_ts]."""
         dur = duration_seconds or self.window_size_seconds
         start_ts = end_ts - dur
@@ -72,8 +73,8 @@ class TemporalPatchEngine:
         entity_id: int,
         end_ts: int,
         metric: str,
-        duration_seconds: Optional[int] = None,
-    ) -> Dict[str, float]:
+        duration_seconds: int | None = None,
+    ) -> dict[str, float]:
         """
         Compute summary statistics (mean, std, min, max, linear slope trend)
         over the sliding window.

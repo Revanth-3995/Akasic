@@ -1,12 +1,12 @@
-import pytest
 import numpy as np
-from hypothesis import given, strategies as st, settings
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from akasic.execution.wco_join.leapfrog import (
     LeapfrogArrayIterator,
-    leapfrog_intersect,
-    find_triangles_wco,
     find_triangles_naive,
+    find_triangles_wco,
+    leapfrog_intersect,
 )
 
 

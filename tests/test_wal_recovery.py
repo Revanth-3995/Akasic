@@ -1,16 +1,13 @@
-import pytest
 import tempfile
-import numpy as np
 from pathlib import Path
 
 from akasic.catalog.entity_id import pack_entity_id
-from akasic.catalog.schema import Catalog, ColumnDef, VectorIndexDef
-from akasic.storage.relational.store import RelationalTableStore
+from akasic.catalog.schema import Catalog, ColumnDef
 from akasic.storage.graph.delta import EdgeDeltaBuffer
-from akasic.storage.graph.csr import CSRGraph
+from akasic.storage.relational.store import RelationalTableStore
 from akasic.storage.vector.lsm import HNSWLSMTree
-from akasic.storage.wal.wal import WALManager
 from akasic.storage.wal.recovery import RecoveryManager
+from akasic.storage.wal.wal import WALManager
 
 
 def test_wal_crc32_and_truncation():
@@ -19,9 +16,9 @@ def test_wal_crc32_and_truncation():
         wal = WALManager(wal_file)
 
         # Append 3 records
-        r1 = wal.append(txn_id=1, op_type="BEGIN", entity_id=0, store_tag="SYS", payload={})
-        r2 = wal.append(txn_id=1, op_type="INSERT_REL", entity_id=pack_entity_id(1, 0), store_tag="REL", payload={"row": {"id": 1, "val": 42}})
-        r3 = wal.append(txn_id=1, op_type="COMMIT", entity_id=0, store_tag="SYS", payload={}, commit_ts=105)
+        wal.append(txn_id=1, op_type="BEGIN", entity_id=0, store_tag="SYS", payload={})
+        wal.append(txn_id=1, op_type="INSERT_REL", entity_id=pack_entity_id(1, 0), store_tag="REL", payload={"row": {"id": 1, "val": 42}})
+        wal.append(txn_id=1, op_type="COMMIT", entity_id=0, store_tag="SYS", payload={}, commit_ts=105)
         wal.close()
 
         # Re-open and verify

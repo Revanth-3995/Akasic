@@ -8,27 +8,27 @@ Generates docs/NORMALIZATION.md.
 """
 
 from __future__ import annotations
+
 import sys
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
 
 
 class RelationNFChecker:
     def __init__(
         self,
         name: str,
-        attributes: Set[str],
-        candidate_keys: List[Set[str]],
-        functional_dependencies: List[Tuple[Set[str], Set[str]]],
+        attributes: set[str],
+        candidate_keys: list[set[str]],
+        functional_dependencies: list[tuple[set[str], set[str]]],
     ):
         self.name = name
         self.attributes = attributes
         self.candidate_keys = candidate_keys
         self.fds = functional_dependencies
-        self.prime_attributes: Set[str] = set().union(*candidate_keys)
+        self.prime_attributes: set[str] = set().union(*candidate_keys)
         self.non_prime_attributes = attributes - self.prime_attributes
 
-    def attribute_closure(self, X: Set[str]) -> Set[str]:
+    def attribute_closure(self, X: set[str]) -> set[str]:
         """Compute attribute closure X^+ under FDs."""
         closure = set(X)
         changed = True
@@ -40,14 +40,14 @@ class RelationNFChecker:
                     changed = True
         return closure
 
-    def is_superkey(self, X: Set[str]) -> bool:
+    def is_superkey(self, X: set[str]) -> bool:
         return self.attributes.issubset(self.attribute_closure(X))
 
-    def check_1nf(self) -> Tuple[bool, str]:
+    def check_1nf(self) -> tuple[bool, str]:
         # Atomic scalar domains, no repeated repeating groups
         return True, "All attributes possess atomic primitive domains (integers, floats, strings, timestamps)."
 
-    def check_2nf(self) -> Tuple[bool, str]:
+    def check_2nf(self) -> tuple[bool, str]:
         # 1NF and no non-prime attribute is partially dependent on any candidate key
         for lhs, rhs in self.fds:
             rhs_non_prime = rhs - self.prime_attributes
@@ -58,7 +58,7 @@ class RelationNFChecker:
                     return False, f"Partial dependency detected: {lhs} -> {rhs_non_prime} on candidate key {ck}"
         return True, "No non-prime attribute is partially dependent on any proper subset of a composite candidate key."
 
-    def check_3nf(self) -> Tuple[bool, str]:
+    def check_3nf(self) -> tuple[bool, str]:
         # 2NF and for every non-trivial FD X -> Y, X is superkey OR Y is prime
         is_2nf, msg_2nf = self.check_2nf()
         if not is_2nf:
@@ -72,7 +72,7 @@ class RelationNFChecker:
                     return False, f"Transitive dependency detected: {lhs} -> {non_trivial_rhs} where {lhs} is not a superkey and {non_trivial_rhs} contains non-prime attributes."
         return True, "For every non-trivial functional dependency X -> Y, X is a superkey or Y is prime."
 
-    def check_bcnf(self) -> Tuple[bool, str]:
+    def check_bcnf(self) -> tuple[bool, str]:
         # For every non-trivial FD X -> Y, X must be a superkey
         for lhs, rhs in self.fds:
             non_trivial_rhs = rhs - lhs
@@ -83,7 +83,7 @@ class RelationNFChecker:
         return True, "For every non-trivial functional dependency X -> Y, X is a superkey."
 
 
-def get_ev_relations() -> List[RelationNFChecker]:
+def get_ev_relations() -> list[RelationNFChecker]:
     relations = [
         RelationNFChecker(
             name="regions",

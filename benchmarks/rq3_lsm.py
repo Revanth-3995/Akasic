@@ -8,11 +8,13 @@ Evaluates:
 """
 
 from __future__ import annotations
+
 import csv
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
+
 import numpy as np
 
 from akasic.storage.vector.compactor import VectorCompactor
@@ -26,7 +28,7 @@ def run_rq3_benchmark(
     batch_size: int = 150,
     dim: int = 32,
     seed: int = 42,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """
     Measure streaming ingestion, query latency percentiles, recall drift, and compaction impact.
     """
@@ -54,7 +56,7 @@ def run_rq3_benchmark(
     test_queries = np.random.randn(n_queries, dim).astype(np.float32)
     test_queries /= np.linalg.norm(test_queries, axis=1, keepdims=True)
 
-    def measure_queries() -> Tuple[float, float, float, float]:
+    def measure_queries() -> tuple[float, float, float, float]:
         """Returns (p50_ms, p95_ms, p99_ms, mean_recall)."""
         latencies = []
         recalls = []
@@ -62,14 +64,14 @@ def run_rq3_benchmark(
             active_ids = list(all_active_vecs.keys())
             active_mat = np.array([all_active_vecs[i] for i in active_ids])
             dists = batch_compute_distance(q, active_mat, metric="cosine")
-            gt_top_k = set([active_ids[idx] for idx in np.argsort(dists)[:10]])
+            gt_top_k = {active_ids[idx] for idx in np.argsort(dists)[:10]}
 
             t_q0 = time.perf_counter()
             res = lsm.search(q, k=10, ef_search=50)
             lat = (time.perf_counter() - t_q0) * 1000.0
             latencies.append(lat)
 
-            found_ids = set(idx for _, idx in res)
+            found_ids = {idx for _, idx in res}
             rec = len(found_ids & gt_top_k) / max(len(gt_top_k), 1)
             recalls.append(rec)
 
@@ -79,7 +81,7 @@ def run_rq3_benchmark(
         mean_rec = float(np.mean(recalls))
         return p50, p95, p99, mean_rec
 
-    timeline: List[Dict[str, Any]] = []
+    timeline: list[dict[str, Any]] = []
 
     def get_tombstones_count() -> int:
         return sum(len(s.tombstones) for s in lsm.segments) + len(lsm.memtable.tombstones)
@@ -183,7 +185,7 @@ def run_rq3_benchmark(
 
 
 def save_rq3_results(
-    data: Dict[str, Any],
+    data: dict[str, Any],
     csv_path: str = "results/rq3_hnsw_lsm_streaming.csv",
     json_path: str = "results/rq3_hnsw_lsm_streaming.json",
 ):

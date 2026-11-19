@@ -1,8 +1,7 @@
-import pytest
 import tempfile
-from pathlib import Path
 
-import akasic
+import pytest
+
 from akasic.datagen.ev_workload import generate_ev_workload
 
 
@@ -39,8 +38,8 @@ def test_ev_schema_invariants():
 
 
 def test_relational_store_integrity_constraints():
-    from akasic.catalog.schema import TableDef, ColumnDef
-    from akasic.storage.relational.store import RelationalTableStore, IntegrityError
+    from akasic.catalog.schema import ColumnDef, TableDef
+    from akasic.storage.relational.store import IntegrityError, RelationalTableStore
 
     cols = {
         "id": ColumnDef(name="id", data_type="int64", is_pk=True),

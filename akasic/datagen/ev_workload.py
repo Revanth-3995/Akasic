@@ -11,18 +11,15 @@ Generates realistic multimodal spatial-temporal operational data:
 """
 
 from __future__ import annotations
+
 import hashlib
-import json
 import math
 import time
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+
 import numpy as np
 
 import akasic
-from akasic.catalog.entity_id import pack_entity_id
-from akasic.catalog.schema import ColumnDef, VectorIndexDef
 from akasic.storage.graph.csr import CSRGraph
 
 # Reference coordinate anchor (Bengaluru Central: ~12.9716 N, 77.5946 E)
@@ -101,7 +98,6 @@ def generate_ev_workload(
         num_reports = 300
         num_readings_per_vehicle = 15
 
-    dim = 64
     conn = akasic.connect(out_path)
     coord = conn.coordinator
 
@@ -197,7 +193,7 @@ def generate_ev_workload(
         conn.execute(f"INSERT INTO weather_events (id, event_type, severity, start_ts, end_ts, region_id) VALUES ({w_id}, '{w_type}', {sev}, {start_ts}, {end_ts}, {reg_id});")
 
     # 7. Vehicles with Vector Embeddings
-    v_tree = coord.vector_trees["vehicle_embeddings"]
+    coord.vector_trees["vehicle_embeddings"]
     statuses = ["available", "charging", "in_service", "maintenance", "offline"]
     models = ["Tesla Model 3", "Rivian R1T", "BYD Atto 3", "Hyundai Ioniq 5", "Tata Nexon EV"]
 
@@ -234,7 +230,7 @@ def generate_ev_workload(
     t_store.flush()
 
     # 9. Maintenance Reports with Vector Embeddings
-    m_tree = coord.vector_trees["report_embeddings"]
+    coord.vector_trees["report_embeddings"]
     fault_scenarios = [
         "High battery cell temperature anomaly during high-speed highway transit amidst heavy monsoon rain.",
         "Rapid state of charge drop observed after emergency rapid charging cycle at downtown hub.",

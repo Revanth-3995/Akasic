@@ -4,7 +4,7 @@ Records Python, Numba, NumPy, scikit-learn environment and proves Numba JIT acti
 """
 
 from __future__ import annotations
-import os
+
 import platform
 import subprocess
 import sys
@@ -23,7 +23,6 @@ try:
 except ImportError:
     HAVE_NUMBA = False
 
-import akasic
 import akasic.storage.relational.kernels as rel_kernels
 import akasic.storage.vector.distance as dist_kernels
 

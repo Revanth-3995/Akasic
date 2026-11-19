@@ -10,9 +10,10 @@ Implements:
 """
 
 from __future__ import annotations
+
 import time
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from dataclasses import dataclass
+
 import numpy as np
 
 from akasic.storage.vector.hnsw import HNSWIndex
@@ -33,7 +34,7 @@ class CompactionJobRecord:
 class VectorCompactor:
     def __init__(self, tombstone_ratio_threshold: float = 0.20):
         self.tombstone_ratio_threshold = tombstone_ratio_threshold
-        self.job_history: List[CompactionJobRecord] = []
+        self.job_history: list[CompactionJobRecord] = []
         self._next_job_id: int = 1
 
     def should_compact(self, lsm_tree: HNSWLSMTree) -> bool:
@@ -45,7 +46,7 @@ class VectorCompactor:
                 return True
         return False
 
-    def compact(self, lsm_tree: HNSWLSMTree, force: bool = False) -> Optional[CompactionJobRecord]:
+    def compact(self, lsm_tree: HNSWLSMTree, force: bool = False) -> CompactionJobRecord | None:
         """
         Execute compaction pass on LSM tree.
         Merges eligible segments, prunes tombstones, repairs graph topology,
@@ -61,8 +62,8 @@ class VectorCompactor:
             return None
 
         # Determine segments to merge (all current segments or those with high tombstones)
-        to_merge: List[VectorSegment] = []
-        keep_segments: List[VectorSegment] = []
+        to_merge: list[VectorSegment] = []
+        keep_segments: list[VectorSegment] = []
 
         for seg in current_segments:
             is_dirty = (seg.tombstone_count > 0) or (len(current_segments) >= 2)
@@ -79,7 +80,7 @@ class VectorCompactor:
         max_lsn = max(s.flushed_lsn for s in to_merge)
 
         # Collect surviving vectors
-        surviving_vectors: List[Tuple[np.ndarray, int]] = []
+        surviving_vectors: list[tuple[np.ndarray, int]] = []
         for seg in to_merge:
             for node_id in range(len(seg.index)):
                 if node_id not in seg.tombstones:

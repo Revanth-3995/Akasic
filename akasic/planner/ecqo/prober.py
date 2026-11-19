@@ -11,10 +11,12 @@ Estimates local selectivity sigma_l(P, q) online without executing the full quer
 """
 
 from __future__ import annotations
+
 import math
 import time
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from dataclasses import dataclass
+from typing import Any
+
 import numpy as np
 
 from akasic.storage.relational.store import RelationalTableStore
@@ -52,9 +54,9 @@ class ECQOMicroProber:
         self.default_samples = default_samples
 
         # Cache: predicate_key -> (sigma_l, delta, eta)
-        self.cache: Dict[str, Tuple[float, float, float]] = {}
+        self.cache: dict[str, tuple[float, float, float]] = {}
 
-    def _fingerprint_predicate(self, predicates: List[Tuple[str, str, Any, Optional[Any]]]) -> str:
+    def _fingerprint_predicate(self, predicates: list[tuple[str, str, Any, Any | None]]) -> str:
         parts = []
         for col, op, val, high in predicates:
             parts.append(f"{col}_{op}_{val}_{high}")
@@ -65,8 +67,8 @@ class ECQOMicroProber:
         vector_tree: HNSWLSMTree,
         table_store: RelationalTableStore,
         query_vector: np.ndarray,
-        predicates: List[Tuple[str, str, Any, Optional[Any]]],
-        n_samples: Optional[int] = None,
+        predicates: list[tuple[str, str, Any, Any | None]],
+        n_samples: int | None = None,
         confidence_threshold: float = 0.20,
     ) -> ProbeResult:
         """
@@ -77,7 +79,7 @@ class ECQOMicroProber:
         dist_comps = 0
 
         # Select target index (prefer latest segment or memtable)
-        target_index: Optional[HNSWIndex] = None
+        target_index: HNSWIndex | None = None
         if len(vector_tree.segments) > 0:
             target_index = vector_tree.segments[0].index
         elif len(vector_tree.memtable) > 0:
@@ -118,9 +120,9 @@ class ECQOMicroProber:
                         changed = True
 
         # 2. Collect bottom layer neighbors around entry region up to n_s
-        sample_node_ids: List[int] = [curr_ep]
-        visited: Set[int] = {curr_ep}
-        frontier: List[int] = [curr_ep]
+        sample_node_ids: list[int] = [curr_ep]
+        visited: set[int] = {curr_ep}
+        frontier: list[int] = [curr_ep]
 
         while frontier and len(sample_node_ids) < n_s:
             next_frontier = []
@@ -153,25 +155,7 @@ class ECQOMicroProber:
                         if r_val is None:
                             matches = False
                             break
-                        if op == "=" and r_val != val:
-                            matches = False
-                            break
-                        elif op == "!=" and r_val == val:
-                            matches = False
-                            break
-                        elif op == ">" and not (r_val > val):
-                            matches = False
-                            break
-                        elif op == ">=" and not (r_val >= val):
-                            matches = False
-                            break
-                        elif op == "<" and not (r_val < val):
-                            matches = False
-                            break
-                        elif op == "<=" and not (r_val <= val):
-                            matches = False
-                            break
-                        elif op == "BETWEEN" and not (val <= r_val <= high_val):
+                        if op == "=" and r_val != val or op == "!=" and r_val == val or op == ">" and not (r_val > val) or op == ">=" and not (r_val >= val) or op == "<" and not (r_val < val) or op == "<=" and not (r_val <= val) or op == "BETWEEN" and not (val <= r_val <= high_val):
                             matches = False
                             break
                     if matches:

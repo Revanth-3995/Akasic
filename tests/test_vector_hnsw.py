@@ -1,8 +1,7 @@
-import pytest
 import numpy as np
 
+from akasic.storage.vector.distance import batch_compute_distance
 from akasic.storage.vector.hnsw import HNSWIndex
-from akasic.storage.vector.distance import compute_distance, batch_compute_distance
 
 
 def test_hnsw_recall_against_brute_force():

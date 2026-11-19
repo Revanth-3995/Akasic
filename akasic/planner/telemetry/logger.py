@@ -7,14 +7,10 @@ Implements:
 """
 
 from __future__ import annotations
-import json
-import time
-from dataclasses import dataclass, asdict
-from typing import Any, Dict, List, Optional
 
-from akasic.planner.cost_model.model import CostEstimate
-from akasic.planner.ecqo.prober import ProbeResult
-from akasic.planner.gbdt.router import RoutingDecision
+import time
+from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass
@@ -22,7 +18,7 @@ class PlanAuditRecord:
     query_id: int
     query_text: str
     target_recall: float
-    predicates: List[str]
+    predicates: list[str]
     sigma_g: float
     sigma_l_hat: float
     confidence_width: float
@@ -32,19 +28,19 @@ class PlanAuditRecord:
     fallback_used: bool
     planning_time_ms: float
     probe_overhead_ms: float
-    cost_estimates: Dict[str, float]
-    hardware_snapshot: Dict[str, float]
+    cost_estimates: dict[str, float]
+    hardware_snapshot: dict[str, float]
     # Execution telemetry (populated for EXPLAIN ANALYZE)
-    actual_latency_ms: Optional[float] = None
-    distance_computations: Optional[int] = None
-    nodes_visited: Optional[int] = None
-    achieved_recall: Optional[float] = None
+    actual_latency_ms: float | None = None
+    distance_computations: int | None = None
+    nodes_visited: int | None = None
+    achieved_recall: float | None = None
 
 
 class TelemetryLogger:
     def __init__(self):
-        self.query_plans: List[PlanAuditRecord] = []
-        self.sys_exec_telemetry: List[Dict[str, Any]] = []
+        self.query_plans: list[PlanAuditRecord] = []
+        self.sys_exec_telemetry: list[dict[str, Any]] = []
         self._next_query_id: int = 1
 
     def next_query_id(self) -> int:

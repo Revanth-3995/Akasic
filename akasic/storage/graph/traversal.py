@@ -8,24 +8,27 @@ Implements:
 """
 
 from __future__ import annotations
+
 import heapq
 from collections import deque
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 
 from akasic.storage.graph.csr import CSRGraph
-from akasic.storage.graph.delta import EdgeDeltaBuffer, INF_TS
+from akasic.storage.graph.delta import INF_TS, EdgeDeltaBuffer
 
 
 def bfs_k_hop(
     csr: CSRGraph,
-    delta: Optional[EdgeDeltaBuffer],
-    start_nodes: List[int],
+    delta: EdgeDeltaBuffer | None,
+    start_nodes: list[int],
     max_hops: int = 2,
-    valid_node_offsets: Optional[Set[int]] = None,
-    edge_predicate: Optional[Callable[[Dict[str, Any]], bool]] = None,
+    valid_node_offsets: set[int] | None = None,
+    edge_predicate: Callable[[dict[str, Any]], bool] | None = None,
     snapshot_ts: int = INF_TS,
-) -> Dict[int, int]:
+) -> dict[int, int]:
     """
     Bounded k-hop BFS traversal.
     Returns mapping: reachable_node_offset -> min_distance_in_hops.
@@ -33,8 +36,8 @@ def bfs_k_hop(
     - valid_node_offsets: filter on target node validity
     - edge_predicate: inline filter on edge properties
     """
-    visited: Dict[int, int] = {}
-    queue: deque[Tuple[int, int]] = deque()
+    visited: dict[int, int] = {}
+    queue: deque[tuple[int, int]] = deque()
 
     for s in start_nodes:
         visited[s] = 0
@@ -70,12 +73,12 @@ def bfs_k_hop(
 
 def dijkstra_shortest_path(
     csr: CSRGraph,
-    delta: Optional[EdgeDeltaBuffer],
+    delta: EdgeDeltaBuffer | None,
     src: int,
     dst: int,
     weight_prop: str = "length_m",
     snapshot_ts: int = INF_TS,
-) -> Tuple[float, List[int], List[int]]:
+) -> tuple[float, list[int], list[int]]:
     """
     Dijkstra shortest path between src and dst.
     Returns: (total_weight, path_nodes, path_edge_ids).
@@ -85,10 +88,10 @@ def dijkstra_shortest_path(
         return 0.0, [src], []
 
     # Priority queue: (dist, current_node)
-    pq: List[Tuple[float, int]] = [(0.0, src)]
-    dists: Dict[int, float] = {src: 0.0}
-    parent_node: Dict[int, int] = {}
-    parent_edge: Dict[int, int] = {}
+    pq: list[tuple[float, int]] = [(0.0, src)]
+    dists: dict[int, float] = {src: 0.0}
+    parent_node: dict[int, int] = {}
+    parent_edge: dict[int, int] = {}
 
     while pq:
         curr_d, u = heapq.heappop(pq)
@@ -139,7 +142,7 @@ def dijkstra_shortest_path(
 
 def is_connected(
     csr: CSRGraph,
-    delta: Optional[EdgeDeltaBuffer],
+    delta: EdgeDeltaBuffer | None,
     src: int,
     dst: int,
     max_hops: int = 15,

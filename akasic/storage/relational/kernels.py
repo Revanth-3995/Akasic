@@ -11,7 +11,9 @@ Implements SIMD-style batch operations generating boolean selection masks:
 Includes Numba JIT acceleration with automatic NumPy fallback.
 """
 
-from typing import Any, Iterable, List, Optional
+from collections.abc import Iterable
+from typing import Any
+
 import numpy as np
 
 try:
@@ -124,14 +126,14 @@ def eval_like_prefix(column: np.ndarray, prefix: str) -> np.ndarray:
     return np.char.startswith(column.astype(str), prefix)
 
 
-def eval_is_null(null_bitmap: Optional[np.ndarray], size: int) -> np.ndarray:
+def eval_is_null(null_bitmap: np.ndarray | None, size: int) -> np.ndarray:
     """Returns boolean mask where True indicates NULL."""
     if null_bitmap is None:
         return np.zeros(size, dtype=np.bool_)
     return null_bitmap.astype(np.bool_)
 
 
-def eval_is_not_null(null_bitmap: Optional[np.ndarray], size: int) -> np.ndarray:
+def eval_is_not_null(null_bitmap: np.ndarray | None, size: int) -> np.ndarray:
     """Returns boolean mask where True indicates NOT NULL."""
     if null_bitmap is None:
         return np.ones(size, dtype=np.bool_)

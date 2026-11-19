@@ -1,8 +1,7 @@
-import pytest
 import numpy as np
 
-from akasic.storage.vector.lsm import HNSWLSMTree
 from akasic.storage.vector.compactor import VectorCompactor
+from akasic.storage.vector.lsm import HNSWLSMTree
 
 
 def test_vector_compaction():

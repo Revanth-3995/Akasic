@@ -5,14 +5,15 @@ Uses Matplotlib with Agg non-interactive backend.
 """
 
 from __future__ import annotations
+
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-
 
 FIG_DIR = Path("docs/figures")
 FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -37,7 +38,7 @@ def plot_rq1(json_path: str = "results/rq1_alqp_comparison.json"):
     with open(p, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.5))
+    _fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.5))
 
     # Regret comparison
     static_regrets = [d["static_regret"] for d in data]
@@ -49,14 +50,14 @@ def plot_rq1(json_path: str = "results/rq1_alqp_comparison.json"):
             [static_regrets, alqp_regrets],
             tick_labels=["Static 5% Threshold", "Adaptive ALQP (Ours)"],
             patch_artist=True,
-            medianprops=dict(color="black", linewidth=1.5),
+            medianprops={"color": "black", "linewidth": 1.5},
         )
     except TypeError:
         bp = ax1.boxplot(
             [static_regrets, alqp_regrets],
             labels=["Static 5% Threshold", "Adaptive ALQP (Ours)"],
             patch_artist=True,
-            medianprops=dict(color="black", linewidth=1.5),
+            medianprops={"color": "black", "linewidth": 1.5},
         )
     bp["boxes"][0].set_facecolor("#ff9999")
     bp["boxes"][1].set_facecolor("#99ff99")
@@ -67,7 +68,7 @@ def plot_rq1(json_path: str = "results/rq1_alqp_comparison.json"):
     ax1.legend()
 
     # Subplot 2: Latency across selectivities
-    sg_unique = sorted(list(set(d["sigma_g"] for d in data)))
+    sg_unique = sorted({d["sigma_g"] for d in data})
     alqp_lats = []
     static_lats = []
     strat_a_lats = []
@@ -106,7 +107,7 @@ def plot_rq2(json_path: str = "results/rq2_ecqo_microprobe.json"):
     with open(p, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    sample_sizes = sorted(list(set(d["sample_size_m"] for d in data)))
+    sample_sizes = sorted({d["sample_size_m"] for d in data})
     mean_q_errors = []
     mean_overheads = []
     mean_probe_lat = []
@@ -117,7 +118,7 @@ def plot_rq2(json_path: str = "results/rq2_ecqo_microprobe.json"):
         mean_overheads.append(np.mean([d["overhead_pct"] for d in subset]))
         mean_probe_lat.append(np.mean([d["probe_latency_ms"] for d in subset]))
 
-    fig, ax1 = plt.subplots(figsize=(8, 5))
+    _fig, ax1 = plt.subplots(figsize=(8, 5))
 
     color = "tab:blue"
     ax1.set_xlabel("ECQO Probe Sample Size ($m$)")
@@ -158,7 +159,7 @@ def plot_rq3(json_path: str = "results/rq3_hnsw_lsm_streaming.json"):
     p99 = [d["p99_latency_ms"] for d in timeline]
     recalls = [d["recall_at_10"] for d in timeline]
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
+    _fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
 
     # Subplot 1: Latency percentiles
     ax1.plot(stages, p50, "g-o", label="p50 Latency")
@@ -197,7 +198,7 @@ def plot_rq4(json_path: str = "results/rq4_unified_vs_decoupled.json"):
     uni_lats = [d["unified_latency_ms"] for d in data]
     bytes_kb = [d["decoupled_ipc_bytes"] / 1024.0 for d in data]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
+    _fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
 
     # Latency comparison
     x = np.arange(len(sizes))
@@ -239,7 +240,7 @@ def plot_rq5(json_path: str = "results/rq5_declarative_recall.json"):
     achieved = [d["achieved_recall"] for d in data]
     saved_pct = [d["dist_comps_saved_pct"] for d in data]
 
-    fig, ax1 = plt.subplots(figsize=(8, 5))
+    _fig, ax1 = plt.subplots(figsize=(8, 5))
 
     ax1.plot(targets, achieved, "b-o", linewidth=2, label="Achieved Recall")
     ax1.plot(targets, targets, "k--", label="Ideal Parity ($r^*$)")
@@ -298,7 +299,7 @@ def plot_ablations(
         wco_lats = [d["wco_latency_ms"] for d in wco_data]
         naive_lats = [d["naive_latency_ms"] for d in wco_data]
 
-        fig, ax = plt.subplots(figsize=(7, 4.8))
+        _fig, ax = plt.subplots(figsize=(7, 4.8))
         ax.plot(vertices, naive_lats, "r--o", linewidth=1.8, label="Naive Join $O(|E|^2)$")
         ax.plot(vertices, wco_lats, "g-s", linewidth=2.2, label="WCO Leapfrog Triejoin $O(|E|^{3/2})$")
         ax.set_xlabel("Number of Graph Vertices $|V|$")

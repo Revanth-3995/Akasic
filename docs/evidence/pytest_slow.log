@@ -1,0 +1,10 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, cov-7.1.0
+collecting ... collected 53 items / 53 deselected / 0 selected
+
+=========================== 53 deselected in 4.98s ============================

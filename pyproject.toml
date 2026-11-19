@@ -41,6 +41,10 @@ dev = [
 [project.scripts]
 akasic = "akasic.api.cli:app"
 
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["akasic*"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

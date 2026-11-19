@@ -78,6 +78,22 @@ This document records all formal design decisions, alternatives considered, just
 
 ---
 
+## Decision D-008: Explicit Package Discovery Configuration in pyproject.toml
+
+- **Decision**: Configure `[tool.setuptools.packages.find] where = ["."] include = ["akasic*"]` in `pyproject.toml`.
+- **Alternatives Considered**:
+  - Reorganizing the entire repository structure into `src/akasic` layout during the audit pass.
+- **Justification**: In flat layout repositories containing top-level folders like `sql`, `web`, `data`, `results`, setuptools auto-discovery aborts due to multiple discovered non-package directories. Explicit inclusion restricts package discovery strictly to `akasic*`, allowing clean editable installs (`pip install -e .`) without moving existing directory assets.
+
+---
+
+## Decision D-009: Verification Audit and Evidence Logging Policy
+
+- **Decision**: All operational and verification assertions must be supported by raw timestamped command outputs stored in `docs/evidence/`. No benchmark metric or test assertion may be recorded in primary documentation without corresponding physical log backing.
+- **Justification**: Eliminates phantom passing claims and ensures complete reproducibility for academic defense and viva examination.
+
+---
+
 ## Known Limitations and Future Work
 
 1. **Host Language and JIT Warmup**: Implemented in Python 3.12 with Numba JIT kernels. First-run compilation adds a small one-time warmup overhead. Future work: compile performance-critical kernels to native Rust / C++ shared libraries.

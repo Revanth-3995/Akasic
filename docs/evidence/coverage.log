@@ -1,0 +1,108 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, hypothesis-6.170.15, cov-7.1.0
+collected 53 items
+
+tests\test_buffer_manager.py ...                                         [  5%]
+tests\test_catalog.py ....                                               [ 13%]
+tests\test_datagen.py .                                                  [ 15%]
+tests\test_execution_operators.py ..                                     [ 18%]
+tests\test_execution_strategies.py .                                     [ 20%]
+tests\test_factorized.py .                                               [ 22%]
+tests\test_graph_csr.py ..                                               [ 26%]
+tests\test_graph_traversal.py ..                                         [ 30%]
+tests\test_mvcc_txn.py ..                                                [ 33%]
+tests\test_normalization.py ..                                           [ 37%]
+tests\test_parser_binder.py ...                                          [ 43%]
+tests\test_planner_cost.py ...                                           [ 49%]
+tests\test_planner_ecqo.py .                                             [ 50%]
+tests\test_planner_gbdt.py ..                                            [ 54%]
+tests\test_planner_recall.py .                                           [ 56%]
+tests\test_relational.py ....                                            [ 64%]
+tests\test_relational_kernels.py ......                                  [ 75%]
+tests\test_schema_constraints.py .                                       [ 77%]
+tests\test_server_api.py .                                               [ 79%]
+tests\test_vector_compactor.py .                                         [ 81%]
+tests\test_vector_hnsw.py ...                                            [ 86%]
+tests\test_vector_lsm.py ..                                              [ 90%]
+tests\test_wal_recovery.py ..                                            [ 94%]
+tests\test_wco_join.py ...                                               [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.6-final-0 _______________
+
+Name                                              Stmts   Miss  Cover   Missing
+-------------------------------------------------------------------------------
+akasic\__init__.py                                    3      0   100%
+akasic\api\__init__.py                                0      0   100%
+akasic\api\binder\__init__.py                         0      0   100%
+akasic\api\cli\__init__.py                            2      2     0%   1-3
+akasic\api\cli\repl.py                               67     67     0%   5-108
+akasic\api\client.py                                 28      0   100%
+akasic\api\parser\__init__.py                         0      0   100%
+akasic\api\parser\grammar.py                        223     21    91%   80-81, 83-84, 86-87, 119, 125, 149, 157, 167, 170, 180, 243, 284-290, 298-302
+akasic\api\planner_bridge\__init__.py                 0      0   100%
+akasic\api\planner_bridge\bridge.py                 207     15    93%   93-94, 128, 139, 158, 173, 211, 217, 230-231, 334, 342, 388-389, 393
+akasic\api\server\__init__.py                         0      0   100%
+akasic\api\server\app.py                            102     22    78%   73-74, 91-92, 111, 150-158, 182-185, 194-197
+akasic\catalog\__init__.py                            0      0   100%
+akasic\catalog\entity_id.py                          31      0   100%
+akasic\catalog\schema.py                            113      5    96%   70, 101, 136, 138, 208
+akasic\datagen\__init__.py                            0      0   100%
+akasic\datagen\ev_workload.py                       148     25    83%   49-66, 91-102
+akasic\datagen\generator.py                          38      0   100%
+akasic\execution\__init__.py                          0      0   100%
+akasic\execution\factorized\__init__.py               0      0   100%
+akasic\execution\factorized\tree.py                  51      1    98%   68
+akasic\execution\operators\__init__.py                0      0   100%
+akasic\execution\operators\engine.py                172     45    74%   40, 43, 95-101, 104, 107-124, 143-147, 150, 153-175, 208, 219, 223, 259, 267, 279
+akasic\execution\operators\sip.py                    23      8    65%   23, 26-28, 32-35, 39
+akasic\execution\strategies\__init__.py               0      0   100%
+akasic\execution\strategies\strategy_runners.py      76      5    93%   52, 80-81, 99-100
+akasic\execution\wco_join\__init__.py                 0      0   100%
+akasic\execution\wco_join\leapfrog.py                62      1    98%   46
+akasic\extensions\__init__.py                         0      0   100%
+akasic\extensions\quantization\__init__.py            0      0   100%
+akasic\planner\__init__.py                            0      0   100%
+akasic\planner\cost_model\__init__.py                 0      0   100%
+akasic\planner\cost_model\gls.py                     20      8    60%   20, 35-43
+akasic\planner\cost_model\model.py                   71      0   100%
+akasic\planner\ecqo\__init__.py                       0      0   100%
+akasic\planner\ecqo\prober.py                       133     13    90%   87, 154-155, 160-161, 166-167, 169-170, 172-173, 175-176
+akasic\planner\gbdt\__init__.py                       0      0   100%
+akasic\planner\gbdt\router.py                       106     10    91%   83, 178-187, 203-206, 209-210
+akasic\planner\recall\__init__.py                     0      0   100%
+akasic\planner\recall\predictor.py                   40      7    82%   42-47, 74
+akasic\planner\telemetry\__init__.py                  0      0   100%
+akasic\planner\telemetry\logger.py                   79      1    99%   105
+akasic\spatial\__init__.py                            0      0   100%
+akasic\spatial\encoding.py                           40     40     0%   10-95
+akasic\storage\__init__.py                            0      0   100%
+akasic\storage\buffer_manager\__init__.py             0      0   100%
+akasic\storage\buffer_manager\pool.py               128     16    88%   92, 109, 115, 134, 142-145, 150-155, 161, 175
+akasic\storage\graph\__init__.py                      0      0   100%
+akasic\storage\graph\csr.py                         105      9    91%   34, 38-40, 45, 53, 61, 69, 90
+akasic\storage\graph\delta.py                        72      8    89%   76-83
+akasic\storage\graph\traversal.py                    78      7    91%   49, 59, 85, 96, 102, 114, 124
+akasic\storage\relational\__init__.py                 0      0   100%
+akasic\storage\relational\kernels.py                107     44    59%   20-27, 34-39, 44-48, 53-57, 62-66, 106-108, 115, 117, 130, 137, 146-148, 156-158, 166-168
+akasic\storage\relational\store.py                  255     36    86%   38, 42, 46, 49-52, 104-107, 191-193, 198, 275, 281, 327, 329, 336, 338, 340, 343-356, 373-374
+akasic\storage\txn\__init__.py                        0      0   100%
+akasic\storage\txn\mvcc.py                           69     13    81%   43-45, 71, 100-103, 107-119
+akasic\storage\vector\__init__.py                     0      0   100%
+akasic\storage\vector\compactor.py                   67      8    88%   43-46, 55, 61, 72, 75
+akasic\storage\vector\distance.py                    87     55    37%   16-21, 26-30, 35-38, 43-58, 69, 71, 74-93, 100-101, 103-104, 106, 115
+akasic\storage\vector\hnsw.py                       170      3    98%   63, 74, 202
+akasic\storage\vector\lsm.py                         88      4    95%   65-67, 106
+akasic\storage\wal\__init__.py                        0      0   100%
+akasic\storage\wal\recovery.py                       69      4    94%   55, 95-97
+akasic\storage\wal\wal.py                            80      5    94%   99, 102, 128-130
+akasic\temporal\__init__.py                           0      0   100%
+akasic\temporal\patch.py                             50     50     0%   10-102
+-------------------------------------------------------------------------------
+TOTAL                                              3260    558    83%
+Coverage HTML written to dir docs/coverage_html
+============================= 53 passed in 17.99s =============================

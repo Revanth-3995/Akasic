@@ -1,0 +1,66 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+hypothesis profile 'default'
+rootdir: C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic
+configfile: pyproject.toml
+plugins: anyio-4.16.0, hypothesis-6.170.15, cov-7.1.0
+collecting ... collected 53 items
+
+tests/test_buffer_manager.py::test_buffer_pool_pin_unpin_and_eviction PASSED [  1%]
+tests/test_buffer_manager.py::test_zero_copy_view PASSED                 [  3%]
+tests/test_buffer_manager.py::test_hardware_calibration_and_sys_view PASSED [  5%]
+tests/test_catalog.py::test_entity_id_pack_unpack_scalar PASSED          [  7%]
+tests/test_catalog.py::test_entity_id_boundaries PASSED                  [  9%]
+tests/test_catalog.py::test_entity_id_vectorized PASSED                  [ 11%]
+tests/test_catalog.py::test_catalog_lifecycle PASSED                     [ 13%]
+tests/test_datagen.py::test_correlated_workload_generator PASSED         [ 15%]
+tests/test_execution_operators.py::test_scan_and_topk_operators PASSED   [ 16%]
+tests/test_execution_operators.py::test_hash_join_operator PASSED        [ 18%]
+tests/test_execution_strategies.py::test_strategies_match_exact_filtered_search PASSED [ 20%]
+tests/test_factorized.py::test_factorized_representation_compression_and_equivalence PASSED [ 22%]
+tests/test_graph_csr.py::test_csr_build_and_neighbors PASSED             [ 24%]
+tests/test_graph_csr.py::test_edge_delta_buffer_and_merge PASSED         [ 26%]
+tests/test_graph_traversal.py::test_bfs_k_hop PASSED                     [ 28%]
+tests/test_graph_traversal.py::test_dijkstra_shortest_path PASSED        [ 30%]
+tests/test_mvcc_txn.py::test_transaction_snapshot_isolation PASSED       [ 32%]
+tests/test_mvcc_txn.py::test_write_conflict_first_committer_wins PASSED  [ 33%]
+tests/test_normalization.py::test_schema_normalization_3nf_and_bcnf PASSED [ 35%]
+tests/test_normalization.py::test_normalization_report_file_generation PASSED [ 37%]
+tests/test_parser_binder.py::test_parser_ddl_and_dml PASSED              [ 39%]
+tests/test_parser_binder.py::test_parser_hybrid_select PASSED            [ 41%]
+tests/test_parser_binder.py::test_client_end_to_end_execution PASSED     [ 43%]
+tests/test_planner_cost.py::test_analytical_cost_model_calibration PASSED [ 45%]
+tests/test_planner_cost.py::test_cost_model_decisions_at_extremes PASSED [ 47%]
+tests/test_planner_cost.py::test_gls_computation PASSED                  [ 49%]
+tests/test_planner_ecqo.py::test_ecqo_prober_estimation_and_momentum PASSED [ 50%]
+tests/test_planner_gbdt.py::test_router_inference_latency_under_2ms PASSED [ 52%]
+tests/test_planner_gbdt.py::test_router_extreme_regimes PASSED           [ 54%]
+tests/test_planner_recall.py::test_declarative_recall_predictor_and_early_stop PASSED [ 56%]
+tests/test_relational.py::test_zone_map_pruning PASSED                   [ 58%]
+tests/test_relational.py::test_column_chunk_encodings PASSED             [ 60%]
+tests/test_relational.py::test_relational_table_store_scan_and_pruning PASSED [ 62%]
+tests/test_relational.py::test_mvcc_visibility PASSED                    [ 64%]
+tests/test_relational_kernels.py::test_kernels_comparisons PASSED        [ 66%]
+tests/test_relational_kernels.py::test_kernels_between PASSED            [ 67%]
+tests/test_relational_kernels.py::test_kernels_in PASSED                 [ 69%]
+tests/test_relational_kernels.py::test_kernels_like_prefix PASSED        [ 71%]
+tests/test_relational_kernels.py::test_kernels_null_checks PASSED        [ 73%]
+tests/test_relational_kernels.py::test_kernels_bitwise_logic PASSED      [ 75%]
+tests/test_schema_constraints.py::test_ev_schema_invariants PASSED       [ 77%]
+tests/test_server_api.py::test_server_api_endpoints PASSED               [ 79%]
+tests/test_vector_compactor.py::test_vector_compaction PASSED            [ 81%]
+tests/test_vector_hnsw.py::test_hnsw_recall_against_brute_force PASSED   [ 83%]
+tests/test_vector_hnsw.py::test_hnsw_inline_filtering PASSED             [ 84%]
+tests/test_vector_hnsw.py::test_hnsw_local_navigation_heuristics PASSED  [ 86%]
+tests/test_vector_lsm.py::test_lsm_tree_flush_and_search PASSED          [ 88%]
+tests/test_vector_lsm.py::test_lsm_tree_tombstone PASSED                 [ 90%]
+tests/test_wal_recovery.py::test_wal_crc32_and_truncation PASSED         [ 92%]
+tests/test_wal_recovery.py::test_crash_recovery_atomic_cross_store PASSED [ 94%]
+tests/test_wco_join.py::test_leapfrog_array_iterator_and_intersect PASSED [ 96%]
+tests/test_wco_join.py::test_find_triangles_wco_vs_naive_fixed PASSED    [ 98%]
+tests/test_wco_join.py::test_find_triangles_property PASSED              [100%]
+
+============================= 53 passed in 11.29s =============================
+=== Akasic-Hybrid Test Suite ===
+[RUN] C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\.venv\Scripts\python.exe -m pytest tests -v -m not slow

@@ -1,0 +1,65 @@
+# Akasic-Hybrid Fix & Verification Progress
+
+**Last Updated**: 2026-11-19 10:08 IST  
+**Current Step**: Step 0 - Baseline Verification  
+
+---
+
+## Status Summary
+
+- [x] **Step 0: Baseline Verification**
+  - [x] 0.1 Fresh environment & dependencies check (pip check, versions, JIT verification)
+  - [x] 0.2 Baseline test runs with raw logs in `docs/evidence/`:
+    - `python run.py test` -> `docs/evidence/test_run.log` (53 passed)
+    - `pytest -m slow` -> `docs/evidence/pytest_slow.log` (0 items selected)
+    - `pytest --cov=akasic ...` -> `docs/evidence/coverage.log` (83% total coverage)
+    - `ruff check .` -> `docs/evidence/ruff.log` (840 errors found)
+    - `python run.py verify` -> `docs/evidence/verify_run.log` (all 9 gates passed)
+  - [x] 0.3 `docs/VERIFICATION_REPORT.md` compiled
+  - [x] Git commit & tag `fix-0`
+
+- [ ] **Step 1: Spec-Compliance Audit**
+  - [ ] Audit Storage (64-bit ID, row groups, MVCC, CSR, HNSW-LSM, WAL, Buffer Manager, Crash tests)
+  - [ ] Audit Execution (Vectorized ops, WCO join, Factorized tree, SIP, Strategies A/B/C)
+  - [ ] Audit Planner (Cost model, ECQO, GLS, GBDT router, Declarative recall, EXPLAIN)
+  - [ ] Audit Language/API (DDL/DML, Hybrid SQL/Cypher, Python DBAPI, CLI, FastAPI)
+  - [ ] Audit Schema/Data (23 relations + sys_* views, constraints enforcement, normal forms)
+  - [ ] Audit Spatial/Temporal (Z-order/Hilbert, Haversine, sliding windows, predictive safety)
+  - [ ] Audit Dashboard/Docs (All 8 tabs, ER diagrams, traceability)
+  - [ ] `docs/SPEC_AUDIT.md` compiled
+  - [ ] Git commit & tag `fix-1`
+
+- [ ] **Step 2: Fix and Build Partial/Missing Items**
+  - [ ] Fix test failures and skips
+  - [ ] Real process-kill crash test (`os._exit` mid-write, WAL corruption)
+  - [ ] Router training with measured execution runs (not heuristic labels)
+  - [ ] Constraint enforcement on INSERT at storage engine level
+  - [ ] Full SQL/Cypher pipeline for spatial/temporal queries
+  - [ ] Code coverage $\ge 80\%$ on core modules
+  - [ ] Hypothesis property tests for WCO and factorized representations
+  - [ ] Git commit & tag `fix-2` (P0) and `fix-3` (P1)
+
+- [ ] **Step 3: Dashboard End-to-End Test and Repair**
+  - [ ] Server smoke test via requests logged to `docs/evidence/api_smoke.log`
+  - [ ] All 8 dashboard tabs element ID and interaction audit
+  - [ ] Offline fallback verification
+  - [ ] Clean clone test in temporary directory
+  - [ ] Git commit & tag `fix-4`
+
+- [ ] **Step 4: Benchmark Integrity**
+  - [ ] Audit raw `/results` vs all quoted numbers -> `docs/NUMBER_AUDIT.md`
+  - [ ] Full benchmark run (repetitions, fixed seeds, error bounds)
+  - [ ] Regenerate publication plots
+  - [ ] Update `docs/RESULTS.md` with true measured numbers & "Where ALQP Does NOT Win"
+  - [ ] Git commit & tag `fix-5`
+
+- [ ] **Step 5: Documentation and Viva Readiness**
+  - [ ] Update all documentation files (README, ARCHITECTURE, SCHEMA, etc.)
+  - [ ] Create `docs/LIMITATIONS_AND_FUTURE_WORK.md`
+  - [ ] Create `docs/PRESENTATION_CHEATSHEET.md` with extension notes
+  - [ ] Git commit & tag `fix-6`
+
+- [ ] **Final Output**
+  - [ ] Final `python run.py verify` run and log
+  - [ ] Compile `docs/FINAL_STATUS.md`
+  - [ ] Git commit & tag `v1.1-verified`

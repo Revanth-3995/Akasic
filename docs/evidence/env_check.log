@@ -1,0 +1,51 @@
+=== AKASIC-HYBRID ENVIRONMENT & JIT AUDIT ===
+Timestamp: ideapad - Windows PowerShell
+Python: 3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)] (C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\.venv\Scripts\python.exe)
+Platform: Windows-11-10.0.26200-SP0 on AMD64
+NumPy Version: 2.0.2
+Numba Version: 0.68.1
+
+--- PIP CHECK ---
+Return code: 0
+No broken requirements found.
+
+--- DEPENDENCY IMPORT STATUS ---
+[OK] numpy           : 2.0.2
+[OK] numba           : 0.68.1
+[OK] sklearn         : 1.9.1
+[OK] psutil          : 7.2.2
+[OK] pytest          : 9.2.0
+[OK] hypothesis      : 6.170.15
+[OK] pytest_cov      : 7.1.0
+[OK] matplotlib      : 3.11.2
+[OK] fastapi         : 0.164.0
+[OK] uvicorn         : 0.54.0
+
+--- NUMBA JIT DISTANCE KERNELS AUDIT ---
+Kernel 'l2_distance_squared_numba': Dispatcher=True
+  Test output on (3,): 27.0000
+  Compiled signatures: [(Array(float32, 1, 'C', False, aligned=True), Array(float32, 1, 'C', False, aligned=True))]
+Kernel 'inner_product_numba': Dispatcher=True
+  Test output on (3,): -32.0000
+  Compiled signatures: [(Array(float32, 1, 'C', False, aligned=True), Array(float32, 1, 'C', False, aligned=True))]
+Kernel 'cosine_distance_numba': Dispatcher=True
+  Test output on (3,): 0.0254
+  Compiled signatures: [(Array(float32, 1, 'C', False, aligned=True), Array(float32, 1, 'C', False, aligned=True))]
+
+--- NUMBA JIT RELATIONAL KERNELS AUDIT ---
+Kernel '_between_numeric_numba': Dispatcher=True
+  Test output: [False  True  True False]
+  Compiled signatures: [(Array(float64, 1, 'C', False, aligned=True), float64, float64)]
+Kernel '_bit_and_numba': Dispatcher=True
+  Test output: [False False  True]
+  Compiled signatures: [(Array(bool, 1, 'C', False, aligned=True), Array(bool, 1, 'C', False, aligned=True))]
+Kernel '_bit_or_numba': Dispatcher=True
+  Test output: [ True  True  True]
+  Compiled signatures: [(Array(bool, 1, 'C', False, aligned=True), Array(bool, 1, 'C', False, aligned=True))]
+Kernel '_bit_not_numba': Dispatcher=True
+  Test output: [False  True False]
+  Compiled signatures: [(Array(bool, 1, 'C', False, aligned=True),)]
+
+--- ACTIVE FALLBACK PATHS ---
+Distance Kernels Fallback Active: False
+Relational Kernels Fallback Active: False

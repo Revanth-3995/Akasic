@@ -1,0 +1,5 @@
+configuration,mean_regret,median_regret,p95_regret
+full_alqp,3.68,1.34,2.54
+no_probing_gls0,3.12,1.16,1.39
+cost_model_only,3.06,1.1,1.33
+static_5pct_rule,3.78,1.79,3.6

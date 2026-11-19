@@ -1,0 +1,4 @@
+strategy,pearson_r,spearman_rho,mape_pct
+Strategy_A,-0.1226,0.499,62.52
+Strategy_B,0.3192,0.3777,30.39
+Strategy_C,-0.493,-0.3808,320.17

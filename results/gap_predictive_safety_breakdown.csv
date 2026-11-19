@@ -1,0 +1,8 @@
+stage,mean_latency_ms,std_latency_ms
+vehicle_lookup_ms,0.001,0.003
+graph_traversal_ms,0.057,0.015
+relational_spatial_ms,0.069,0.018
+temporal_telemetry_ms,0.39,0.083
+vector_search_ms,0.189,0.011
+ranking_ms,0.022,0.006
+total_pipeline,0.735,0.132

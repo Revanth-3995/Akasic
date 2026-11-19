@@ -1,0 +1,28 @@
+{
+  "repetitions": 10,
+  "mean_total_latency_ms": 0.735,
+  "std_total_latency_ms": 0.132,
+  "p50_total_latency_ms": 0.695,
+  "p95_total_latency_ms": 0.953,
+  "stage_breakdown_mean_ms": {
+    "vehicle_lookup_ms": 0.001,
+    "graph_traversal_ms": 0.057,
+    "relational_spatial_ms": 0.069,
+    "temporal_telemetry_ms": 0.39,
+    "vector_search_ms": 0.189,
+    "ranking_ms": 0.022
+  },
+  "stage_breakdown_std_ms": {
+    "vehicle_lookup_ms": 0.003,
+    "graph_traversal_ms": 0.015,
+    "relational_spatial_ms": 0.018,
+    "temporal_telemetry_ms": 0.083,
+    "vector_search_ms": 0.011,
+    "ranking_ms": 0.006
+  },
+  "correctness": {
+    "recommendations_returned": 5,
+    "target_recall_met": true,
+    "status": "success"
+  }
+}

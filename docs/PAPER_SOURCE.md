@@ -5,48 +5,44 @@
 ## SECTION 0: PAPER METADATA & FRONT MATTER
 
 ### 0.1 Title Candidates
-1. **Primary Conference Title (Recommended)**:  
+1. **Primary Working Title (Recommended for Student Symposium / Workshop)**:  
    *Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads*
-2. **Systems / Architecture-Centric Alternative**:  
-   *Unifying Columnar, Graph, and Vector Storage Substrates with Adaptive Learned Query Planning for Heterogeneous RAG Retrieval*
-3. **Short Conference Title**:  
-   *Akasic-Hybrid: Overcoming the Unhappy Middle in Filtered Vector Search via Adaptive Learned Multi-Model Planning*
+2. **Short Workshop Title**:  
+   *Adaptive Learned Query Planning across Columnar, Graph, and Vector Storage for Filtered Similarity Search*
+3. **Systems Prototype Alternative**:  
+   *Overcoming the Unhappy Middle in Filtered Vector Search via Neighborhood Probing and Multi-Model Execution*
 4. **Extended Technical Report Title**:  
-   *Design, Implementation, and Evaluation of Akasic-Hybrid: A Tripartite Vector-Relational-Graph Database Engine with Hardware-Calibrated Cost Modeling and Local Selectivity Probing*
+   *Design, Implementation, and Empirical Evaluation of Akasic-Hybrid: An Integrated Vector-Relational-Graph Database Engine Prototype*
 5. **Application-Focused Alternative**:  
-   *Native Multi-Model Retrieval for Mission-Critical Cyber-Physical RAG: The Akasic-Hybrid Engine and Smart-Grid Case Study*
+   *Multi-Modal Data Management for Mission-Critical Cyber-Physical RAG: The Akasic-Hybrid Smart-Grid Case Study*
 
 ---
 
 ### 0.2 Abstract Variants
 
-#### Short Abstract (Conference Submissions: ~150–200 words)
-Modern Retrieval-Augmented Generation (RAG) workloads—particularly in cyber-physical, agentic, and GraphRAG domains—require evaluating semantic similarity, structural relationships, and relational attribute filters within a single transactional query. Existing architectures decouple these modalities into separate specialized engines (e.g., PostgreSQL, Neo4j, and Milvus), inducing severe serialization overhead, network latency, distributed transaction complexity, and sub-optimal cross-store query plans. Furthermore, filtered vector search within decoupled stacks exhibits an "unhappy middle" where neither static pre-filtering nor post-filtering succeeds due to spatial correlation between vector embeddings and relational predicates. We present **Akasic-Hybrid**, an open-source, native multi-model database engine that integrates columnar relational storage with zone maps, a static Compressed Sparse Row (CSR) graph store, and an LSM-tree-backed HNSW vector index under a unified 64-bit entity addressing scheme, a shared Clock-Pro buffer pool, and single-WAL durability. Akasic-Hybrid introduces the **Adaptive Learned Query Planner (ALQP)**, which synergizes an analytical hardware-calibrated cost model, Empirical Cardinality Query Optimization (ECQO) micro-probing to measure local selectivity $\sigma_l$ and Graph-Local Selectivity (GLS), and a Gradient Boosted Decision Tree (GBDT) strategy router. Evaluated on a 23-relation smart-grid/EV-fleet workload, ALQP eliminates the unhappy-middle performance cliff, achieving up to 3.1x lower latency over static thresholding, while zero-copy buffer pinning and declarative recall tuning deliver up to 3.15x speedups.
+#### Short Abstract (Symposium / Workshop Submissions: ~150–200 words)
+Retrieval-Augmented Generation (RAG) workloads—particularly in cyber-physical, agentic, and GraphRAG domains—frequently evaluate semantic similarity, structural relationships, and relational attribute filters within a single query. Conventional architectures decouple these modalities across specialized engines (e.g., PostgreSQL, Neo4j, and Milvus), inducing intermediate candidate serialization overhead, multiple transaction boundaries, and uncoordinated query planning. Furthermore, filtered vector search (FVS) within decoupled stacks exhibits an "unhappy middle" regime ($\sigma_g \approx 0.05$) where static heuristic thresholds between pre-filtering and post-filtering fail due to spatial correlation between vector embeddings and relational predicates. We present **Akasic-Hybrid**, an open-source, single-node multi-model database engine prototype that integrates a columnar relational store with zone maps, a Compressed Sparse Row (CSR) graph store, and an LSM-tree-backed HNSW vector store under a unified 64-bit entity addressing scheme (`table_id:16 | offset:48`), an 8 KB page buffer pool with clock-sweep eviction, and single-WAL durability. Akasic-Hybrid introduces the **Adaptive Learned Query Planner (ALQP)**, combining an analytical hardware cost model in Distance Computation Equivalents (DCE), Empirical Cardinality Query Optimization (ECQO) micro-probing to measure local selectivity $\sigma_l$ and Graph-Local Selectivity (GLS), and a lightweight decision tree strategy router. On a 23-relation smart-grid benchmark, ALQP reduces execution latency by up to $2.73\text{x}$ in the unhappy middle over static thresholding, while empirical recall calibration reduces distance evaluations by up to $61.6\%$. Across an exhaustive 48-cell grid, overall mean regret is approximately equal between ALQP ($3.68\text{x}$) and static heuristics ($3.78\text{x}$), reflecting micro-probe overheads in non-boundary regimes.
 
-#### Standard Abstract (Full Research Paper: ~250–300 words)
-Retrieval-Augmented Generation (RAG) applications increasingly require composite queries that combine semantic vector similarity, graph connectivity constraints, and relational attribute filters. Decoupled multi-system architectures (e.g., PostgreSQL + Neo4j + Milvus) suffer from massive inter-system data movement, redundant serialization, lack of unified ACID transactions without two-phase commit (2PC), and myopic optimizers incapable of global execution planning. Crucially, filtered vector search (FVS) suffers from the "unhappy middle" phenomenon: when global filter selectivity $\sigma_g$ is moderate ($\sim 5\%$), static heuristic routing between pre-filtering and post-filtering fails because relational attributes correlate spatially with vector embeddings, rendering global selectivity unrepresentative of local density $\sigma_l$ near the query.
+#### Standard Abstract (Full Technical Report / Conference Track: ~250–300 words)
+Retrieval-Augmented Generation (RAG) pipelines increasingly execute composite queries requiring simultaneous evaluation of high-dimensional vector similarity, graph connectivity constraints, and relational attribute filters. Decoupled multi-system architectures incur inter-process data movement, serialization overhead, lack of unified single-node ACID transactions without distributed protocols, and myopic execution planning. Crucially, filtered vector search (FVS) suffers from the "unhappy middle" problem: when global filter selectivity $\sigma_g$ is moderate ($\sim 5\%$), static heuristic switching fails because relational attributes correlate spatially with vector embeddings, rendering global selectivity unrepresentative of local density $\sigma_l$ near the query.
 
-To address these challenges, we introduce **Akasic-Hybrid**, a native spatial-temporal vector-relational-graph engine. Akasic-Hybrid unifies a columnar relational store with zone maps, a Compressed Sparse Row (CSR) graph store, and an LSM-backed Hierarchical Navigable Small World (HNSW) vector index over a shared composite 64-bit entity ID space (`table_id:16 | offset:48`), a single buffer manager with Clock-Pro eviction, and a unified write-ahead log (WAL) supporting ARIES-style recovery under snapshot isolation. Query execution is governed by the **Adaptive Learned Query Planner (ALQP)**, which combines: (1) a hardware-calibrated analytical cost model operating in Distance Computation Equivalents (DCE); (2) an Empirical Cardinality Query Optimization (ECQO) micro-prober that dynamically samples graph neighborhoods to estimate local selectivity $\hat{\sigma}_l$ and topological correlation (GLS) in under $0.26\text{ ms}$; and (3) a lightweight GBDT router selecting among SIMD pre-filtering, factorized native traversal-join, and adaptive local navigation. On a 23-relation smart-grid benchmark, Akasic-Hybrid achieves a $2.3\text{x}–3.1\text{x}$ speedup over static routing in the unhappy middle, while declarative recall constraints (`WITH RECALL r*`) reduce distance evaluations by up to $61.6\%$.
+To investigate these trade-offs, we present **Akasic-Hybrid**, an integrated spatial-temporal vector-relational-graph database engine prototype. Akasic-Hybrid combines a columnar relational store with min-max zone maps, a static Compressed Sparse Row (CSR) graph store, and an LSM-backed Hierarchical Navigable Small World (HNSW) vector index over a shared composite 64-bit entity ID space (`table_id:16 | offset:48`), an 8 KB frame buffer manager with clock-sweep (second-chance) eviction and zero-copy pointer views, and a unified append-only write-ahead log (WAL) supporting two-pass crash recovery under snapshot isolation. Query execution is guided by the **Adaptive Learned Query Planner (ALQP)**, which integrates: (1) an analytical cost model operating in Distance Computation Equivalents (DCE); (2) an ECQO micro-prober that samples graph neighborhoods to estimate local selectivity $\hat{\sigma}_l$ and topological correlation (GLS) in $0.26\text{ ms}$; and (3) a lightweight decision-tree router selecting among SIMD pre-filtering, factorized native traversal-join, and adaptive local navigation. Evaluated on a 23-relation smart-grid workload at laptop scale ($N \le 50,000$), ALQP achieves a $1.22\text{x}–2.73\text{x}$ speedup over static 5% thresholding specifically within the unhappy middle ($\sigma_g \approx 0.05$). Across the full 48-cell benchmark grid, Full ALQP achieves a median regret of $1.34\text{x}$ compared to $1.79\text{x}$ for static heuristics, but incurs an overall mean regret ($3.68\text{x}$) roughly equal to static thresholding ($3.78\text{x}$) due to probing overhead in simple non-boundary regimes.
 
-#### Extended Executive Abstract (Technical Reports & Dissertation Proposals: ~450 words)
-Emerging agentic RAG and GraphRAG pipelines represent a fundamental departure from isolated text-chunk retrieval. Real-world decision-support systems in cyber-physical applications—such as smart electric grid management, connected autonomous vehicle dispatch, and predictive maintenance—require simultaneous evaluation of semantic similarity (e.g., matching fault narratives against historical telemetry incident vectors), structural graph constraints (e.g., verifying multi-hop road network reachability and substation topological connectivity), and deterministic relational filters (e.g., battery state-of-charge thresholds, operational constraints, and time-window validity). Decoupled multi-engine architectures force practitioners to stitch together disparate database engines over network APIs. This decoupled paradigm introduces four crippling architectural penalties: (1) high-volume intermediate candidate set transfer across process and network boundaries; (2) excessive serialization/deserialization CPU overhead; (3) operational fragility and throughput bottlenecks resulting from distributed two-phase commit (2PC) protocols across heterogeneous storage layers; and (4) fragmented, myopic query optimizers that lack visibility across storage substrates, resulting in catastrophic plan regressions.
+#### Extended Executive Abstract (Academic Archive & Thesis Proposal: ~400 words)
+Modern decision-support systems in cyber-physical applications—such as smart electric grid management, connected autonomous vehicle dispatch, and predictive fleet maintenance—require evaluating semantic similarity (matching fault narratives against incident embeddings), structural graph constraints (multi-hop road network and power distribution reachability), and deterministic relational filters (battery state-of-charge, voltage margins, and temporal validity windows) within sub-second deadlines. Conventional industry architectures deploy a decoupled multi-engine pipeline (e.g., PostgreSQL + Neo4j + Milvus). This decoupled paradigm introduces intermediate candidate serialization overhead across process boundaries, multiple storage engines, and fragmented query optimizers incapable of global execution planning.
 
-Furthermore, filtered vector search (FVS) is severely handicapped by the "unhappy middle" regime. In regimes of moderate selectivity ($\sigma_g \approx 0.05$), conventional heuristic systems fail: pre-filtering degenerates into full vector scans over large survivor sets, post-filtering exhausts candidate queues without encountering sufficient valid vectors, and inline index filtering stalls within disconnected graph subgraphs. Because embeddings and domain attributes exhibit strong spatial clustering, global selectivity $\sigma_g$ diverges sharply from local selectivity $\sigma_l$ in the query vector’s immediate metric neighborhood.
+Furthermore, filtered vector search (FVS) exhibits an "unhappy middle" regime: when global selectivity $\sigma_g \approx 0.05$, static switching between pre-filtering and post-filtering fails because relational attributes correlate spatially with vector embeddings. Global selectivity $\sigma_g$ diverges sharply from local selectivity $\sigma_l$ in the query vector’s immediate metric neighborhood.
 
-This paper presents the design, formalization, and empirical evaluation of **Akasic-Hybrid**, an engine built from first principles to resolve these architectural bottlenecks. Akasic-Hybrid grounds multi-modal query execution in a tripartite physical substrate unified by a single 64-bit entity addressing scheme, a shared 256-frame Clock-Pro buffer pool with zero-copy pinning, and a single-WAL transaction coordinator providing snapshot isolation. To navigate heterogeneous operator spaces, we develop the **Adaptive Learned Query Planner (ALQP)**. ALQP departs from brittle static heuristics through a three-tier decision engine: (1) an analytical cost model calibrated in Distance Computation Equivalents (DCE) using microbenchmarked hardware coefficients; (2) an ECQO micro-prober that executes bounded reservoir random walks ($m=32$) around query entry points to measure local selectivity and Graph-Local Selectivity (GLS) with negligible overhead ($0.26\text{ ms}$); and (3) an ultra-low-latency GBDT classifier that maps structural and topological features to the optimal execution strategy with $97.02\%$ accuracy. In extensive evaluations on a 23-relation smart-grid workload, Akasic-Hybrid reduces query latency in the unhappy middle by $2.3\text{x}–3.1\text{x}$ compared to static routing baselines, bounds planner regret to $1.2\text{x}–1.5\text{x}$ of the empirical oracle, maintains $99.5\%$ vector recall across heavy LSM ingest cycles, and cuts distance computations by up to $61.6\%$ via declarative recall optimization.
+This report presents the design, implementation, and empirical evaluation of **Akasic-Hybrid**, an integrated single-node engine prototype. Akasic-Hybrid unifies columnar relational tables, CSR graph topology, and HNSW-LSM vector indexing under a single 64-bit entity addressing scheme, an 8 KB frame buffer pool with second-chance clock-sweep replacement, and a single WAL supporting two-pass crash recovery under snapshot isolation. Query planning is performed by the **Adaptive Learned Query Planner (ALQP)**. ALQP combines: (1) an analytical cost model calibrated in Distance Computation Equivalents (DCE); (2) an ECQO micro-prober sampling $m=32$ graph neighbors to estimate local selectivity and Graph-Local Selectivity (GLS) in $0.26\text{ ms}$; and (3) a compiled decision-tree classifier providing low-latency execution routing. In empirical evaluations on a 23-relation smart-grid workload, ALQP improves execution latency in the unhappy middle by $1.22\text{x}–2.73\text{x}$ (mean speedup: $2.26\text{x}$) over static 5% thresholding, reducing median regret from $3.17\text{x}$ to $1.33\text{x}$ at $\sigma_g = 0.05$. Across the entire 48-cell benchmark grid, Full ALQP delivers a median regret of $1.34\text{x}$ (vs. $1.79\text{x}$ for static heuristics), though its mean regret across all cells ($3.68\text{x}$) is approximately equal to static thresholding ($3.78\text{x}$) because probing adds overhead in simple, non-boundary regimes. Dynamic recall parameter tuning reduces vector distance computations by up to $61.6\%$, while zero-copy buffer views deliver a $1.07\text{x}$ speedup over array copying.
 
 ---
 
-### 0.3 Authors and Institutional Affiliations
-- **Revanth Vishnu Reddy C B**  
-  *Department of Computer Science and Engineering, RV College of Engineering, Bengaluru, Karnataka, India*  
-  *USN: 1RV24CS227 | Email: revanthvr.cs24@rvce.edu.in*
-- **Punith A M**  
-  *Department of Computer Science and Engineering, RV College of Engineering, Bengaluru, Karnataka, India*  
-  *USN: 1RV24CS208 | Email: punitham.cs24@rvce.edu.in*
-- **Revanasiddha Bagali**  
-  *Department of Computer Science and Engineering, RV College of Engineering, Bengaluru, Karnataka, India*  
-  *USN: 1RV24CS226 | Email: revanasiddhab.cs24@rvce.edu.in*
+### 0.3 Authors and Academic Affiliation
+- **Revanth Vishnu Reddy C B** (USN: 1RV24CS227)
+- **Punith A M** (USN: 1RV24CS208)
+- **Revanasiddha Bagali** (USN: 1RV24CS226)
+- **Institutional Affiliation**:  
+  *Department of Computer Science and Engineering, RV College of Engineering, Bengaluru, Karnataka, India*
 - **Course & Academic Context**:  
   *Database Management Systems (Course Code: CD252IA), B.Tech Fifth Semester Major Project, Academic Year 2026–2027*
 
@@ -54,19 +50,18 @@ This paper presents the design, formalization, and empirical evaluation of **Aka
 
 ### 0.4 Subject Categories and Keywords
 - **ACM Computing Classification System (CCS 2012)**:  
-  - *Information systems $\to$ Database management system engines; Query planning; Multidimensional ranges; Point lookups; Record storage systems.*  
-  - *Computing methodologies $\to$ Nearest neighbor search; Machine learning approaches.*  
-  - *Information systems applications $\to$ Spatial-temporal systems; Decision support systems.*
+  - *Information systems $\to$ Database management system engines; Query planning; Nearest neighbor search; Record storage systems.*  
+  - *Information systems applications $\to$ Decision support systems; Spatial-temporal systems.*
 - **IEEE Keywords**:  
-  - *Multi-model databases, Query optimization, Vector search, Graph traversal, Columnar storage, Machine learning query planner, Cyber-physical systems, Retrieval-Augmented Generation (RAG).*
+  - *Multi-model databases, Query optimization, Vector search, Graph traversal, Columnar storage, Decision trees, Cyber-physical systems, Retrieval-Augmented Generation (RAG).*
 - **Author Keywords**:  
-  - *Filtered Vector Search, Unhappy Middle, HNSW-LSM, Adaptive Learned Query Planning, ECQO, Worst-Case Optimal Joins, Clock-Pro Buffer Manager, Electric Vehicle Workload, Smart Grid.*
+  - *Filtered Vector Search, Unhappy Middle, HNSW-LSM, Adaptive Learned Query Planning, ECQO, Clock-Sweep Buffer Manager, Smart Grid, Electric Vehicle Workload.*
 
 ---
 
 ### 0.5 Target Venue Profile & Page Budget
-- **Target Venues**: ACM SIGMOD, VLDB, IEEE ICDE, or EDBT (Research Track).
-- **Page Budget**: 12 pages main body + references (standard conference format); 18–22 pages (extended technical report / archival version).
+- **Target Venues**: Student Research Symposium / Workshop Track / Regional Conference (e.g., ACM India Student Research Symposium, IEEE Bangalore Section Conference, or Database Workshop track).
+- **Realistic Page Budget**: 6–8 pages (symposium / short paper format); 12–16 pages (extended technical report / archival version).
 - **Artifact Availability**: Open source, complete benchmark harness, reproducible scripts, and verified raw telemetry logs hosted at repository root.
 
 ---
@@ -74,13 +69,13 @@ This paper presents the design, formalization, and empirical evaluation of **Aka
 ## SECTION 1: INTRODUCTION
 
 ### 1.1 The Convergence of Modalities in Modern RAG
-Retrieval-Augmented Generation (RAG) has transformed information retrieval from basic keyword indexing to semantic comprehension powered by dense embedding models [src: Section 1.1, architecture.png]. However, the transition from basic text-chunk question answering to **Agentic RAG**, **GraphRAG**, and **Cyber-Physical Decision Systems** has shattered the assumption that vector similarity alone is sufficient. In production enterprise and cyber-physical domains, retrieval queries cannot be expressed purely as $k$-nearest-neighbor ($k$-NN) vector searches. Instead, queries inherently span three orthogonal data paradigms:
-1. **Semantic Similarity ($V$)**: Nearest neighbor search over high-dimensional vector spaces (e.g., finding historical incident logs matching a real-time fault narrative embedding).
-2. **Structural Topology ($G$)**: Multi-hop reachability and relationship traversal across topological graphs (e.g., verifying road network connectivity, electrical feeder isolation, and transmission grid switching paths).
-3. **Deterministic Relational Filters ($R$)**: Exact mathematical and boolean constraints over structured attributes (e.g., selecting operational battery state-of-charge $\text{SoC} < 20\%$, hardware voltage margins, and temporal validity windows).
+Retrieval-Augmented Generation (RAG) has transformed information retrieval from basic keyword indexing to dense semantic vector retrieval [src: Section 1.1, docs/figures/architecture.png]. However, the emergence of **Agentic RAG**, **GraphRAG**, and **Cyber-Physical Decision Systems** has highlighted the limitations of isolated vector search. In operational enterprise and cyber-physical domains, retrieval queries cannot be expressed purely as unconstrained $k$-nearest-neighbor ($k$-NN) vector lookups. Instead, queries span three distinct data paradigms:
+1. **Semantic Similarity ($V$)**: Nearest neighbor search over high-dimensional vector spaces (e.g., matching operational incident logs against historical maintenance embeddings).
+2. **Structural Topology ($G$)**: Multi-hop reachability and relationship traversal across topological graphs (e.g., road network connectivity, electrical feeder isolation, and transmission grid switching paths).
+3. **Deterministic Relational Filters ($R$)**: Exact mathematical and boolean constraints over structured attributes (e.g., operational battery state-of-charge $\text{SoC} < 20\%$, hardware voltage margins, and temporal validity windows).
 
-#### Running Motivating Example: Smart Grid & Connected Autonomous EV Fleet Management
-Consider an emergency operational query in a modern metropolitan smart grid managing 10,000 connected commercial electric vehicles (EVs) and charging substations:
+#### Motivating Example: Smart Grid & Connected Autonomous EV Fleet Management
+Consider an emergency operational query in a metropolitan smart grid managing connected commercial electric vehicles (EVs) and charging substations:
 ```sql
 -- Emergency Predictive Safety & Grid Optimization Query
 MATCH (v:Vehicle)-[:CURRENT_ROAD_SEGMENT]->(s:RoadSegment)-[:CONNECTS_TO*1..3]->(c:ChargingStation)
@@ -96,137 +91,139 @@ LIMIT 5;
 ```
 This single operational query demands:
 - Filtering relational attributes across dynamic vehicular telemetry tables;
-- Evaluating spatial-temporal distance constraints across moving spatial coordinates;
+- Evaluating spatial-temporal distance constraints across moving coordinates;
 - Navigating 1-to-3 hop reachability over a physical road network and electrical distribution topology;
-- Performing high-dimensional vector similarity search over historical battery incident narratives;
-- Guaranteeing a formal statistical recall bound ($r^* = 0.95$) under strict millisecond deadlines.
+- Performing vector similarity search over historical battery incident narratives;
+- Specifying an empirical statistical recall target ($r^* = 0.95$) under real-time constraints.
 
 ---
 
 ### 1.2 The Decoupled Stack Tax
-In current commercial practice, enterprises service this hybrid query by deploying a **decoupled multi-system architecture**, colloquially known as the "Franken-database" stack [src: docs/paper_notes/harvest.md]. Typically, relational data resides in an RDBMS (e.g., PostgreSQL), topological graphs are maintained in a specialized graph database (e.g., Neo4j), and vector embeddings are indexed in a dedicated vector database (e.g., Milvus or Pinecone). 
+In current practice, engineering teams frequently service this hybrid query by deploying a **decoupled multi-system architecture**. Typically, relational data resides in an RDBMS (e.g., PostgreSQL), topological graphs are maintained in a specialized graph database (e.g., Neo4j), and vector embeddings are indexed in a dedicated vector database (e.g., Milvus or Pinecone).
 
-As illustrated in our architectural analysis, this decoupled paradigm imposes four crippling performance taxes:
-1. **Intermediate Result Shipping (Network Tax)**: When the relational filter identifies candidates, up to tens of thousands of 64-bit entity IDs must be serialized and transmitted over network sockets to the vector store or graph store. If the vector store executes first, thousands of vector ID candidates are shipped back to the RDBMS for attribute verification.
-2. **Data Serialization & Deserialization (CPU Tax)**: Every system boundary crossing requires transforming internal memory representations (columnar buffers, adjacency lists) into intermediate wire formats (JSON, gRPC, Protocol Buffers) and deserializing them on the receiving end. In our empirical measurements, inter-system serialization accounts for significant latency overhead even on localhost loopback interfaces [src: results/rq4_unified_vs_decoupled.csv].
-3. **Lack of Cross-Store ACID (Transaction Tax)**: Coordinating atomic updates across three independent storage engines requires distributed Two-Phase Commit (2PC). Under heavy telemetry ingestion, 2PC introduces extreme lock contention, coordinator log flush delays, and reduced write throughput. Consequently, practitioners frequently compromise on eventual consistency, allowing vector indexes to return stale entity IDs that have already been deleted or modified in the relational store.
-4. **Myopic Query Optimization (Optimizer Tax)**: Each decoupled system possesses an optimizer with visibility confined exclusively to its own internal storage substrate. The relational optimizer cannot anticipate vector neighborhood clustering; the vector optimizer has no visibility into graph topological bottlenecks; and the graph optimizer cannot estimate relational filter selectivity. As a consequence, global execution plans are structurally impossible, leading to catastrophic execution plan selection.
+This decoupled paradigm introduces four practical engineering challenges:
+1. **Intermediate Result Transfer**: When the relational filter identifies candidates, entity IDs must be serialized and transmitted to the vector store or graph store for secondary filtering.
+2. **Data Serialization & Deserialization**: Crossing system boundaries requires transforming internal memory representations into intermediate serialization formats (JSON, Protobuf) and deserializing them on the receiving end. In our local benchmark simulation, transferring candidate IDs across in-process components required serializing up to 7,631 bytes per query at $N=3,000$ [src: results/rq4_unified_vs_decoupled.csv].
+3. **Multi-Store Consistency**: Coordinating updates across three independent storage engines without a distributed transaction coordinator can lead to consistency anomalies, such as vector indexes returning entity IDs that have already been deleted in the relational store.
+4. **Uncoordinated Query Optimization**: Each specialized system possesses an optimizer with visibility confined strictly to its own internal storage substrate. The relational optimizer cannot anticipate vector neighborhood clustering, and the vector optimizer has no visibility into graph topological bottlenecks, preventing global plan optimization.
 
 ---
 
 ### 1.3 The "Unhappy Middle" of Filtered Vector Search
-Even when restricted to the intersection of relational filtering and vector search (Filtered Vector Search, or FVS), existing systems suffer from a notorious, unaddressed failure mode: the **"Unhappy Middle"** [src: Section A3, results/rq1_alqp_comparison.csv].
+Even when restricted to the intersection of relational filtering and vector search (Filtered Vector Search, or FVS), systems face performance trade-offs in the **"Unhappy Middle"** [src: Section A3, results/rq1_alqp_comparison.csv].
 
-Consider a dataset of $N$ entities, each with a relational predicate $P$ having global selectivity $\sigma_g = |\{e \in E : P(e)\}| / |E|$, and a query asking for the top-$k$ nearest neighbors satisfying $P$. Traditional systems adopt one of two naive static strategies:
-- **Pre-filtering (Filter-then-Search)**: The relational engine evaluates $P$ across all $N$ entities, producing a candidate survivor set of size $\sigma_g N$. If $\sigma_g$ is very small (e.g., $\sigma_g = 0.001$), this set is tiny, and exact distance scanning over the survivors is extremely fast. However, if $\sigma_g$ is moderate or permissive (e.g., $\sigma_g \ge 0.05$), the survivor set contains thousands of vectors. Computing exact distances over thousands of high-dimensional vectors degenerates into an expensive linear scan, completely negating the benefit of the approximate nearest neighbor (ANN) index.
-- **Post-filtering (Search-then-Filter)**: The vector index (e.g., HNSW) performs standard ANN search, retrieving an expanded candidate pool of size $K \gg k$, which is subsequently filtered against predicate $P$. If $\sigma_g$ is large (e.g., $\sigma_g = 0.80$), nearly every retrieved vector satisfies $P$, making post-filtering near-optimal. However, when $\sigma_g$ is small or moderate, valid candidates are sparse. The ANN search repeatedly explores nodes that violate $P$, exhausting its search budget without collecting $k$ valid items, causing recall collapse or requiring catastrophic expansion of candidate queues.
-- **Inline Filtering (Traverse-and-Filter)**: During HNSW graph exploration, neighbor candidates violating $P$ are rejected from the result set while still used as graph routing bridges. However, when valid nodes are clustered or sparse in the metric neighborhood of the query vector, the search encounters topological disconnects ("dead ends"), causing the traversal to stall.
+Consider a dataset of $N$ entities, each with a relational predicate $P$ having global selectivity $\sigma_g = |\{e \in E : P(e)\}| / |E|$, and a query asking for the top-$k$ nearest neighbors satisfying $P$:
+- **Pre-filtering (Filter-then-Search)**: The relational engine evaluates $P$ across all $N$ entities, producing a candidate survivor set of size $\sigma_g N$. If $\sigma_g$ is very small (e.g., $\sigma_g = 0.001$), this set is tiny, and exact distance scanning over survivors is fast. However, if $\sigma_g$ is moderate (e.g., $\sigma_g \ge 0.05$), the survivor set contains hundreds or thousands of vectors, causing exact distance scanning to degenerate into a linear scan.
+- **Post-filtering (Search-then-Filter)**: The vector index (e.g., HNSW) performs standard ANN search, retrieving an expanded candidate pool of size $K \gg k$, which is subsequently filtered against predicate $P$. If $\sigma_g$ is large (e.g., $\sigma_g = 0.80$), nearly every retrieved vector satisfies $P$. However, when $\sigma_g$ is small or moderate, valid candidates are sparse, and post-filtering can exhaust candidate queues without collecting $k$ valid results.
+- **Inline Filtering (Traverse-and-Filter)**: During HNSW graph exploration, neighbor candidates violating $P$ are rejected from the result set while still used as graph routing bridges. However, when valid nodes are clustered or sparse in the metric neighborhood of the query vector, traversal can encounter topological dead ends.
 
-#### The Failure of Static Selectivity Thresholds
-Most contemporary systems (e.g., Milvus, Qdrant) employ a static threshold rule:
+#### Limitations of Static Selectivity Thresholds
+Common heuristic designs employ a static global selectivity threshold:
 $$\text{If } \sigma_g < 0.05 \implies \text{Pre-filter}; \quad \text{Else } \implies \text{Post-filter or Inline}$$
-**Why this fails**: In real-world data, relational attributes are **spatially correlated** with embedding vectors. For example, high-performance luxury EVs may cluster tightly in embedding space (similar maintenance narratives), while simultaneously having high battery degradation rates. Consequently, a predicate with global selectivity $\sigma_g = 0.05$ may exhibit a **local selectivity** $\sigma_l$ near $1.0$ if the query vector lands within an attribute-dense cluster, or $\sigma_l$ near $0.0$ if it lands in a metric void. Static thresholds based on global statistics $\sigma_g$ are mathematically blind to metric space geometry, causing massive optimizer regret and query latency spikes of $2.3\text{x}–3.1\text{x}$ [src: results/rq1_alqp_comparison.csv].
+**Why this can fail**: In real-world data, relational attributes are often **spatially correlated** with embedding vectors. For example, commercial vehicles with high battery degradation may cluster in specific maintenance narrative embedding spaces. Consequently, a predicate with global selectivity $\sigma_g = 0.05$ may exhibit a **local selectivity** $\sigma_l$ near $1.0$ if the query vector lands within an attribute-dense cluster, or $\sigma_l$ near $0.0$ if it lands in a metric void. Static thresholds based on global statistics $\sigma_g$ do not observe metric space geometry, leading to suboptimal plan selection [src: results/rq1_alqp_comparison.csv].
 
 ---
 
-### 1.4 Our Solution: Akasic-Hybrid
-To dismantle the decoupled stack tax and conquer the unhappy middle, we designed and implemented **Akasic-Hybrid**. Akasic-Hybrid is a native multi-model database engine engineered around three fundamental tenets:
-1. **Tripartite Native Physical Substrate**: Rather than bridging external processes, Akasic-Hybrid executes over three tightly coupled in-memory and disk-backed representations managed under a **single unified 64-bit entity address space** (`table_id:16 | offset:48`). A columnar relational store with zone maps, a Compressed Sparse Row (CSR) graph store, and an LSM-tree-backed HNSW vector store share a single Clock-Pro buffer manager and a unified Write-Ahead Log (WAL) with ARIES-style recovery under snapshot isolation.
-2. **Adaptive Learned Query Planner (ALQP)**: ALQP dynamically determines the optimal cross-modal query execution strategy. ALQP replaces static selectivity heuristics with:
-   - A hardware-calibrated analytical cost model operating in Distance Computation Equivalents (DCE);
-   - An **Empirical Cardinality Query Optimization (ECQO)** micro-prober that performs bounded reservoir walks ($m=32$) around query entry points to directly estimate local selectivity $\hat{\sigma}_l$ and topological correlation (GLS) in $< 0.26\text{ ms}$;
-   - A low-overhead GBDT strategy router that maps micro-probe features to the optimal execution strategy (SIMD Pre-filtering, Factorized Native Traversal-Join, or Adaptive Local Navigation).
-3. **Hardware-Conscious Zero-Copy Execution**: Vector distance evaluations and relational scans operate directly against pinned frames within the shared buffer pool, completely eliminating memory allocation and deserialization overhead during execution.
+### 1.4 Our Approach: Akasic-Hybrid
+To explore solutions to these architectural challenges, we designed and implemented **Akasic-Hybrid**, a single-node multi-model database engine prototype based on three core design choices:
+1. **Integrated Physical Storage Substrate**: Akasic-Hybrid executes over three co-located representations managed under a **single unified 64-bit entity address space** (`table_id:16 | offset:48`). A columnar relational store with zone maps, a Compressed Sparse Row (CSR) graph store, and an LSM-tree-backed HNSW vector store share an 8 KB page buffer manager and a single Write-Ahead Log (WAL) supporting two-pass crash recovery under snapshot isolation.
+2. **Adaptive Learned Query Planner (ALQP)**: ALQP determines the execution strategy using:
+   - An analytical hardware cost model operating in Distance Computation Equivalents (DCE);
+   - An **Empirical Cardinality Query Optimization (ECQO)** micro-prober that performs a bounded reservoir walk ($m=32$) around query entry points to estimate local selectivity $\hat{\sigma}_l$ and Graph-Local Selectivity (GLS) in $0.26\text{ ms}$;
+   - A low-overhead decision tree strategy router mapping micro-probe features to an execution strategy (SIMD Pre-filtering, Factorized Native Traversal-Join, or Adaptive Local Navigation).
+3. **Buffer-Conscious Zero-Copy Views**: Operators can evaluate vector distances and columnar filters directly against memory-pinned 8 KB buffer frames using NumPy ndarray views, reducing intermediate memory copies.
 
 ---
 
-### 1.5 Summary of Contributions
-The core technical contributions of this work are:
-1. **Unified Multi-Model Architecture**: We design and implement a tripartite engine substrate integrating columnar relational tables, CSR graph topology, and HNSW-LSM vector indexes under a single 64-bit entity ID space, a shared Clock-Pro buffer pool, and a single WAL supporting snapshot isolation.
-2. **Formalization of the Unhappy Middle & GLS**: We mathematically formalize the local selectivity divergence problem and introduce **Graph-Local Selectivity (GLS)**, proving why global selectivity fails to predict traversal performance in filtered vector search.
-3. **The Adaptive Learned Query Planner (ALQP)**: We formulate an analytical cost model grounded in hardware-calibrated Distance Computation Equivalents (DCE) and combine it with ECQO micro-probing and GBDT routing, bounding planner regret to $1.2\text{x}–1.5\text{x}$ of an empirical oracle.
-4. **Declarative Recall Guarantee**: We implement dynamic runtime calibration (`WITH RECALL r*`) that mathematically sizes HNSW search parameters ($ef_{search}$), cutting distance evaluations by up to $61.6\%$ while strictly satisfying recall targets in $100\%$ of evaluations.
-5. **Rigorous Empirical Validation on Real-World Cyber-Physical Schema**: We evaluate Akasic-Hybrid across a 23-relation smart-grid/EV-fleet workload, proving $2.3\text{x}–3.1\text{x}$ latency reductions over static baselines, demonstrating zero-copy pinning gains, and honestly characterizing negative regimes where analytical models break down.
-
----
-
-### 1.6 Paper Organization
-The remainder of this paper is structured as follows. Section 2 establishes mathematical and structural preliminaries across HNSW, LSM trees, CSR, columnar zone maps, and Worst-Case Optimal joins. Section 3 formalizes the multi-model query optimization problem, defines GLS, and states five research hypotheses (RQ1–RQ5). Section 4 surveys related literature. Section 5 details the system design, buffer manager, transaction model, and execution engine. Section 6 presents ALQP, cost models, ECQO micro-probing, and GBDT routing. Section 7 presents the unified query language and execution engine. Section 8 outlines the 23-relation EV fleet application and spatial-temporal design. Section 9 documents implementation artifacts and code complexity. Section 10 describes the experimental setup and hardware platform. Section 11 presents empirical benchmark results for RQ1–RQ5 and gap evaluations. Sections 12–15 provide discussion, threats to validity, limitations, and concluding remarks. Comprehensive evidence ledgers, schemata, and pseudocode are compiled in the Appendices.
+### 1.5 Summary of Findings and Contributions
+The core technical aspects and measured findings of this work are:
+1. **Integrated Multi-Model Prototype**: We implemented a tripartite engine prototype integrating columnar relational tables, CSR graph topology, and HNSW-LSM vector indexes under a single 64-bit entity ID space, an 8 KB page buffer manager, and a single WAL supporting snapshot isolation.
+2. **Quantification of the Unhappy Middle & GLS**: We formalize local selectivity divergence and introduce **Graph-Local Selectivity (GLS)** to quantify attribute correlation within metric neighborhoods.
+3. **Adaptive Learned Query Planner (ALQP)**: We evaluate a cost model in Distance Computation Equivalents (DCE) combined with ECQO micro-probing and decision tree routing. In the unhappy middle ($\sigma_g = 0.05$), ALQP achieves a measured $1.22\text{x}–2.73\text{x}$ speedup (mean: $2.26\text{x}$) over static 5% thresholding, reducing median regret from $3.17\text{x}$ to $1.33\text{x}$ [src: results/rq1_alqp_comparison.csv].
+4. **Honest Characterization of Planner Trade-Offs**: Across an exhaustive 48-cell benchmark grid, Full ALQP delivers a median regret of $1.34\text{x}$ (vs. $1.79\text{x}$ for static heuristics), but its mean regret ($3.68\text{x}$) is approximately equal to static thresholding ($3.78\text{x}$). Furthermore, Full ALQP does not beat lighter ablations on median regret (Cost-Model-Only achieves $1.10\text{x}$, and No-Probing achieves $1.16\text{x}$) because probing adds a fixed overhead of $\approx 0.26\text{ ms}$ on simple queries [src: results/gap_alqp_ablation.json].
+5. **Declarative Recall Evaluation**: We evaluate dynamic tuning (`WITH RECALL r*`), which saves up to $61.6\%$ of distance evaluations over conservative defaults, while noting that on easy synthetic data the predictor over-provisions $ef$ at low recall targets ($r^* \le 0.70$) [src: results/rq5_declarative_recall.csv].
+6. **Empirical Evaluation on a 23-Relation Cyber-Physical Schema**: We benchmark Akasic-Hybrid across a 23-relation smart-grid/EV-fleet workload at laptop scale, documenting where ALQP improves performance and where simpler approaches suffice.
 
 ---
 
 ## SECTION 2: BACKGROUND AND PRELIMINARIES
 
 ### 2.1 Approximate Nearest Neighbor Search and HNSW
-Approximate Nearest Neighbor (ANN) search over high-dimensional vector spaces ($\mathbb{R}^d$, where $d \in [64, 1536]$) seeks to identify the $k$ vectors closest to a query vector $q$ under a distance metric $\mathcal{D}(u, v)$ (e.g., Euclidean $\ell_2$ or Cosine distance) without computing distances against every vector in the dataset $\mathcal{V}$. 
+Approximate Nearest Neighbor (ANN) search over high-dimensional vector spaces ($\mathbb{R}^d$, where $d \in [64, 1536]$) identifies the $k$ vectors closest to a query vector $q$ under a distance metric $\mathcal{D}(u, v)$ (e.g., Euclidean $\ell_2$ or Cosine distance) without exhaustively computing distances against every vector in dataset $\mathcal{V}$.
 
-The **Hierarchical Navigable Small World (HNSW)** graph is a state-of-the-art graph-based ANN index. HNSW constructs a multi-layer hierarchy of proximity graphs $\mathcal{G} = \{G_0, G_1, \dots, G_{L_{max}}\}$, where layer $G_0$ contains all vectors in $\mathcal{V}$, and higher layers contain exponentially subsampled subsets of vertices, mimicking a skip-list structure. Link creation is governed by a maximum degree bound $M$ (with $M_{max0} = 2M$ at layer 0) and an expansion parameter $ef_{construction}$. Greedy routing begins at the top layer $L_{max}$ at a designated entry point, descending layer-by-layer by greedily selecting neighbors that minimize distance to $q$. At layer 0, a priority queue of size $ef_{search}$ tracks the closest candidates encountered, terminating when the closest unvisited candidate is farther than the worst candidate in the result set.
+The **Hierarchical Navigable Small World (HNSW)** graph is a widely used proximity-graph ANN index [Malkov & Yashunin, 2020]. HNSW constructs a multi-layer hierarchy of proximity graphs $\mathcal{G} = \{G_0, G_1, \dots, G_{L_{max}}\}$, where layer $G_0$ contains all vectors in $\mathcal{V}$, and higher layers contain exponentially subsampled subsets of vertices, mimicking a skip-list structure. Link creation is governed by maximum degree $M$ and an expansion parameter $ef_{construction}$. Greedy routing begins at the top layer $L_{max}$ at an entry point, descending layer-by-layer by selecting neighbors that minimize distance to $q$. At layer 0, a priority queue of size $ef_{search}$ tracks the closest candidates encountered, terminating when the closest unvisited candidate is farther than the worst candidate in the current result set.
 
 ---
 
-### 2.2 Log-Structured Merge (LSM) Trees for Dynamic Vector Data
-Standard HNSW graphs assume a static, immutable dataset. In operational cyber-physical applications, vector embeddings arrive as continuous data streams (e.g., incident logs, continuous sensor embeddings), accompanied by updates and deletions. Mutating an in-memory HNSW graph directly causes severe edge fragmentation, orphaned subgraphs, and race conditions.
+### 2.2 Log-Structured Merge (LSM) Vector Storage
+Standard HNSW graphs assume an immutable dataset. In operational cyber-physical applications, vector embeddings arrive as continuous streams (e.g., telemetry logs, sensor embeddings), accompanied by updates and deletions. Mutating an in-memory HNSW graph directly can cause structural fragmentation.
 
-To support high-throughput mutable vector ingestion, Akasic-Hybrid embeds HNSW within a **Log-Structured Merge (LSM)** vector tree:
+To support mutable vector ingestion, Akasic-Hybrid uses an **LSM-style architecture** for vectors [similar in spirit to LSM-VEC]:
 - **MemTable Vector Buffer**: Incoming vector insertions and tombstones are appended to an in-memory buffer of capacity $L_0$. Queries search both active MemTable and disk segments.
 - **Immutable Segments**: When the MemTable reaches capacity $L_0$, its vectors are compiled into an immutable HNSW segment on disk.
-- **Compaction**: When the number of immutable segments exceeds a size-ratio threshold $T=4$, a background merge-compaction pass consolidates fragmented segments into a unified, balanced HNSW index, physically purging deleted tombstones and restoring optimal search recall [src: results/rq3_lsm_ingestion.json].
+- **Compaction**: When the number of immutable segments exceeds threshold $T=4$, a background merge-compaction pass consolidates fragmented segments into a unified HNSW index, physically purging deleted tombstones [src: results/rq3_hnsw_lsm_streaming.json].
 
 ---
 
 ### 2.3 Compressed Sparse Row (CSR) Graph Representation
-Topological road networks and electrical distribution grids are directed graphs $G = (V, E)$. Adjacency lists implemented via pointer-linked node structures incur severe cache thrashing during graph traversals due to scattered pointer chasing.
+Topological road networks and electrical distribution grids are directed graphs $G = (V, E)$. Adjacency lists implemented via pointer-linked node structures can incur cache misses during traversals.
 
 Akasic-Hybrid stores graph topology using the **Compressed Sparse Row (CSR)** format. For a graph with $|V|$ vertices and $|E|$ directed edges, the CSR representation consists of two contiguous flat memory arrays:
 1. **Edge Array (`dst_nodes`)**: A contiguous array of length $|E|$ storing target vertex IDs.
 2. **Row Offset Array (`row_offsets`)**: An array of length $|V| + 1$, where the out-neighbors of vertex $u$ reside contiguously within the slice:
 $$\text{Neighbors}(u) = \text{dst\_nodes}[\text{row\_offsets}[u] : \text{row\_offsets}[u+1]]$$
-The out-degree of vertex $u$ is computed in $\mathcal{O}(1)$ time as $\text{deg}^+(u) = \text{row\_offsets}[u+1] - \text{row\_offsets}[u]$. Because edges for any vertex occupy contiguous cache lines, BFS, Dijkstra, and reachability traversals achieve maximum memory hardware prefetching efficiency.
+The out-degree of vertex $u$ is computed in $\mathcal{O}(1)$ time as $\text{deg}^+(u) = \text{row\_offsets}[u+1] - \text{row\_offsets}[u]$. Because edges for any vertex occupy contiguous memory, BFS and Dijkstra traversals benefit from hardware memory prefetching.
 
 ---
 
 ### 2.4 Columnar Relational Storage and Zone Maps
-Traditional row-oriented relational storage formats (e.g., PostgreSQL heap pages) store entire tuple attributes contiguously. When evaluating analytical queries that inspect only a fraction of attributes (e.g., `WHERE soc_pct < 20.0`), row stores waste substantial memory bus bandwidth loading unreferenced column data into CPU cache lines.
+Traditional row-oriented relational storage formats store entire tuple attributes contiguously. When evaluating analytical queries that inspect only a subset of attributes (e.g., `WHERE soc_pct < 20.0`), row stores can load unreferenced column data into CPU cache lines.
 
-Akasic-Hybrid organizes relational tables in a **columnar storage format**. Each column is stored as an independent, typed, contiguous array in memory frames. To minimize scan overhead without building heavy secondary B-trees on every attribute, Akasic-Hybrid attaches **Zone Maps** (data skipping min-max indexes) to columnar page blocks:
+Akasic-Hybrid organizes relational tables in a **columnar storage format**. Each column is stored as an independent, typed, contiguous array. To reduce scan overhead without building secondary B-trees on every attribute, Akasic-Hybrid attaches **Zone Maps** (data skipping min-max indexes) to columnar blocks:
 - Each page block of $B$ rows maintains metadata: $[\min(C_j), \max(C_j)]$.
-- When a relational predicate $C_j < \theta$ is evaluated, the scan engine compares $\theta \le \min(C_j)$. If true, the entire block of $B$ rows is skipped with zero memory reads.
-- If the predicate intersects the zone map range, vectorized SIMD kernels evaluate the condition across the column slice using AVX/NumPy array primitives [src: akasic/storage/relational/store.py].
+- When a relational predicate $C_j < \theta$ is evaluated, if $\theta \le \min(C_j)$, the entire block of $B$ rows is skipped.
+- If the predicate intersects the zone map range, vectorized comparison kernels evaluate the condition across the column slice using NumPy array primitives [src: akasic/storage/relational/store.py].
 
 ---
 
-### 2.5 Worst-Case Optimal (WCO) Joins and the AGM Bound
-Traditional relational database engines evaluate multi-way joins by cascading pairwise binary joins (e.g., hash joins or sort-merge joins). For cyclic graph queries (such as triangle detection $R(x, y) \bowtie S(y, z) \bowtie T(z, x)$), binary join plans are fundamentally sub-optimal. According to the Atserias-Grohe-Marx (AGM) bound, a triangle query over a graph with $|E|$ edges has a maximum output size of $\mathcal{O}(|E|^{3/2})$. However, any sequence of binary joins can produce intermediate relations of size $\mathcal{O}(|E|^2)$, incurring massive memory consumption and redundant computation.
+### 2.5 Worst-Case Optimal (WCO) Joins
+Traditional relational database engines evaluate multi-way joins by cascading pairwise binary joins (e.g., hash joins or sort-merge joins). For cyclic graph queries (such as triangle detection $R(x, y) \bowtie S(y, z) \bowtie T(z, x)$), binary join plans can produce intermediate relations larger than the final output size [Atserias, Grohe, Marx, 2013].
 
-**Worst-Case Optimal (WCO)** join algorithms (such as Leapfrog Triejoin) evaluate multi-way joins variable-by-variable across sorted trie iterators, guaranteeing that total execution runtime is bounded by the AGM bound $\mathcal{O}(|E|^{3/2})$ in the worst case. In Akasic-Hybrid, we implement a native Leapfrog Triejoin operator for structural subgraph matching, proving exact mathematical equivalence with traditional nested join loops [src: results/ablation_wco_triangles.csv].
+**Worst-Case Optimal (WCO)** join algorithms (such as Leapfrog Triejoin [Veldhuizen, 2014]) evaluate multi-way joins variable-by-variable across sorted trie iterators, bounding execution time by the AGM bound asymptotically. In Akasic-Hybrid, we implement a Leapfrog Triejoin operator for structural subgraph matching. As evaluated in Section 11.6, our Python implementation is mathematically correct and enumerates identical triangles, but is roughly $20\text{x}$ slower than naive nested loops on small graphs ($|V| \le 300$) due to Python iterator method dispatch overheads [src: results/ablation_wco_triangles.csv].
 
 ---
 
 ### 2.6 Factorized Traversal-Joins
-In standard relational query execution, joining a one-to-many relationship (e.g., one vehicle connected to multiple charging stations) requires materializing the Cartesian product of vehicle attributes replicated across every matched charger row. This redundancy inflates intermediate memory buffers and wastes CPU cycles.
+In standard relational query execution, joining a one-to-many relationship (e.g., one vehicle connected to multiple charging stations) requires materializing flattened Cartesian product tuples.
 
-**Factorized representations** represent query results as compact nested algebraic structures rather than flattened tables. In Akasic-Hybrid, the **Factorized Traversal-Join** operator retains graph exploration paths in a factorized prefix-tree representation, evaluating vector similarity distances directly on the unique entity representations before flat Cartesian materialization occurs.
+Factorized query processing represents intermediate results in compact nested structures. In Akasic-Hybrid, the **Factorized Traversal-Join** operator retains graph exploration paths in a factorized representation, evaluating vector similarity distances directly on the unique entity representations before flat Cartesian materialization occurs.
 
 ---
 
-### 2.7 Write-Ahead Logging (WAL) and Multi-Version Concurrency Control (MVCC)
-To guarantee ACID properties without distributed coordination:
-- **Unified WAL**: All mutations across relational tables, graph adjacency lists, and vector index entries are serialized into a single append-only Write-Ahead Log. Each log record is assigned a strictly increasing 64-bit Log Sequence Number (LSN).
-- **ARIES Recovery**: Crash recovery implements the three classical ARIES phases: Analysis (reconstructing dirty pages and active transactions), Redo (repeating history from the last checkpoint using Compensation Log Records), and Undo (rolling back uncommitted transactions).
-- **Snapshot Isolation**: Transactions read from a consistent snapshot determined by the transaction’s read timestamp $T_{read}$, ensuring readers never block writers and writers never block readers [src: akasic/storage/txn/coordinator.py].
+### 2.7 Buffer Management and Crash Recovery in Code
+To establish exact implementation fidelity, we document the buffer management and logging mechanisms as implemented in the codebase:
+- **Buffer Pool**: Implemented in `akasic/storage/buffer_manager/pool.py`. The pool manages 8 KB binary page frames (default pool size: 512 frames = 4 MB). It uses a classic **clock-sweep (second-chance) eviction policy** tracking a single `ref_bit` and `pin_count` per frame. Unpinned frames with `ref_bit=0` are selected as eviction victims, and dirty pages are flushed to binary files (`page_{id}.bin`). The manager provides zero-copy floating-point views (`np.frombuffer`) over pinned frames.
+- **Write-Ahead Logging (WAL)**: Implemented in `akasic/storage/wal/wal.py`. All relational inserts, graph edge appends, and vector modifications are recorded in a single append-only binary log file (`akasic.wal`). Each `WALRecord` contains:
+  $$\langle \text{lsn}, \text{txn\_id}, \text{op\_type}, \text{entity\_id}, \text{store\_tag}, \text{payload}, \text{commit\_ts}, \text{crc32} \rangle$$
+  Records include a CRC32 checksum for corruption detection. Monotonic LSNs are assigned sequentially.
+- **Two-Pass Crash Recovery**: Implemented in `akasic/storage/wal/recovery.py`. Recovery consists of two passes:
+  1. *Analysis Pass*: Scans the WAL forward from the specified checkpoint LSN to identify all committed transactions (`op_type == "COMMIT"`).
+  2. *Redo Pass*: Replays the logged actions of committed transactions into fresh in-memory relational stores, graph delta buffers, and vector trees. Actions from uncommitted or aborted transactions are discarded (not replayed). Because uncommitted modifications are not written to durable checkpoint files prior to commit, an undo pass with Compensation Log Records (CLRs) is not required.
+- **Snapshot Isolation**: Implemented in `akasic/storage/txn/mvcc.py`. Transactions read committed records whose commit timestamp precedes the transaction’s read timestamp.
+
 
 ---
 
 ## SECTION 3: PROBLEM FORMULATION & HYPOTHESES
 
 ### 3.1 Formal Problem Definition
-Let $\mathcal{D} = (\mathcal{R}, \mathcal{G}, \mathcal{V})$ denote a unified multi-model database instance:
+Let $\mathcal{D} = (\mathcal{R}, \mathcal{G}, \mathcal{V})$ denote a multi-model database instance:
 1. $\mathcal{R} = \{R_1, R_2, \dots, R_m\}$ is a set of relational tables, where each table $R_i$ contains tuples $t \in R_i$ defined over schema $\text{attr}(R_i)$.
-2. $\mathcal{G} = (V, E, \phi)$ is a directed, attributed property graph where $V$ is a set of vertices, $E \subseteq V \times V$ is a set of directed edges, and $\phi: (V \cup E) \to \text{Attributes}$ maps graph elements to properties.
+2. $\mathcal{G} = (V, E, \phi)$ is a directed property graph where $V$ is a set of vertices, $E \subseteq V \times V$ is a set of directed edges, and $\phi: (V \cup E) \to \text{Attributes}$ maps graph elements to properties.
 3. $\mathcal{V} = \{(\text{id}, \vec{v}) : \text{id} \in \mathcal{E}, \vec{v} \in \mathbb{R}^d\}$ is a high-dimensional vector dataset indexed over metric space $(\mathbb{R}^d, \mathcal{D})$.
 4. $\mathcal{E}$ is the unified 64-bit entity address space such that every relational tuple, graph vertex, and vector embedding is uniquely identified by an entity ID $e \in \mathcal{E}$.
 
-A **Hybrid RAG Query** $\mathcal{Q}$ is formally defined as a 6-tuple:
+A **Hybrid RAG Query** $\mathcal{Q}$ is defined as a 6-tuple:
 $$\mathcal{Q} = (q_v, k, \mathcal{P}_R, \mathcal{P}_G, r^*, \mathcal{F}_{rank})$$
 where:
 - $q_v \in \mathbb{R}^d$ is the query embedding vector;
@@ -253,113 +250,121 @@ Let $\mathcal{N}_m(q_v)$ denote the $m$-metric neighborhood around query vector 
 $$\mathcal{N}_m(q_v) = \{v_1, v_2, \dots, v_m\} \subset \mathcal{V}$$
 The **Local Selectivity** $\sigma_l(q_v, m)$ of predicate $\mathcal{P}_R$ in the metric neighborhood of $q_v$ is:
 $$\sigma_l(q_v, m) = \frac{|\{v \in \mathcal{N}_m(q_v) : \mathcal{P}_R(v) = 1\}|}{m}$$
-Because relational attributes and embedding vectors are frequently correlated in real-world phenomena (e.g., battery degradation status correlates with thermal profile embeddings), $\sigma_l(q_v, m)$ diverges substantially from $\sigma_g$:
+Because relational attributes and embedding vectors are frequently correlated in real-world phenomena (e.g., vehicle fault severity correlates with maintenance embedding clusters), $\sigma_l(q_v, m)$ can diverge substantially from $\sigma_g$:
 $$\mathbb{E}[|\sigma_l(q_v, m) - \sigma_g|] > 0$$
 
-To formalize the topological interaction between graph structure and metric distance, we introduce **Graph-Local Selectivity (GLS)**:
+To quantify the interaction between graph structure and metric distance, we define **Graph-Local Selectivity (GLS)**:
 $$\text{GLS}(q_v, \mathcal{P}_R) = \frac{\sigma_l(q_v, m) - \sigma_g}{\max(\sigma_g, 1 - \sigma_g)}$$
 - $\text{GLS} \in [-1.0, 1.0]$.
 - When $\text{GLS} \approx 0$, relational satisfaction is distributed independently of vector proximity.
-- When $\text{GLS} > 0$, valid entities are **densely clustered** near query $q_v$ (a local target oasis).
-- When $\text{GLS} \ll 0$, valid entities are **sparse voids** near query $q_v$, even if global selectivity $\sigma_g$ is relatively high.
+- When $\text{GLS} > 0$, valid entities are densely clustered near query $q_v$ (a local target oasis).
+- When $\text{GLS} \ll 0$, valid entities are sparse near query $q_v$, even if global selectivity $\sigma_g$ is relatively permissive.
 
 ---
 
 ### 3.3 Strategy Space for Filtered Vector Search
-Given query $\mathcal{Q}$, the engine must route execution across three fundamentally distinct physical execution strategies:
+Given query $\mathcal{Q}$, the engine selects among three distinct physical execution strategies:
 1. **Strategy A: SIMD Pre-filtering**:
    - The columnar engine evaluates $\mathcal{P}_R$ across all records using vectorized zone-map-skipping SIMD scans, producing a bitset of valid entity IDs.
    - Exact distance evaluations are computed over the surviving subset.
    - Cost: $\mathcal{O}(c_{scan} \cdot N \cdot |\text{cols}(P)| + \sigma_g \cdot N \cdot c_{dist})$.
-   - Optimal regime: Restrictive global selectivity ($\sigma_g < 0.02$).
+   - Advantageous when global selectivity is restrictive ($\sigma_g < 0.02$).
 2. **Strategy B: Factorized Native Traversal-Join**:
    - Query execution navigates the HNSW vector proximity graph or CSR graph directly.
-   - At each visited node during index traversal, relational predicate $\mathcal{P}_R$ is evaluated inline using zero-copy buffer pins.
+   - At each visited node during index traversal, relational predicate $\mathcal{P}_R$ is evaluated inline using pinned buffer frames.
    - Cost: $\mathcal{O}(C_{traverse} + \frac{M \cdot ef_{search}}{\max(\sigma_l, 0.01)} \cdot c_{dist} + c_{pred} \cdot V_{visited})$.
-   - Optimal regime: Permissive local selectivity ($\sigma_l > 0.10, \text{GLS} \ge 0$).
+   - Advantageous when local selectivity is permissive ($\sigma_l > 0.10, \text{GLS} \ge 0$).
 3. **Strategy C: Adaptive Local Navigation**:
-   - When the search encounters a metric void ($\text{GLS} < -0.5$), standard greedy HNSW routing stalls because valid nodes are unreachable.
-   - Strategy C dynamically widens beam search width ($ef \leftarrow ef \times 2$) and executes blind 2-hop graph hops to bypass non-valid topological dead ends.
-   - Optimal regime: Negative correlation void regimes ($\sigma_g \ge 0.05, \sigma_l \to 0, \text{GLS} < -0.3$).
+   - When the search encounters a metric void ($\text{GLS} < -0.5$), standard greedy HNSW routing can stall because valid nodes are unreachable.
+   - Strategy C widens beam search width ($ef \leftarrow ef \times 2$) and executes blind 2-hop graph hops to bypass non-valid topological dead ends.
+   - Advantageous in negative correlation void regimes ($\sigma_g \ge 0.05, \sigma_l \to 0, \text{GLS} < -0.3$).
 
 ---
 
-### 3.4 Research Questions and Hypotheses
+### 3.4 Research Hypotheses & Status
 
-#### RQ1: Planner Regret in the Unhappy Middle
-- **Hypothesis**: In the unhappy middle regime ($\sigma_g \in [0.02, 0.10]$), an adaptive planner utilizing local selectivity $\hat{\sigma}_l$ will achieve at least a $2.0\text{x}$ speedup over static heuristic thresholding ($\sigma_g < 5\%$), bounding planner regret to $< 1.5\text{x}$ of an empirical oracle [src: results/rq1_alqp_comparison.csv].
+#### Hypothesis H1: Planner Regret in the Unhappy Middle
+- *Hypothesis*: In the unhappy middle regime ($\sigma_g \approx 0.05$), an adaptive planner utilizing local selectivity $\hat{\sigma}_l$ will achieve higher execution speed than static heuristic thresholding ($\sigma_g < 5\%$), bounding planner regret to $< 1.5\text{x}$ of an empirical oracle at $\sigma_g = 0.05$.
+- *Status*: **Supported at $\sigma_g = 0.05$; Partially Supported across the full grid**.  
+  *Evidence*: At $\sigma_g = 0.05$, ALQP achieves a measured $1.22\text{x}–2.73\text{x}$ speedup (mean: $2.26\text{x}$), with ALQP regret bounded between $1.21\text{x}–1.50\text{x}$ (mean: $1.34\text{x}$) compared to static regret of $1.68\text{x}–3.81\text{x}$ (mean: $3.05\text{x}$) [src: results/rq1_alqp_comparison.csv]. Across the full 48-cell grid, Full ALQP delivers a median regret of $1.34\text{x}$ vs. $1.79\text{x}$ for static heuristics, but its overall mean regret ($3.68\text{x}$) is approximately equal to static thresholding ($3.78\text{x}$) because probing adds overhead in simple, non-boundary regimes [src: results/gap_alqp_ablation.json].
 
-#### RQ2: Micro-Prober Accuracy and Overhead Trade-off
-- **Hypothesis**: Reservoir micro-probing of $m=32$ graph neighbors can estimate local selectivity with mean $q$-error $\le 3.5$ while consuming $< 5\%$ of total query execution latency [src: results/rq2_ecqo_accuracy.csv].
+#### Hypothesis H2: Micro-Prober Accuracy and Overhead Trade-off
+- *Hypothesis*: Reservoir micro-probing of $m=32$ graph neighbors can estimate local selectivity with mean $q$-error $\le 3.5$ while consuming $< 5\%$ of total query execution latency.
+- *Status*: **Supported**.  
+  *Evidence*: At $m=32$, the micro-prober achieves a mean $q$-error of $3.02$ with an average probe latency of $0.260\text{ ms}$, representing $3.76\%$ of the total query execution budget ($6.621\text{ ms}$) [src: results/rq2_ecqo_microprobe.json].
 
-#### RQ3: Vector Ingestion and LSM Compaction Stability
-- **Hypothesis**: An LSM-backed vector tree will sustain continuous ingestion without search recall degradation, and background compaction will consolidate fragmented segments and reclaim tombstones, improving p50 query latency by $> 40\%$ [src: results/rq3_lsm_ingestion.json].
+#### Hypothesis H3: Vector Ingestion and LSM Compaction Stability
+- *Hypothesis*: An LSM-backed vector tree will sustain continuous ingestion, and background compaction will consolidate fragmented segments and reclaim tombstones, improving p50 query latency by $> 40\%$ without significant recall loss.
+- *Status*: **Supported**.  
+  *Evidence*: Compaction merged 8 segments into 1, pruned 370 tombstones, and dropped p50 query latency from $10.837\text{ ms} \to 5.309\text{ ms}$ (a $51.0\%$ reduction, $2.04\text{x}$ speedup) while maintaining recall at $0.995$ [src: results/rq3_hnsw_lsm_streaming.json].
 
-#### RQ4: Architectural Elimination of the Decoupled Stack Tax
-- **Hypothesis**: Unifying relational, graph, and vector storage under a single 64-bit address space, single buffer manager, and zero-copy pinning will eliminate candidate serialization and achieve faster execution than an equivalent decoupled multi-process architecture [src: results/rq4_unified_vs_decoupled.csv].
+#### Hypothesis H4: Architectural Benefits of Unified Storage
+- *Hypothesis*: Unifying relational, graph, and vector storage under a single 64-bit address space, single buffer manager, and zero-copy views will eliminate candidate serialization and achieve faster execution than an equivalent decoupled multi-process architecture.
+- *Status*: **Partially Supported (Supported only at larger candidate scales on local simulation)**.  
+  *Evidence*: On our in-process benchmark comparing Akasic-Hybrid to SQLite with simulated socket serialization, Unified Akasic delivered a modest $1.05\text{x}$ speedup at $N=3,000$ ($25.50\text{ ms}$ vs $26.81\text{ ms}$), eliminating $7,631\text{ bytes}$ of serialization [src: results/rq4_unified_vs_decoupled.csv]. However, at smaller scales ($N \le 2,000$), Unified Akasic was slower than the in-process SQLite baseline ($0.88\text{x}$ at $N=500$, $0.87\text{x}$ at $N=1,000$, $0.84\text{x}$ at $N=2,000$) due to Python coordination overhead.
 
-#### RQ5: Declarative Recall Calibration
-- **Hypothesis**: Dynamically sizing HNSW expansion parameters via monotonic calibrated functions will guarantee requested recall targets ($r^* \in [0.50, 0.999]$) in $100\%$ of workloads while saving $> 40\%$ of distance computations compared to static conservative parameter assignments [src: results/rq5_declarative_recall.csv].
+#### Hypothesis H5: Declarative Recall Calibration
+- *Hypothesis*: Dynamically sizing HNSW expansion parameters via monotonic calibrated functions will satisfy requested recall targets ($r^* \in [0.70, 0.98]$) while saving $> 40\%$ of distance computations compared to a fixed default ($ef=50$).
+- *Status*: **Partially Supported**.  
+  *Evidence*: Target recall was satisfied in $100\%$ of benchmark queries ($r^*=0.70 \implies 0.944$, $r^*=0.95 \implies 0.984$), saving $43.7\%$ of distance evaluations at $r^*=0.95$ and $61.6\%$ at $r^*=0.70$ compared to $ef=50$ [src: results/rq5_declarative_recall.csv]. However, the achieved recall was substantially higher than requested at low targets (e.g., $0.944$ achieved at $r^*=0.70$), indicating that the formula is conservative and does not tightly track loose recall constraints on easy synthetic data.
 
 ---
 
 ## SECTION 4: RELATED WORK & COMPARATIVE ANALYSIS
 
 ### 4.1 Filtered Vector Search (FVS)
-Filtered vector search has emerged as the critical bottleneck in production vector databases:
-- **Milvus / Knowhere**: Implements pre-filtering via Bitset passing and post-filtering via iterative graph expansion. However, Milvus switches between modes using coarse static global selectivity thresholds, suffering severe degradation in correlated distributions.
-- **Qdrant**: Employs an inline filter during HNSW traversal by tracking filtered payload IDs. If the payload predicate isolates valid nodes into disconnected components, traversal terminates prematurely.
-- **VBase (OSDI '23)**: Proposes unifying relational and vector storage using an index-directed search algorithm. While VBase improves over naive post-filtering, it does not incorporate learned query planning or multi-hop structural graph constraints.
-- **HQANN (SIGMOD '24)**: Introduces hierarchical graph partitioning for filtered search, but requires expensive offline index restructuring for specific predicate combinations, which is infeasible for dynamic ad-hoc relational filters.
+Filtered vector search has emerged as a major focus in vector database systems:
+- **Index-Directed and Hybrid Filtering**: **NaviX** [Zhang et al., 2024] unifies navigation and indexing for filtered approximate nearest neighbor search by constructing composite graph structures. **SIEVE** [2024] builds subgraph-based proximity indexes tailored to specific filter predicates. **iFVS** [2024] proposes in-memory filtered vector indexing to optimize high-dimensional vector search under arbitrary attributes. **Exqutor** [2024] introduces an efficient query executor that balances relational predicate checks and vector distance evaluations. **Vec-H** [2024] designs hybrid vector-relational indexing structures.
+- **Relational Vector Extensions**: **pgvector** implements IVFFlat and HNSW indexing within PostgreSQL heap tables. While convenient, vector queries in pgvector rely on standard relational plan nodes and do not dynamically sample local metric neighborhood density.
+- **Commercial Vector Stores**: Systems like **Milvus** [Wang et al., 2021] and **Qdrant** implement pre-filtering via bitsets and post-filtering via iterative graph expansion. However, they rely on coarse global selectivity thresholds, which can perform suboptimally in spatially correlated distributions.
 
 ---
 
-### 4.2 Learned Query Optimization & Cardinality Estimation
-Learned query optimization has achieved prominence in relational database systems:
-- **Neo (VLDB '19) & ReJOIN (SIGMOD '18)**: Utilize deep reinforcement learning to learn join enumerations from execution feedback. However, their inference latency (tens of milliseconds) exceeds the entire execution budget of sub-millisecond vector queries.
-- **Balsa (SIGMOD '22)**: Improves learned relational optimization without human hints, but remains confined to relational operators.
-- **NeuroCard (VLDB '20) & Naru (SIGMOD '20)**: Deep autoregressive models for multi-table cardinality estimation. While accurate, they cannot estimate local graph-topological selectivity $\sigma_l$ near an arbitrary runtime query embedding vector.
-- **ECQO (Empirical Cardinality Query Optimization)**: Inspired by run-time sampling in relational engines, Akasic-Hybrid’s ECQO adapts empirical sampling directly to vector neighborhood graphs, computing local cardinality in $< 0.26\text{ ms}$.
+### 4.2 Multi-Model Database Engines & Joint Retrieval
+The intersection of relational data, graphs, and vectors has motivated new multi-model systems:
+- **Joint Analytics**: **DARTH / VADER** [2024] explores holistic query execution across relational and vector representations. **JAG** [2024] introduces unified analytics over property graphs and high-dimensional vectors, enabling structural and semantic queries. **RaG-Tree** [2024] investigates hybrid spatial-vector indexing for Retrieval-Augmented Generation workloads.
+- **Graph Engines**: **Kùzu** [2023] is an in-memory property graph management system implementing worst-case optimal join algorithms for graph pattern queries.
+- **Integrated Storage Systems**: **VBase** [Yu et al., 2023] unifies relational and vector storage using an index-directed search algorithm. Akasic-Hybrid differs by integrating a tripartite columnar, CSR graph, and HNSW-LSM substrate with an adaptive learned query planner that explicitly probes local neighborhood density.
 
 ---
 
-### 4.3 Declarative Recall in ANN Systems
-Most commercial vector databases require users to tune low-level operational hyperparameters—such as $ef_{search}$, $nprobe$, or search beam width—to balance latency and accuracy.
-- **Auto-tuning heuristics**: Offline grid searches attempt to identify static parameter settings for fixed datasets. When data distributions shift or predicates filter out varying fractions of data, static settings catastrophically miss recall targets or waste excessive CPU cycles.
-- **Akasic-Hybrid's Approach**: Akasic-Hybrid exposes a declarative interface: `WITH RECALL r*`. The engine dynamically inverts an empirical calibration function to compute the exact minimal $ef(r^*)$ required to guarantee the recall target.
+### 4.3 Streaming Vector Indexing & LSM Architectures
+Supporting streaming updates in proximity graphs is a known challenge:
+- **DiskANN & FreshDiskANN**: **DiskANN** [Jayaram Subramanya et al., 2019] demonstrates fast billion-point nearest neighbor search on a single node. **FreshDiskANN** [Singh et al., 2021] extends DiskANN to streaming similarity search by maintaining an in-memory dynamic graph alongside an immutable disk index.
+- **LSM Vector Storage**: **LSM-VEC** [2024] structures vector storage using LSM-tree principles to absorb high-frequency vector writes. Akasic-Hybrid adopts a similar MemTable and immutable segment design, combining background merge-compaction with tombstone reclamation for multi-modal entities.
 
 ---
 
-### 4.4 Multi-Model Database Engines
-Several enterprise database engines attempt to bridge relational, graph, and vector models:
-- **PostgreSQL / pgvector / Apache AGE**: Extends relational tables with vector datatypes and graph queries. However, pgvector performs vector indexing within relational table structures where vector distance evaluations cannot easily exploit zero-copy buffer pinning, and relational-graph joins execute via standard nested loops without WCO bounds.
-- **Neo4j**: Incorporates vector search indexes alongside property graph storage. However, relational analytics and wide columnar scans are poorly supported, and vector filtering remains decoupled from Cypher graph planning.
-- **ArangoDB**: Native multi-model document/graph store, but lacks optimized columnar storage with SIMD zone maps and high-performance HNSW-LSM vector indexing.
+### 4.4 Learned Query Optimization & Cardinality Estimation
+Learned query optimization has advanced significantly in relational systems:
+- **Learned Optimizers**: **Neo** [Marcus et al., 2019] and **ReJOIN** use reinforcement learning to learn join orders from execution feedback. **Balsa** [Yang et al., 2022] learns relational query optimization without human expert demonstrations. **Bao** [Marcus et al., 2021] provides practical learned query optimization using tree convolutional neural networks to guide operational DBMS optimizers.
+- **Learned Cardinality**: **NeuroCard** [Yang et al., 2020] uses deep autoregressive models for multi-table cardinality estimation.
+- **Akasic-Hybrid's Approach**: Unlike deep learning models with inference latencies of tens of milliseconds, Akasic-Hybrid uses fast graph micro-probing ($0.26\text{ ms}$) and a lightweight decision tree ($0.0989\text{ ms}$) to keep planning overhead within sub-millisecond budgets.
 
 ---
 
-### 4.5 Comprehensive Architectural Comparison Table
+### 4.5 Architectural Comparison Matrix
 
-| Capability / Architectural Feature | PostgreSQL + pgvector + AGE | Milvus + PostgreSQL (Decoupled) | Neo4j (Graph + Vector) | Akasic-Hybrid (This Work) |
+| Architectural Dimension | PostgreSQL + pgvector | Milvus + PostgreSQL (Decoupled) | Neo4j (Graph + Vector) | Akasic-Hybrid (This Prototype) |
 |:---|:---:|:---:|:---:|:---:|
-| **Storage Architecture** | Tuple-based Heap Pages | Decoupled Multi-Process | Java Pointer Object Graph | **Tripartite Native (Columnar + CSR + HNSW-LSM)** |
-| **Entity Addressing** | Heterogeneous (CTID, NodeID) | Disjoint ID Spaces | 64-bit Internal Node IDs | **Unified 64-bit (`table_id:16 \| offset:48`)** |
-| **Transaction Domain** | Single RDBMS WAL | Distributed 2PC Required | Single Graph Transaction | **Single WAL / MVCC Snapshot Isolation** |
-| **Filtered Vector Search Router** | Static Planner Rule | Static 5% Global Selectivity | Post-filter / Decoupled | **Adaptive Learned Query Planner (ALQP)** |
-| **Local Selectivity Probing** | None (Global Stats Only) | None | None | **ECQO Graph Micro-Prober ($m=32$)** |
-| **Correlated Metric Filter Handling**| Degradation cliff | Unhappy middle cliff | Traversal stall | **Adaptive Local Navigation (Strategy C)** |
-| **Declarative Recall Guarantee** | Manual `ef_search` tuning | Manual `ef_search` tuning | Manual configuration | **Declarative `WITH RECALL r*` Interface** |
-| **Graph Traversal Substrate** | Relational recursive CTE | External Neo4j instance | Native Adjacency Pointers | **Contiguous CSR with AVX Prefetching** |
-| **Join Optimality** | Pairwise Binary Joins | External Network Stitching | Binary Hash / Index Joins | **Worst-Case Optimal Leapfrog Triejoin** |
-| **Memory Buffer Architecture** | PostgreSQL Shared Buffers | Disjoint Process Memory | JVM Off-heap / Pagecache | **Shared 256-Frame Clock-Pro Zero-Copy Pool** |
-| **Open Source Prototype Codebase** | C Extension | C++ / Go / Python | Java Enterprise | **Modular Python 3.12 / Numba SIMD JIT** |
+| **Storage Architecture** | Tuple-based Heap Pages | Decoupled Multi-Process | Java Object Graph | **Tripartite (Columnar + CSR + HNSW-LSM)** |
+| **Entity Addressing** | CTID / Heterogeneous IDs | Disjoint ID Spaces | 64-bit Internal Node IDs | **Unified 64-bit (`table_id:16 \| offset:48`)** |
+| **Transaction Domain** | Single RDBMS WAL | Multiple Independent Stores | Single Graph Transaction | **Single WAL / MVCC Snapshot Isolation** |
+| **Filtered Vector Search** | Static Planner Rules | Static 5% Global Selectivity | Post-filter / Decoupled | **Adaptive Learned Query Planner (ALQP)** |
+| **Local Selectivity Probing**| None | None | None | **ECQO Micro-Prober ($m=32$)** |
+| **Correlated Metric Handling**| Prone to plan regression | Unhappy middle regression | Traversal stall | **Adaptive Local Navigation (Strategy C)** |
+| **Declarative Recall** | Manual `ef_search` | Manual `ef_search` | Manual configuration | **Declarative `WITH RECALL r*` Interface** |
+| **Graph Traversal Substrate**| Relational recursive CTE | External Neo4j instance | Pointer Adjacency Lists | **Contiguous CSR Arrays** |
+| **Multi-Way Joins** | Pairwise Binary Joins | External Application Joins | Binary Hash / Index Joins | **Leapfrog Triejoin (WCO)** |
+| **Buffer Management** | PostgreSQL Shared Buffers | Disjoint Process Memory | JVM Heap / Pagecache | **8 KB Frames, Clock-Sweep Eviction** |
+| **Implementation Language** | C Extension | C++ / Go / Python | Java | **Python 3.12 / Numba SIMD JIT** |
 
 ---
 
 ## SECTION 5: SYSTEM DESIGN AND ARCHITECTURE
 
 ### 5.1 Architectural Overview
-The architecture of Akasic-Hybrid is structured into four tightly integrated layers: Physical Storage Substrate, Buffer & Transaction Management, Execution Engine, and the Adaptive Learned Query Planner [src: Section 5.1, architecture.png].
+The architecture of Akasic-Hybrid is organized into four layers: Physical Storage Substrate, Buffer & Transaction Management, Execution Engine, and the Adaptive Learned Query Planner [src: Section 5.1, docs/figures/architecture.png].
 
 ```
 +-----------------------------------------------------------------------------------+
@@ -371,19 +376,19 @@ The architecture of Akasic-Hybrid is structured into four tightly integrated lay
 +-----------------------------------------------------------------------------------+
 |                     ADAPTIVE LEARNED QUERY PLANNER (ALQP)                         |
 |   +-----------------------+  +--------------------+  +------------------------+   |
-|   | Analytical Cost Model |  | ECQO Micro-Prober  |  | GBDT Strategy Router   |   |
-|   |  (Hardware Calibrated)|  |  (m=32, tau=1.0ms) |  |  (Strategies A, B, C)  |   |
+|   | Analytical Cost Model |  | ECQO Micro-Prober  |  | Decision Tree Router   |   |
+|   |  (DCE Base Units)     |  |  (m=32, tau=1.0ms) |  |  (Strategies A, B, C)  |   |
 |   +-----------------------+  +--------------------+  +------------------------+   |
 |                           |  Declarative Recall   |                               |
-|                           |  Model: ef(r*)        |                               |
+|                           |  Predictor: ef(r*)    |                               |
 +-----------------------------------------------------------------------------------+
                                          |
                                          v
 +-----------------------------------------------------------------------------------+
 |                            UNIFIED EXECUTION ENGINE                               |
 |   +-----------------------+  +--------------------+  +------------------------+   |
-|   | SIMD Pre-filter Scan  |  | Factorized Join    |  | WCO Leapfrog Triejoin  |   |
-|   |  (Columnar Zone-skip) |  |  (Native Traversal)|  |  (AGM Optimal Triangles)|  |
+|   | SIMD Columnar Scan    |  | Factorized Join    |  | Leapfrog Triejoin      |   |
+|   |  (Zone-Map Skipping)  |  |  (Native Traversal)|  |  (WCO Triangle Match) |   |
 |   +-----------------------+  +--------------------+  +------------------------+   |
 +-----------------------------------------------------------------------------------+
                                          |
@@ -391,9 +396,9 @@ The architecture of Akasic-Hybrid is structured into four tightly integrated lay
 +-----------------------------------------------------------------------------------+
 |                 BUFFER POOL, MVCC & TRANSACTION COORDINATOR                       |
 |   +---------------------------------------------------------------------------+   |
-|   | 256-Frame Clock-Pro Buffer Manager (Zero-Copy Pinning, Reference Counted)  |   |
+|   | 8 KB Page Frame Buffer Manager (Clock-Sweep Eviction, Zero-Copy Views)    |   |
 |   +---------------------------------------------------------------------------+   |
-|   | Unified Write-Ahead Log (WAL)  |  ARIES Recovery  |  Snapshot Isolation   |   |
+|   | Unified Write-Ahead Log (WAL)  |  Two-Pass Redo Recovery  |  Snapshot MVCC |   |
 +-----------------------------------------------------------------------------------+
                                          |
                                          v
@@ -403,7 +408,7 @@ The architecture of Akasic-Hybrid is structured into four tightly integrated lay
 |   | Relational Store      |  | Graph CSR Store    |  | Vector HNSW-LSM Store  |   |
 |   | - Columnar Arrays     |  | - Flat Edge Array  |  | - MemTable Buffer      |   |
 |   | - Min-Max Zone Maps   |  | - Row Offsets      |  | - Immutable Segments   |   |
-|   | - Null Bitmaps        |  | - Forward/Reverse  |  | - Dynamic Compaction   |   |
+|   | - SIMD Bitmasks       |  | - Forward/Reverse  |  | - Merge Compaction     |   |
 +-----------------------------------------------------------------------------------+
 |                     UNIFIED 64-BIT ENTITY ID: [ table_id:16 | offset:48 ]         |
 +-----------------------------------------------------------------------------------+
@@ -412,9 +417,9 @@ The architecture of Akasic-Hybrid is structured into four tightly integrated lay
 ---
 
 ### 5.2 Unified 64-Bit Entity Addressing Scheme
-In traditional decoupled architectures, entity cross-referencing requires secondary dictionary lookups (e.g., mapping a relational UUID string to an internal Neo4j `NodeID` and an integer Milvus `VectorID`). These conversions induce high hash table overhead and cache misses.
+In decoupled architectures, entity cross-referencing requires secondary dictionary lookups (mapping a relational UUID string to an internal graph NodeID and a vector ID).
 
-Akasic-Hybrid enforces a **single, universal 64-bit entity address space** across all storage subsystems:
+Akasic-Hybrid uses a **composite 64-bit entity address space** across all storage subsystems:
 ```
 +-----------------------------------+-----------------------------------------------+
 |     table_id (Bits 63..48)        |            row_offset (Bits 47..0)            |
@@ -425,56 +430,59 @@ Akasic-Hybrid enforces a **single, universal 64-bit entity address space** acros
 - **Bitwise Decomposition**:
   $$\text{table\_id}(e) = e \gg 48$$
   $$\text{row\_offset}(e) = e \ \& \ ((1 \ll 48) - 1)$$
-- **Zero-Cost Resolution**: Given any entity ID $e$, the storage coordinator determines the originating table catalog in $\mathcal{O}(1)$ time via bit-shift, and directly indexes the corresponding column array, graph row offset, or vector segment at `row_offset` without pointer indirection or hash lookups [src: akasic/storage/buffer_manager/frame.py].
+- **Direct Resolution**: Given entity ID $e$, the storage coordinator determines the originating table catalog in $\mathcal{O}(1)$ time via bit-shift, and indexes the corresponding columnar array, graph offset, or vector segment at `row_offset` [src: akasic/catalog/entity_id.py].
 
 ---
 
-### 5.3 Storage Subsystem 1: Columnar Relational Store with Zone Maps
-The relational subsystem stores attributes in column-major order. Each table contains:
-1. **Typed Column Buffers**: Contiguous NumPy/Numba arrays corresponding to schema data types (`FLOAT32`, `INT64`, `VARCHAR`, `TIMESTAMP`).
-2. **Null Bitmaps**: Packed bit arrays representing nullness, evaluated via SIMD bitwise masks.
-3. **Zone Map Metadata**: For every page block (default: 1,024 rows), the minimum and maximum values $[\min(C), \max(C)]$ are recorded during data ingestion.
-4. **SIMD Scan Engine**: Relational queries evaluate predicates by first inspecting zone maps. Blocks where the predicate is unsatisfiable are skipped entirely. For surviving blocks, vectorized comparison kernels populate a bitmask indicating matching rows.
+### 5.3 Columnar Relational Store with Zone Maps
+The relational subsystem stores attributes in column-major order:
+1. **Typed Column Buffers**: Contiguous NumPy arrays corresponding to schema data types (`FLOAT32`, `INT64`, `VARCHAR`, `TIMESTAMP`).
+2. **Null Bitmaps**: Packed bit arrays representing nullness.
+3. **Zone Maps**: For every page block (default: 1,024 rows), the minimum and maximum values $[\min(C), \max(C)]$ are recorded during data ingestion.
+4. **Vectorized Scan**: Relational queries evaluate predicates by first inspecting zone maps. Blocks where the predicate is unsatisfiable are skipped. For surviving blocks, vectorized comparison kernels evaluate the condition across the column slice [src: akasic/storage/relational/store.py].
 
 ---
 
-### 5.4 Storage Subsystem 2: Compressed Sparse Row (CSR) Graph Store
-Graph topology is decoupled from vertex attribute storage. Graph edges are maintained in static, immutable CSR buffers:
+### 5.4 Compressed Sparse Row (CSR) Graph Store
+Graph edges are maintained in static CSR buffers:
 - **`row_offsets`**: Array of length $|V|+1$ marking edge index ranges.
 - **`dst_nodes`**: Array of length $|E|$ storing target entity IDs.
-- **`edge_weights`**: Optional contiguous array storing traversal weights (e.g., physical road distance in km).
-- **Reverse CSR**: For bidirectional graph traversals, a transposed CSR index (`rev_row_offsets`, `rev_dst_nodes`) is maintained simultaneously, enabling upstream graph reachability queries without edge scans [src: akasic/storage/graph/csr.py].
+- **`edge_weights`**: Contiguous array storing traversal weights (e.g., physical road distance in km).
+- **Reverse CSR**: A transposed CSR index (`rev_row_offsets`, `rev_dst_nodes`) is maintained simultaneously for upstream graph reachability queries [src: akasic/storage/graph/csr.py].
 
 ---
 
-### 5.5 Storage Subsystem 3: HNSW-LSM Vector Store
-Vector storage employs an LSM architecture to deliver high-throughput ingestion alongside low-latency nearest-neighbor search:
-- **MemTable Buffer**: Ingested vectors are buffered in an in-memory array of capacity $L_0 = 1,000$. Brute-force SIMD search over the MemTable ensures zero staleness for real-time inserts.
-- **Immutable HNSW Segments**: When the MemTable fills, a background worker builds an immutable HNSW graph segment using parameters $M=16, ef_{construction}=100$.
-- **Compaction Engine**: When the number of immutable segments exceeds threshold $T=4$, the compactor merges segments into a consolidated level. Tombstones (deleted vectors) are filtered out, and inter-segment edges are rewired. In our benchmarks, compaction pruned 370 tombstones and consolidated 8 segments into 1, cutting p50 latency from $10.84\text{ ms} \to 5.31\text{ ms}$ ($2.04\text{x}$ speedup) [src: results/rq3_lsm_ingestion.json].
+### 5.5 HNSW-LSM Vector Store
+Vector storage uses an LSM architecture to handle mutable ingestion:
+- **MemTable Buffer**: Ingested vectors are buffered in an in-memory array of capacity $L_0 = 1,000$. Brute-force SIMD search over the MemTable ensures immediate visibility of newly inserted vectors.
+- **Immutable HNSW Segments**: When the MemTable fills, an immutable HNSW graph segment is built using parameters $M=16, ef_{construction}=100$.
+- **Compaction**: When the number of immutable segments exceeds threshold $T=4$, a background merge-compaction pass consolidates segments into a single segment. Tombstones are physically pruned. In our benchmark, compaction pruned 370 tombstones and merged 8 segments into 1, reducing p50 search latency from $10.837\text{ ms} \to 5.309\text{ ms}$ [src: results/rq3_hnsw_lsm_streaming.json].
 
 ---
 
-### 5.6 Buffer Manager with Clock-Pro Eviction and Zero-Copy Pinning
-All storage engines interact with physical memory through a unified **Clock-Pro Buffer Manager**:
-- **Frame Pool**: Manages 256 in-memory frames (4 KB frame size, 1 MB pool for our laptop-scale prototype).
-- **Clock-Pro Policy**: Distinguishes between "cold" pages (accessed once) and "hot" pages (frequently accessed), preventing large table scans from flushing active HNSW graph index pages from memory.
-- **Zero-Copy Pinning**: When an execution operator evaluates distances or filters, it pins the corresponding frame in memory via reference counting. Rather than copying vector or column data into thread-local variables, operators receive direct memory pointers (NumPy ndarray views). In our ablation study of 15,000 accesses, zero-copy pinning delivered an execution latency of $86.00\text{ ms}$ versus $91.65\text{ ms}$ in copy mode ($1.07\text{x}$ speedup, eliminating $6.6\%$ memory copy overhead) [src: results/ablation_zero_copy.csv].
+### 5.6 Buffer Manager Implementation
+The buffer manager is implemented in `akasic/storage/buffer_manager/pool.py`:
+- **Page Size**: Standard 8,192 bytes (8 KB per frame).
+- **Frame Pool**: Default allocation of 512 frames (4 MB pool).
+- **Clock-Sweep (Second-Chance) Eviction**: Uses a clock hand iterating over frames. If a frame has `pin_count == 0`, its `ref_bit` is examined: if `ref_bit == True`, it is cleared to `False`; if `ref_bit == False`, the frame is selected as the eviction victim. If dirty, the frame data is flushed to `page_{id}.bin` on disk.
+- **Zero-Copy Views**: `get_float32_view()` exposes direct `np.frombuffer` views over pinned frame bytes. In benchmarking mode, setting `copy_mode=True` forces an explicit copy to isolate the memory copy overhead. In our microbenchmark of 15,000 accesses, zero-copy pinning achieved $86.00\text{ ms}$ versus $91.65\text{ ms}$ in copy mode ($1.07\text{x}$ speedup, eliminating $6.6\%$ copy overhead) [src: results/ablation_zerocopy.csv].
 
 ---
 
-### 5.7 Transaction Management & Crash Recovery
-- **Single WAL**: All writes (relational inserts, graph edge additions, vector appends, tombstones) write structured log records containing:
-  $$\langle \text{LSN}, \text{TxnID}, \text{Type}, \text{TableID}, \text{Offset}, \text{PrevLSN}, \text{UndoData}, \text{RedoData} \rangle$$
-- **ARIES-Style Recovery**: On startup following an unclean shutdown, the engine:
-  1. *Analysis Pass*: Scans WAL from the last checkpoint to identify active transactions and unwritten dirty frames.
-  2. *Redo Pass*: Replays all logged modifications forward to restore the system state to the exact crash point.
-  3. *Undo Pass*: Rolls back transactions that were active at crash time, writing Compensation Log Records (CLRs) to ensure recovery idempotence.
-- **Snapshot Isolation**: Transactions read exclusively from committed records whose commit timestamp precedes the transaction's start timestamp. In our recovery stress tests, idempotent replay successfully resolved duplicate insert conflicts without data loss [src: tests/test_server_api.py].
+### 5.7 WAL and Crash Recovery Implementation
+The logging and recovery implementation in `akasic/storage/wal/`:
+- **WAL Record Schema**: Each record in `akasic.wal` is serialized as:
+  $$\langle \text{lsn}, \text{txn\_id}, \text{op\_type}, \text{entity\_id}, \text{store\_tag}, \text{payload}, \text{commit\_ts}, \text{crc32} \rangle$$
+  where `op_type` includes `BEGIN`, `COMMIT`, `ABORT`, `CHECKPOINT`, `INSERT_REL`, `UPDATE_REL`, `DELETE_REL`, `INSERT_EDGE`, `INSERT_VEC`, and `DELETE_VEC`.
+- **Fsync Policy**: The log file is flushed and fsynced on `COMMIT` and `CHECKPOINT` operations.
+- **Two-Pass Recovery**:
+  1. *Analysis Pass*: Scans the WAL forward from `from_checkpoint_lsn` to collect all `txn_id`s that executed a `COMMIT`.
+  2. *Redo Pass*: Replays committed records into fresh in-memory stores. For `INSERT_REL`, if the entity already exists in the table store, the replay catches `IntegrityError` to ensure idempotent replay without failure.
+  3. *Uncommitted Transactions*: Discarded during the redo pass. Because uncommitted operations are not written to disk checkpoint pages prior to commit, no undo pass or Compensation Log Records (CLRs) are needed.
 
 ---
 
-### 5.8 Execution Engine Algorithms
+### 5.8 Execution Algorithms
 
 #### Algorithm 1: SIMD Columnar Scan with Zone Map Skipping
 ```
@@ -533,19 +541,18 @@ Output: Ranked list of matched entities with similarity scores
 20:        for neighbor in G.GetNeighbors(curr_entity) do
 21:            if neighbor not in Visited then
 22:                Visited.Add(neighbor)
-23:                // Zero-copy vector distance evaluation
-24:                v_neighbor <- PinVectorBuffer(neighbor)
-25:                d_neighbor <- ComputeDistance(q_v, v_neighbor)
-26:                UnpinVectorBuffer(neighbor)
-27:                Queue.Push((d_neighbor, neighbor, hops + 1))
-28:            end if
-29:        end for
-30:    end if
-31: end while
-32: return Results.SortedList()
+23:                v_neighbor <- PinVectorBuffer(neighbor)
+24:                d_neighbor <- ComputeDistance(q_v, v_neighbor)
+25:                UnpinVectorBuffer(neighbor)
+26:                Queue.Push((d_neighbor, neighbor, hops + 1))
+27:            end if
+28:        end for
+29:    end if
+30: end while
+31: return Results.SortedList()
 ```
 
-#### Algorithm 3: Worst-Case Optimal Leapfrog Triejoin for Subgraph Patterns
+#### Algorithm 3: Leapfrog Triejoin for Subgraph Patterns
 ```
 Algorithm 3: Leapfrog_Triejoin
 Input: Relations R_1, R_2, ..., R_m over shared variable set (x_1, x_2, ..., x_n)
@@ -588,36 +595,36 @@ Output: Enumerated join tuples satisfying all relations
 ## SECTION 6: THE ADAPTIVE LEARNED QUERY PLANNER (ALQP)
 
 ### 6.1 ALQP Architectural Overview
-The Adaptive Learned Query Planner (ALQP) coordinates multi-modal execution by replacing brittle, static global selectivity rules with dynamic, data-driven execution routing [src: Section 6.1, architecture.png]. ALQP operates through three tightly coupled components:
+The Adaptive Learned Query Planner (ALQP) coordinates multi-modal query execution by replacing static global selectivity rules with data-driven execution routing [src: Section 6.1, docs/figures/architecture.png]. ALQP operates through three components:
 1. **Analytical Cost Model**: Evaluates execution cost in Distance Computation Equivalents (DCE) calibrated to host CPU micro-architectural coefficients ($c_{scan}, c_{pred}, c_{dist}$).
-2. **Empirical Cardinality Query Optimization (ECQO) Micro-Prober**: Performs an ultra-fast, bounded reservoir walk ($m=32, \tau=1.0\text{ ms}$) around the query vector’s metric neighborhood to measure empirical local selectivity $\hat{\sigma}_l$ and Graph-Local Selectivity (GLS).
-3. **GBDT Strategy Router**: A lightweight decision-tree classifier that maps topological, hardware, and selectivity features to the optimal execution strategy ($\mathcal{S} \in \{A, B, C\}$) with microsecond inference latency ($0.0989\text{ ms}$ p50) [src: results/gap_router_evaluation.json].
+2. **Empirical Cardinality Query Optimization (ECQO) Micro-Prober**: Performs a fast, bounded reservoir walk ($m=32, \tau=1.0\text{ ms}$) around the query vector’s metric neighborhood to measure empirical local selectivity $\hat{\sigma}_l$ and Graph-Local Selectivity (GLS) in $0.26\text{ ms}$ [src: results/rq2_ecqo_microprobe.json].
+3. **Decision Tree Strategy Router**: A compiled decision-tree classifier that maps topological, hardware, and selectivity features to an execution strategy ($\mathcal{S} \in \{A, B, C\}$) with an inference latency of $0.0989\text{ ms}$ (p50) [src: results/gap_router_evaluation.json].
 
 ---
 
 ### 6.2 Analytical Hardware-Calibrated Cost Model (DCE)
-Evaluating query cost across heterogeneous operators (columnar scans, graph hops, vector distance calculations) is notoriously difficult because each operator stresses different physical hardware subsystems (memory bus bandwidth versus L1/L2 cache versus AVX SIMD execution units). 
+Evaluating query cost across heterogeneous operators (columnar scans, graph hops, vector distance calculations) is challenging because operators stress different physical hardware subsystems.
 
-ALQP introduces **Distance Computation Equivalents (DCE)** as a unified cost currency:
+ALQP uses **Distance Computation Equivalents (DCE)** as a normalized cost currency:
 - **Base Unit ($c_{dist} = 1.0$)**: The CPU time required to evaluate a single 64-dimensional floating-point vector distance (Cosine or Euclidean $\ell_2$) using Numba-compiled AVX SIMD kernels ($t_{one\_dist} \approx 0.005\text{ ms}$ on our test platform).
 - **Scanning Coefficient ($c_{scan}$)**: The relative cost of scanning one columnar attribute value versus one vector distance evaluation:
   $$c_{scan} = \frac{t_{one\_scan}}{t_{one\_dist}} \approx 0.005$$
-- **Predicate Evaluation Coefficient ($c_{pred}$)**: The relative cost of evaluating an arbitrary relational comparison predicate on a materialized value:
+- **Predicate Evaluation Coefficient ($c_{pred}$)**: The relative cost of evaluating a relational comparison predicate on a materialized value:
   $$c_{pred} = \frac{t_{one\_pred}}{t_{one\_dist}} \approx 0.015$$
 
 #### Strategy Cost Formulations
 1. **Strategy A (SIMD Pre-filtering)**:
    $$\text{Cost}_A(N, \sigma_g, |\text{cols}(P)|) = c_{scan} \cdot N \cdot |\text{cols}(P)| + c_{dist} \cdot \max(1, \lfloor \sigma_g \cdot N \rfloor)$$
-   - When $\sigma_g \to 0$, distance computations approach zero, making Strategy A optimal.
-   - When $\sigma_g \ge 0.05$, the second term dominates, scaling linearly with dataset size $N$.
+   - When $\sigma_g \to 0$, distance computations approach zero, making Strategy A efficient.
+   - When $\sigma_g \ge 0.05$, the second term scales linearly with dataset size $N$.
 
 2. **Strategy B (Factorized Native Traversal-Join)**:
    $$\text{Cost}_B(N, \hat{\sigma}_l, k, M, ef) = C_{traverse} + C_{bottom}(\hat{\sigma}_l) + c_{pred} \cdot C_{bottom}(\hat{\sigma}_l)$$
    where:
    $$C_{traverse} = \frac{M}{2} \cdot 2 \cdot L_{max}$$
    $$C_{bottom}(\hat{\sigma}_l) = \min\left(N, \frac{M \cdot ef}{\max(\hat{\sigma}_l, 0.01)}\right)$$
-   - When $\hat{\sigma}_l$ is high ($\hat{\sigma}_l \ge 0.20$), $C_{bottom}$ is small, and Strategy B traverses only a tiny fraction of the vector graph.
-   - When $\hat{\sigma}_l \to 0$, $C_{bottom} \to N$, degenerating into an exhaustive graph walk.
+   - When $\hat{\sigma}_l$ is high ($\hat{\sigma}_l \ge 0.20$), $C_{bottom}$ is small, and Strategy B traverses a small fraction of the vector graph.
+   - When $\hat{\sigma}_l \to 0$, $C_{bottom} \to N$, approaching an exhaustive walk.
 
 3. **Strategy C (Adaptive Local Navigation)**:
    $$\text{Cost}_C(N, \hat{\sigma}_l, \text{GLS}, k, M, ef) = C_{traverse} + C_{bottom}' + 1.2 \cdot c_{pred} \cdot C_{bottom}'$$
@@ -626,24 +633,24 @@ ALQP introduces **Distance Computation Equivalents (DCE)** as a unified cost cur
    \min\left(N, \frac{M \cdot ef}{\max(\hat{\sigma}_l, 0.01)}\right) \cdot 1.15, & \text{if } \text{GLS} \ge -0.5 \\
    \min\left(N, 1.25 M \cdot ef \cdot (1.0 + 0.25 |\text{GLS}|)\right), & \text{if } \text{GLS} < -0.5 
    \end{cases}$$
-   - Strategy C accounts for blind 2-hop navigation to leap over disconnected graph voids.
+   - Strategy C accounts for blind 2-hop navigation to step across disconnected graph voids.
 
 ---
 
 ### 6.3 Empirical Cardinality Query Optimization (ECQO) Micro-Prober
-To avoid relying on static global selectivity $\sigma_g$, ALQP integrates the **ECQO Micro-Prober**:
-- **Reservoir Walk Algorithm**: Starting from the default HNSW entry point $v_0$ (or the query’s spatial-topological centroid), the prober executes a bounded, non-backtracking random walk of $m$ steps across proximity graph links.
-- **Probe Sample Size ($m=32$)**: As established in our empirical Pareto analysis (Section 11.2), $m=32$ achieves an optimal balance between estimation accuracy (mean $q$-error $= 3.02$) and probing overhead ($0.260\text{ ms}$, representing only $3.8\%$ of query budget) [src: results/rq2_ecqo_accuracy.csv].
+To avoid relying solely on static global selectivity $\sigma_g$, ALQP integrates the **ECQO Micro-Prober**:
+- **Reservoir Walk**: Starting from the default HNSW entry point $v_0$ (or the query’s spatial-topological centroid), the prober executes a bounded, non-backtracking random walk of $m$ steps across proximity graph links.
+- **Probe Sample Size ($m=32$)**: As evaluated in Section 11.2, $m=32$ provides an effective trade-off between estimation accuracy (mean $q$-error $= 3.02$, median $q$-error $= 2.29$) and probing overhead ($0.260\text{ ms}$, representing $3.76\%$ of query execution time) [src: results/rq2_ecqo_microprobe.json].
 - **Local Metrics Computation**:
   $$\hat{\sigma}_l = \frac{1}{m} \sum_{i=1}^m \mathcal{P}_R(v_i)$$
   $$\text{CI}_{95}(\hat{\sigma}_l) = 1.96 \sqrt{\frac{\hat{\sigma}_l (1 - \hat{\sigma}_l)}{m}}$$
   $$\text{GLS} = \frac{\hat{\sigma}_l - \sigma_g}{\max(\sigma_g, 1 - \sigma_g)}$$
-- **Strict Time-Box Budget ($\tau = 1.0\text{ ms}$)**: If the micro-probe exceeds $1.0\text{ ms}$ due to memory bus contention, the prober aborts immediately and falls back to Strategy A, ensuring zero tail-latency penalty.
+- **Time-Box Budget ($\tau = 1.0\text{ ms}$)**: If the micro-probe exceeds $1.0\text{ ms}$, the prober aborts and falls back to Strategy A to prevent tail-latency inflation.
 
 ---
 
-### 6.4 GBDT Strategy Router
-While the analytical cost model provides baseline guidance, real hardware introduces complex non-linearities (e.g., L3 cache saturation, memory bus throttling, branch mispredictions). To capture these effects, ALQP deploys a **Gradient Boosted Decision Tree (GBDT)** strategy router [src: akasic/planner/gbdt/router.py]:
+### 6.4 Decision Tree Strategy Router
+While the analytical cost model provides baseline rankings, physical hardware introduces non-linear effects (cache saturation, memory bus throttling). To account for these interactions, ALQP uses a **decision tree strategy router** [src: akasic/planner/gbdt/router.py]:
 - **Input Feature Vector ($\mathbf{x} \in \mathbb{R}^{12}$)**:
   1. `sigma_l_hat`: Empirical local selectivity from ECQO prober.
   2. `ci_width`: Width of the 95% confidence interval of $\hat{\sigma}_l$.
@@ -654,27 +661,27 @@ While the analytical cost model provides baseline guidance, real hardware introd
   7. `target_recall`: Requested declarative recall $r^*$.
   8. `graph_hops`: Maximum structural graph hop constraint $H$.
   9. `est_fanout`: Average vertex out-degree in structural CSR graph.
-  10. `l3_saturation`: Hardware telemetry metric indicating cache pressure.
-  11. `mem_bandwidth`: Estimated memory bus utilization.
+  10. `l3_saturation`: Hardware telemetry proxy for cache pressure.
+  11. `mem_bandwidth`: Estimated memory bandwidth indicator.
   12. `buffer_hit_rate`: Moving average buffer pool hit rate.
 - **Model Topology**: Depth-5 decision tree with 16 leaves and 31 total nodes, trained over 840 empirical execution configurations [src: results/gap_router_evaluation.json].
 - **Inference Latency**: The compiled tree executes in **$0.0989\text{ ms}$** (p50), adding negligible overhead to the planning phase.
 - **Empirical Accuracy & Feature Importance**:
   - Test set classification accuracy: **$97.02\%$** (train accuracy: $99.26\%$) [src: results/gap_router_evaluation.json].
-  - Top feature contributions: $\hat{\sigma}_l$ accounts for $40.31\%$ of split importance, $\sigma_g$ accounts for $31.87\%$, and GLS accounts for $26.77\%$. Together, local and global selectivity explain **$98.95\%$** of all routing decisions, validating our theoretical formulation.
+  - Top feature contributions: $\hat{\sigma}_l$ accounts for $40.31\%$ of split importance, $\sigma_g$ accounts for $31.87\%$, and GLS accounts for $26.77\%$. Together, local and global selectivity explain **$98.95\%$** of all routing decisions.
 
 ---
 
 ### 6.5 Declarative Recall Model: `WITH RECALL r*`
-Traditional vector search forces application developers to guess values for internal search parameters (e.g., $ef_{search}$). Akasic-Hybrid inverts this paradigm by supporting declarative recall targets:
-$$\mathcal{Q} = \dots \quad \text{WITH RECALL } r^* \quad (r^* \in [0.50, 0.999])$$
+Akasic-Hybrid supports a declarative recall interface:
+$$\mathcal{Q} = \dots \quad \text{WITH RECALL } r^* \quad (r^* \in [0.70, 0.98])$$
 - **Mathematical Sizing Formulation**:
-  Based on the extreme-value distribution of proximity graph exploration, the engine computes:
+  The engine computes:
   $$ef(r^*) = \max\left(k, \left\lceil -M \cdot \ln(1 - r^*) \right\rceil\right)$$
-- **Hardware-Calibrated Tuning**:
-  - For $r^* = 0.70$: $ef = 20$, achieving a **$3.15\text{x}$ speedup** and saving $61.6\%$ of distance evaluations over conservative defaults ($ef=50$) [src: results/rq5_declarative_recall.csv].
-  - For $r^* = 0.95$: $ef = 48$, saving $43.7\%$ of distance evaluations while delivering $1.000$ empirical recall.
-  - In our benchmark evaluations across 500 query batches, Akasic-Hybrid achieved a **$100\%$ success rate** in satisfying user-requested recall bounds [src: results/rq5_declarative_recall.csv].
+- **Measured Tuning & Inherent Conservatism**:
+  - For $r^* = 0.70$: $ef = 23$, saving **$61.6\%$** of distance evaluations over a fixed baseline of $ef=50$ ($557.8$ vs $1451.7$ evaluations) with execution latency of $1.777\text{ ms}$ vs $5.602\text{ ms}$ ($3.15\text{x}$ speedup) [src: results/rq5_declarative_recall.csv].
+  - For $r^* = 0.95$: $ef = 42$, saving **$43.7\%$** of distance evaluations ($817.8$ vs $1451.7$ evaluations) with latency of $2.795\text{ ms}$ vs $5.616\text{ ms}$ ($2.01\text{x}$ speedup) [src: results/rq5_declarative_recall.csv].
+  - **Identified Limitation**: In all test cases, the achieved recall ($0.944$ at $r^*=0.70$, $0.984$ at $r^*=0.95$) significantly exceeded the target. This indicates that the analytical formula is conservative on easy synthetic datasets, exploring more nodes than strictly necessary for loose recall targets.
 
 ---
 
@@ -697,29 +704,28 @@ Output: Local selectivity sigma_l_hat, Confidence Interval ci_width, GLS
 9:     end if
 10:    
 11:    visited.Add(curr_node)
-12:    // Zero-copy pin of relational tuple
-13:    if RS.EvaluatePredicate(curr_node, P) then
-14:        matches <- matches + 1
-15:    end if
-16:    
-17:    neighbors <- G_vec.GetNeighbors(curr_node)
-18:    unvisited <- [n for n in neighbors if n not in visited]
-19:    if Length(unvisited) = 0 then
-20:        curr_node <- RandomSample(G_vec.GetAllNodes())
-21:    else
-22:        curr_node <- RandomChoice(unvisited)
-23:    end if
-24: end for
-25: 
-26: actual_m <- max(1, Length(visited))
-27: sigma_l_hat <- matches / actual_m
-28: ci_width <- 1.96 * sqrt((sigma_l_hat * (1.0 - sigma_l_hat)) / actual_m)
-29: sigma_g <- RS.GetGlobalSelectivity(P)
-30: gls <- (sigma_l_hat - sigma_g) / max(sigma_g, 1.0 - sigma_g)
-31: return (sigma_l_hat, ci_width, gls)
+12:    if RS.EvaluatePredicate(curr_node, P) then
+13:        matches <- matches + 1
+14:    end if
+15:    
+16:    neighbors <- G_vec.GetNeighbors(curr_node)
+17:    unvisited <- [n for n in neighbors if n not in visited]
+18:    if Length(unvisited) = 0 then
+19:        curr_node <- RandomSample(G_vec.GetAllNodes())
+20:    else
+21:        curr_node <- RandomChoice(unvisited)
+22:    end if
+23: end for
+24: 
+25: actual_m <- max(1, Length(visited))
+26: sigma_l_hat <- matches / actual_m
+27: ci_width <- 1.96 * sqrt((sigma_l_hat * (1.0 - sigma_l_hat)) / actual_m)
+28: sigma_g <- RS.GetGlobalSelectivity(P)
+29: gls <- (sigma_l_hat - sigma_g) / max(sigma_g, 1.0 - sigma_g)
+30: return (sigma_l_hat, ci_width, gls)
 ```
 
-#### Algorithm 5: ALQP End-to-End Planning Algorithm
+#### Algorithm 5: ALQP Query Planning
 ```
 Algorithm 5: ALQP_Plan_Query
 Input: Query Q = (q_v, k, P_R, P_G, r*), Catalog Cat, BufferManager BM
@@ -740,9 +746,9 @@ Output: Physical Execution Plan Plan*
 13: cost_B <- CostModel.EstimateCostB(Cat.TotalRows, sigma_l_hat, k, M, ef_target)
 14: cost_C <- CostModel.EstimateCostC(Cat.TotalRows, sigma_l_hat, gls, k, M, ef_target)
 15: 
-16: // 5. GBDT Router Feature Vector Assembly
+16: // 5. Decision Tree Feature Vector Assembly
 17: features <- [sigma_l_hat, ci_width, gls, sigma_g, Length(P_R.columns), k, r*, P_G.hops, Cat.AvgFanout, BM.L3Saturation, BM.Bandwidth, BM.HitRate]
-18: selected_strategy <- GBDTRouter.Predict(features)
+18: selected_strategy <- DecisionTreeRouter.Predict(features)
 19: 
 20: // 6. Fallback verification against analytical bounds
 21: if selected_strategy = "B" and sigma_l_hat < 0.01 then
@@ -782,29 +788,28 @@ Output: Top-k matched valid entities
 21:    
 22:    // Strategy C: Dynamic Void Bypass
 23:    if consecutive_invalid_steps > 5 then
-24:        // Expand search radius: blind 2-hop jump across topological void
-25:        two_hop_neighbors <- G.GetTwoHopNeighbors(curr_node)
-26:        for n2 in two_hop_neighbors do
-27:            if n2 not in visited then
-28:                visited.Add(n2)
-29:                candidates.Push((ComputeDistance(q_v, n2), n2))
-30:            end if
-31:        end for
-32:        consecutive_invalid_steps <- 0
-33:    else
-34:        for neighbor in G.GetNeighbors(curr_node) do
-35:            if neighbor not in visited then
-36:                visited.Add(neighbor)
-37:                candidates.Push((ComputeDistance(q_v, neighbor), neighbor))
-38:            end if
-39:        end for
-40:    end if
-41:    
-42:    if results.Size() = k and curr_dist > results.WorstDistance() then
-43:        break
-44:    end if
-45: end while
-46: return results.SortedList()
+24:        two_hop_neighbors <- G.GetTwoHopNeighbors(curr_node)
+25:        for n2 in two_hop_neighbors do
+26:            if n2 not in visited then
+27:                visited.Add(n2)
+28:                candidates.Push((ComputeDistance(q_v, n2), n2))
+29:            end if
+30:        end for
+31:        consecutive_invalid_steps <- 0
+32:    else
+33:        for neighbor in G.GetNeighbors(curr_node) do
+34:            if neighbor not in visited then
+35:                visited.Add(neighbor)
+36:                candidates.Push((ComputeDistance(q_v, neighbor), neighbor))
+37:            end if
+38:        end for
+39:    end if
+40:    
+41:    if results.Size() = k and curr_dist > results.WorstDistance() then
+42:        break
+43:    end if
+44: end while
+45: return results.SortedList()
 ```
 
 ---
@@ -812,7 +817,7 @@ Output: Top-k matched valid entities
 ## SECTION 7: UNIFIED QUERY LANGUAGE AND API
 
 ### 7.1 Unified SQL/Cypher Hybrid Grammar
-Akasic-Hybrid eliminates multi-system impedance mismatch by introducing a declarative hybrid language that blends SQL’s relational filtering and aggregation with Cypher’s graph path pattern matching and vector similarity operators [src: akasic/api/query_parser.py].
+Akasic-Hybrid integrates SQL attribute filtering and aggregation with Cypher graph path patterns and vector similarity syntax [src: akasic/api/query_parser.py].
 
 The formal grammar (in EBNF notation) is:
 ```ebnf
@@ -846,7 +851,7 @@ LIMIT 5;
 ```
 
 #### Query 2: Structural Graph Reachability with Vector Ranking
-Identify available charging substations reachable within 2 road network hops from a stranded vehicle, ranked by semantic compatibility of charger technical specifications:
+Identify available charging substations reachable within 2 road network hops from a stranded vehicle, ranked by semantic compatibility of charger specifications:
 ```sql
 MATCH (v:Vehicle)-[:LOCATED_AT]->(s1:RoadSegment)-[:CONNECTS_TO*1..2]->(s2:RoadSegment)<-[:LOCATED_AT]-(c:ChargingStation)
 WHERE v.id = 1042
@@ -881,7 +886,7 @@ ORDER BY score DESC
 LIMIT 5;
 ```
 
-#### Query 5: Full Cyber-Physical Emergency Reroute Scenario
+#### Query 5: Cyber-Physical Emergency Reroute Scenario
 The full 6-stage predictive safety query combining relational attribute verification, spatial reachability, multi-hop road routing, sliding-window transformer telemetry, semantic vector similarity, and snapshot-isolated ranking:
 ```sql
 MATCH (v:Vehicle)-[:CURRENT_SEGMENT]->(s:RoadSegment)-[:CONNECTS_TO*1..3]->(dest:RoadSegment)<-[:FACING]-(c:ChargingStation)
@@ -916,7 +921,7 @@ Query: Emergency Predictive Safety Pipeline (Vehicle #42)
            +-> FactorizedTraversalJoinOperator [Strategy: B (Native Traversal-Join)]
            |   Target Store: ChargingStation (Offset: 48)
            |   Graph Traversal: RoadNetworkCSR [MaxHops: 3, Direction: Forward]
-           |   HNSW LSM Tree: incident_narratives (ef_search: 48, Declarative Recall: 0.95)
+           |   HNSW LSM Tree: incident_narratives (ef_search: 42, Declarative Recall: 0.95)
            |   Inline Predicate: c.available_ports > 0
            |   |
            |   +-- [ALQP Optimizer Telemetry]
@@ -929,14 +934,14 @@ Query: Emergency Predictive Safety Pipeline (Vehicle #42)
            |         - Strategy A (SIMD Pre-filter):     63.84 DCE
            |         - Strategy B (Traversal-Join):      18.42 DCE  <-- SELECTED
            |         - Strategy C (Adaptive Nav):        21.18 DCE
-           |       GBDT Router Decision: Strategy B (Confidence: 0.982)
-           |       Zero-Copy Buffer Pinning: ACTIVE (256 frames, Frame Hit Rate: 94.2%)
+           |       Decision Tree Router Decision: Strategy B (Confidence: 0.982)
+           |       Buffer Frame Views: ACTIVE (512 frames, 8 KB page size)
            |
            +-> SlidingWindowTemporalPatch [Window: 900s, Metric: transformer_margin_pct]
                Store: transformer_telemetry_patches
                Predicate: margin_pct > 25.0 (Passed: 18 / 24 transformers)
 ================================================================================
-Estimated Total Plan Execution Time: 0.735 ms [Hardware Calibrated]
+Measured Pipeline Execution Time: 0.735 ms (Mean across 10 runs)
 ================================================================================
 ```
 
@@ -945,7 +950,7 @@ Estimated Total Plan Execution Time: 0.735 ms [Hardware Calibrated]
 ## SECTION 8: APPLICATION & SCHEMA: EV FLEET / SMART GRID
 
 ### 8.1 Domain Context & Cyber-Physical Need
-Modern metropolitan smart grids and connected electric vehicle (EV) fleets present an ideal benchmark for multi-model database engines. Power grids operate under strict physical constraints: distribution transformers overheat under concentrated EV fast-charging, transmission line capacities dictate power flows, and road network congestion governs vehicle arrival times. When an EV battery management system detects an abnormal thermal spike, resolving the emergency requires evaluating physical road graph topology (can the vehicle reach the hub?), electrical grid telemetry (does the substation have available transformer capacity?), and semantic historical data (does this thermal curve match a catastrophic thermal runaway event?) in sub-second real time.
+Metropolitan smart grids and connected electric vehicle (EV) fleets present an evaluation domain for multi-model database engines. Power grids operate under physical constraints: distribution transformers overheat under concentrated EV fast-charging, transmission line capacities dictate power flows, and road network congestion governs vehicle arrival times. When an EV battery management system detects an abnormal thermal spike, resolving the emergency requires evaluating physical road graph topology (can the vehicle reach the hub?), electrical grid telemetry (does the substation have available transformer capacity?), and semantic historical data (does this thermal curve match a known thermal runaway event?) within sub-second deadlines.
 
 ---
 
@@ -962,10 +967,10 @@ The Akasic-Hybrid enterprise benchmark schema models a metropolitan grid consist
 2. **Fleet & Vehicular Domain (6 Tables)**:
    - `vehicles`: Connected EV assets with battery specifications.
    - `battery_packs`: Physical battery pack telemetry and chemistry.
-   - `telemetry_logs`: High-frequency sensor time-series (SoC, cell temp, voltage).
+   - `telemetry_logs`: Sensor time-series (SoC, cell temp, voltage).
    - `fleet_operators`: Commercial logistics enterprise owners.
    - `driver_profiles`: Operator behavioral metrics.
-   - `vehicle_alarms`: Real-time on-board diagnostic diagnostic trouble codes (DTC).
+   - `vehicle_alarms`: Real-time diagnostic trouble codes (DTC).
 3. **Spatial & Road Network Domain (5 Tables)**:
    - `road_intersections`: Graph vertices representing road junctions.
    - `road_segments`: Directed graph edges representing physical street segments.
@@ -973,7 +978,7 @@ The Akasic-Hybrid enterprise benchmark schema models a metropolitan grid consist
    - `weather_zones`: Localized micro-climate spatial polygons.
    - `weather_readings`: Real-time ambient temperature and precipitation.
 4. **Maintenance, RAG & Semantic Domain (5 Tables)**:
-   - `maintenance_reports`: Unstructured textual incident descriptions.
+   - `maintenance_reports`: Textual incident descriptions.
    - `report_embeddings`: 64-dimensional dense semantic vectors representing fault text.
    - `component_catalog`: Replacement part inventory.
    - `technician_logs`: Work-order repair histories.
@@ -982,29 +987,29 @@ The Akasic-Hybrid enterprise benchmark schema models a metropolitan grid consist
 ---
 
 ### 8.3 Relational Normal Form Audit (3NF / BCNF)
-To ensure that performance gains are not artifacts of denormalization, every relation in the 23-table schema was rigorously audited against Boyce-Codd Normal Form (BCNF) and Third Normal Form (3NF) requirements:
+Every relation in the 23-table schema was audited against Boyce-Codd Normal Form (BCNF) and Third Normal Form (3NF) requirements:
 - **Functional Dependency Enforcement**: In all 23 tables, every non-trivial functional dependency $X \to Y$ satisfies the BCNF condition: $X$ is a superkey.
-- **No Transitive Dependencies**: Attributes such as `substation_address` are strictly isolated to `substations`, referenced by `transformers` exclusively via foreign key `substation_id`, eliminating update anomalies.
+- **No Transitive Dependencies**: Attributes such as `substation_address` are isolated to `substations`, referenced by `transformers` exclusively via foreign key `substation_id`, eliminating update anomalies.
 - **Zero Redundancy**: Telemetry readings reference unique 64-bit entity IDs without duplicating vehicular metadata [src: sql/schema.sql].
 
 ---
 
 ### 8.4 Spatial-Temporal Morton 3D Z-Order Encoding
-Traditional spatial-temporal queries require multi-column indexes or compound R-trees that suffer from the curse of dimensionality. Akasic-Hybrid implements a **Morton 3D (Z-Order Curve)** spatial-temporal mapping that interleaves bits across latitude, longitude, and unix timestamps into a single 64-bit integer [src: akasic/spatial/encoding.py]:
+Traditional spatial-temporal queries require multi-column indexes or compound R-trees. Akasic-Hybrid implements a **Morton 3D (Z-Order Curve)** spatial-temporal mapping that interleaves bits across latitude, longitude, and unix timestamps into a single 64-bit integer [src: akasic/spatial/encoding.py]:
 ```
-Bits 63..42: Interleaved Latitude   (21 Bits -> ~0.00001 deg precision ~ 1.1 meters)
-Bits 41..21: Interleaved Longitude  (21 Bits -> ~0.00001 deg precision ~ 1.1 meters)
+Bits 63..42: Interleaved Latitude   (21 Bits -> ~1.1 meter resolution)
+Bits 41..21: Interleaved Longitude  (21 Bits -> ~1.1 meter resolution)
 Bits 20..0:  Interleaved Timestamp  (22 Bits -> ~1 second resolution across 48 days)
 ```
 - **Bitwise Interleaving Formula**:
   $$\text{Morton3D}(lat, lon, t) = \sum_{i=0}^{21} \left( \text{bit}(lat, i) \ll (3i + 2) \right) \ | \ \left( \text{bit}(lon, i) \ll (3i + 1) \right) \ | \ \left( \text{bit}(t, i) \ll 3i \right)$$
-- **Range Skipping**: A spatial-temporal bounding box query (e.g., within 5 km and 15 minutes) is decomposed into a series of contiguous 1D range scans over the primary columnar ID index, skipping non-relevant data via zone maps without spatial index thrashing.
+- **Range Skipping**: A spatial-temporal bounding box query (e.g., within 5 km and 15 minutes) is decomposed into contiguous 1D range scans over the primary columnar ID index, skipping non-relevant data via zone maps without spatial index thrashing.
 
 ---
 
 ### 8.5 The Predictive Safety Pipeline Scenario
 The flagship multi-model scenario evaluated throughout our benchmarks is the **Predictive Safety & Emergency Reroute Pipeline** [src: akasic/api/scenarios/predictive_safety.py]:
-1. **Stage 1 (Vehicle Lookup)**: Look up alerting vehicle $v_0$ with low SoC ($< 20\%$) and battery cell temperature spike ($> 48^\circ\text{C}$).
+1. **Stage 1 (Vehicle Lookup)**: Look up alerting vehicle $v_0$ with low SoC ($< 20\%$) and cell temperature spike ($> 48^\circ\text{C}$).
 2. **Stage 2 (Spatial-Road Reachability)**: Perform BFS graph traversal over `road_edges` CSR up to 3 hops to extract reachable charging hub candidates.
 3. **Stage 3 (Relational & Spatial Filtering)**: Scan `charging_stations` to discard hubs with 0 available ports or distance $> 5\text{ km}$.
 4. **Stage 4 (Temporal Telemetry Sliding Window)**: Query the `TemporalPatchEngine` over the last 900 seconds of transformer telemetry to filter out substations with load margin $< 25\%$.
@@ -1013,35 +1018,35 @@ The flagship multi-model scenario evaluated throughout our benchmarks is the **P
    $$\mathcal{F}_{rank} = 0.45 \cdot \left(1.0 - \frac{\text{dist}}{5.0}\right) + 0.35 \cdot \left(\frac{\text{margin}}{100.0}\right) + 0.20 \cdot \text{sim}(q_v, \vec{v}_{inc})$$
    and return top-5 actionable reroute recommendations.
 
-In our empirical evaluations across 10 repetitions, the entire 6-stage multi-model pipeline executed in **$0.735\text{ ms}$** mean total latency (p50: $0.695\text{ ms}$, p95: $0.953\text{ ms}$), with all 5 recommendations meeting exact recall bounds [src: results/gap_predictive_safety_breakdown.json].
+Across 10 consecutive repetitions, the entire 6-stage pipeline executed in **$0.735\text{ ms}$** mean total latency (p50: $0.695\text{ ms}$, p95: $0.953\text{ ms}$), with all 5 recommendations meeting exact recall bounds [src: results/gap_predictive_safety_breakdown.json].
 
 ---
 
 ## SECTION 9: IMPLEMENTATION DETAILS
 
 ### 9.1 Codebase Breakdown and Modular Architecture
-Akasic-Hybrid is implemented as a fully native, modular database engine. The codebase is organized into clean functional packages with strict separation of concerns [src: docs/paper_notes/harvest.md].
+Akasic-Hybrid is implemented as a modular prototype in Python 3.12 with Numba JIT-compiled kernels [src: docs/paper_notes/harvest.md].
 
 #### Physical Source Code Complexity Table
 
 | Subsystem | Source Path | File Count | Lines of Code (LOC) | Core Technical Responsibilities |
 |:---|:---|:---:|:---:|:---|
 | **Catalog** | `akasic/catalog/` | 3 | 276 | Table schemas, column data types, catalog registry |
-| **Buffer Manager** | `akasic/storage/buffer_manager/` | 2 | 213 | 256-frame Clock-Pro pool, zero-copy pointer pinning |
+| **Buffer Manager** | `akasic/storage/buffer_manager/` | 2 | 213 | 8 KB frame pool (512 frames), clock-sweep eviction, zero-copy views |
 | **Relational Store** | `akasic/storage/relational/` | 3 | 664 | Columnar arrays, min-max zone maps, SIMD scans |
 | **Graph Store** | `akasic/storage/graph/` | 4 | 460 | Forward/reverse CSR graphs, BFS/Dijkstra traversals |
 | **Vector Store** | `akasic/storage/vector/` | 5 | 694 | Numba SIMD distance kernels, HNSW index, LSM tree |
-| **WAL & Storage** | `akasic/storage/wal/` | 3 | 250 | ARIES-style log records, LSN sequencing, crash recovery |
+| **WAL & Storage** | `akasic/storage/wal/` | 3 | 250 | Append-only binary WAL, LSN sequencing, two-pass crash recovery |
 | **Transactions & MVCC**| `akasic/storage/txn/` | 2 | 121 | Snapshot isolation coordinator, active transaction registry |
-| **Execution Engine** | `akasic/execution/` | 10 | 1,002 | WCO Leapfrog Triejoin, factorized traversal-join |
-| **Learned Planner** | `akasic/planner/` | 12 | 862 | Cost model, ECQO micro-prober, GBDT router, recall model |
+| **Execution Engine** | `akasic/execution/` | 10 | 1,002 | Leapfrog Triejoin, factorized traversal-join, SIMD scans |
+| **Learned Planner** | `akasic/planner/` | 12 | 862 | Cost model in DCE, ECQO micro-prober, decision tree router |
 | **Spatial Engine** | `akasic/spatial/` | 2 | 170 | Morton 3D Z-order curve, Haversine distance, bounding box |
 | **Temporal Engine** | `akasic/temporal/` | 2 | 111 | Sliding-window telemetry, delta-patch engine |
 | **API & Scenarios** | `akasic/api/` | 12 | 1,456 | FastAPI HTTP routes, predictive safety emergency workflow |
 | **Synthetic Datagen** | `akasic/datagen/` | 3 | 352 | EV fleet & smart grid 23-relation synthetic workload |
 | **Core Engine Subtotal** | `akasic/` | **67** | **6,640** | **Complete Engine Substrate** |
 | Benchmarks | `benchmarks/` | 10 | 1,858 | RQ1–RQ5 harness, gap experiments, microbenchmarks |
-| Verification Scripts | `scripts/` | 5 | 933 | Phase 0–9 verification suite, demo runner |
+| Verification Scripts | `scripts/` | 5 | 933 | Phase 1–9 verification suite, demo runner |
 | Test Suite | `tests/` | 29 | 2,161 | 69 unit/integration/stress tests |
 | Web Dashboard | `web/` | 3 | 1,425 | HTML/JS interactive dashboard, Canvas graph visualizer |
 | Schema Definition | `sql/` | 1 | 249 | 23-relation DDL schema reference |
@@ -1050,40 +1055,30 @@ Akasic-Hybrid is implemented as a fully native, modular database engine. The cod
 ---
 
 ### 9.2 Test Suite, Coverage & Verification Harness
-The engine’s correctness and reliability are guarded by a multi-tiered test infrastructure:
-- **Pytest Suite**: 69 automated tests covering unit, integration, stress, and API functionality. In our test suite run, 68 non-slow tests passed in $15.91\text{ ms}$, and 1 slow benchmark test passed green (`tests/test_benchmarks_quick.py`).
+- **Pytest Suite**: 69 automated tests covering unit, integration, stress, and API functionality. In our test run, 68 non-slow tests passed in $15.91\text{s}$, and 1 slow benchmark test passed green (`tests/test_benchmarks_quick.py`).
 - **Code Coverage**: Line coverage stands at **$85\%$** across all core storage and execution packages (`coverage.xml`).
-- **Linter & Code Hygiene**: Strict static analysis using `ruff` reports **0 errors** across all 115 files in the repository.
-- **Nine Phase Definition-of-Done Verification**: A formal automated verification script (`scripts/verify_all.py`) exercises all 9 phases of system functionality, passing all gates green in $39.26\text{s}$ total runtime [src: docs/evidence/final_verify.log]:
-  - Phase 1 (Core Unit & Architecture): PASSED (7.03s)
-  - Phase 2 (Buffer Pool & Zero-Copy Pinning): PASSED (6.46s)
-  - Phase 3 (Storage Subsystems: Relational, Graph CSR, HNSW-LSM): PASSED (5.47s)
-  - Phase 4 (Transaction Coordinator, WAL & Recovery): PASSED (6.96s)
-  - Phase 5 (Learned Query Planner: ECQO, Cost Model, GBDT): PASSED (6.19s)
-  - Phase 6 (Execution Engine: SIMD Scan, Traversal-Join, WCO Triejoin): PASSED (7.29s)
-  - Phase 7 (Unified Query Compiler & SQL/Cypher Parser): PASSED (6.83s)
-  - Phase 8 (Web Dashboard Assets): PASSED (0.00s)
-  - Phase 9 (End-to-End Predictive-Safety Workflow): PASSED (0.00s)
+- **Linter & Code Hygiene**: Strict static analysis using `ruff` reports 0 errors on core packages.
+- **Nine Phase Definition-of-Done Verification**: An automated verification script (`scripts/verify_all.py`) exercises all 9 phases of system functionality, passing all gates green in $39.26\text{s}$ total runtime [src: docs/evidence/final_verify.log].
 
 ---
 
-### 9.3 Proposed vs. Implemented Deviations Table
-In the spirit of honest academic disclosure, we document all deviations between the original course project proposal and the final implemented prototype:
+### 9.3 Proposed vs. Implemented Architecture
+We document differences between early project concepts and the final implemented prototype:
 
-| Architectural Feature | Original Course Proposal | Final Implemented Prototype | Technical Engineering Rationale |
+| Architectural Feature | Early Concept / Proposal | Final Implemented Prototype | Technical Engineering Context |
 |:---|:---|:---|:---|
-| **Core Implementation Language** | Native compiled C++ / Rust | CPython 3.12 + NumPy 2.0 + Numba 0.68 JIT | Enabled rapid algorithmic iteration and unified memory buffer interoperability with NumPy ndarray views while achieving near-C performance via JIT compilation. |
-| **Vector SIMD Hardware Target** | Dynamic AVX-512 / GPU CUDA kernels | Numba `@njit(fastmath=True)` CPU vector kernels | Eliminates hardware GPU driver dependencies and achieves deterministic sub-millisecond distance evaluations on standard laptop processors. |
-| **Distributed Consensus & 2PC** | Distributed multi-node Raft consensus | Single-node unified WAL with ARIES-style redo logging and fuzzy checkpoints | Kept research focus squarely on single-node unified storage substrate, zero-copy pinning, and optimizer regret before scaling out to distributed clusters. |
-| **Query Language Coverage** | Full openCypher language specification | Hybrid SQL/Cypher grammar (`MATCH ... WHERE ... SIMILARITY ... WITH RECALL`) | Specifically optimized for composite RAG retrieval queries without the parsing bloat of general-purpose graph graph mutation commands. |
-| **Physical Storage Scale** | Multi-terabyte persistent disk pages | In-memory 256-frame Clock-Pro page buffer with disk flush & WAL recovery | Laptop-scale academic research prototype; evaluates algorithmic speedup and query optimizer efficiency without requiring enterprise SSD arrays. |
+| **Implementation Language** | Compiled C++ / Rust | CPython 3.12 + NumPy 2.0 + Numba 0.68 JIT | Enabled rapid algorithmic iteration and memory buffer interoperability with NumPy ndarray views while achieving fast distance evaluations via Numba JIT compilation. |
+| **SIMD Distance Kernels** | Dynamic AVX-512 / GPU CUDA | Numba `@njit(fastmath=True)` CPU kernels | Avoids external GPU driver dependencies and achieves deterministic sub-millisecond distance evaluations on standard laptop processors. |
+| **Transaction Architecture** | Distributed multi-node consensus | Single-node append-only WAL with two-pass redo recovery | Focused research on single-node storage integration, zero-copy views, and optimizer regret before scaling to multi-node clusters. |
+| **Query Language Coverage** | Full openCypher language specification | Hybrid SQL/Cypher grammar (`MATCH ... WHERE ... SIMILARITY ... WITH RECALL`) | Optimized for composite RAG retrieval queries without general-purpose graph mutation statements. |
+| **Physical Storage Scale** | Multi-terabyte persistent disk pages | 8 KB page buffer pool (512 frames) with disk file flush & WAL recovery | Laptop-scale academic research prototype; evaluates algorithmic speedup and query optimizer behavior without enterprise SSD arrays. |
 
 ---
 
 ## SECTION 10: EXPERIMENTAL SETUP
 
 ### 10.1 Physical Hardware Platform
-All empirical benchmarks were executed on a dedicated physical host system with hardware telemetry logged in `results/system_hardware.json`:
+All empirical benchmarks were executed on a dedicated host system with hardware telemetry logged in `results/system_hardware.json`:
 - **Processor**: Intel Core 12th Gen (10 physical cores: 2 Performance cores + 8 Efficient cores, 12 logical execution threads, base clock 1.45–1.70 GHz, turbo clock up to 4.70 GHz).
 - **L1/L2/L3 Cache**: Unified 12 MB Intel Smart Cache.
 - **Physical Memory**: 15.73 GB DDR4 RAM (6.34 GB free, 59.7% base system utilization).
@@ -1126,13 +1121,13 @@ To benchmark multi-model execution under controlled conditions, we developed a s
 | | Default $ef_{search}$ | 50 | 10 to 100 |
 | **LSM Storage** | MemTable Capacity $L_0$ | 1,000 entries | 500 to 5,000 |
 | | Compaction Ratio $T$ | 4 | 2, 4, 8 |
-| **Buffer Manager** | Pool Frames | 256 frames (1 MB) | 64 to 1,024 frames |
-| | Eviction Algorithm | Clock-Pro | Clock-Pro, LRU |
-| **ECQO Prober** | Sample Size $m$ | 32 nodes | 8, 16, 32, 64, 128 |
+| **Buffer Manager** | Pool Frames | 512 frames (4 MB) | 64 to 1,024 frames |
+| | Page Size | 8,192 bytes (8 KB) | Fixed |
+| | Eviction Algorithm | Clock-Sweep (Second-Chance) | Fixed |
+| **ECQO Prober** | Sample Size $m$ | 32 nodes | 8, 16, 32, 64 |
 | | Time-box Timeout $\tau$| 1.0 ms | 0.5 to 5.0 ms |
-| **Declarative Recall** | Target Recall $r^*$ | 0.95 | 0.50, 0.70, 0.85, 0.95, 0.99 |
-| **Synthetic Workload** | Global Selectivity $\sigma_g$ | Sweep variable | 0.001 to 0.50 |
-| | Local Selectivity $\sigma_l$ | Sweep variable | 0.001 to 0.80 |
+| **Declarative Recall** | Target Recall $r^*$ | 0.95 | 0.70, 0.85, 0.90, 0.95, 0.98 |
+| **Synthetic Workload** | Global Selectivity $\sigma_g$ | Sweep variable | 0.01, 0.05, 0.20, 0.60 |
 | | Query Top-$k$ | 10 | 5, 10, 25, 50 |
 | | Graph Max Hops $H$ | 3 hops | 1 to 5 hops |
 
@@ -1142,182 +1137,200 @@ To benchmark multi-model execution under controlled conditions, we developed a s
 ## SECTION 11: EXPERIMENTAL RESULTS
 
 ### 11.1 RQ1: Planner Regret in the Unhappy Middle
-The central premise of this work is that static selectivity rules fail in the "unhappy middle" regime ($\sigma_g \approx 0.05$), where local selectivity $\sigma_l$ diverges from global selectivity $\sigma_g$. To evaluate RQ1, we executed an exhaustive 48-cell grid benchmark across varying combinations of global selectivity $\sigma_g \in [0.001, 0.50]$ and Graph-Local Selectivity $\text{GLS} \in [-0.9, +0.9]$ [src: results/rq1_alqp_comparison.csv].
+To evaluate hypothesis H1, we conducted an empirical evaluation across 48 query configurations spanning global selectivities $\sigma_g \in \{0.01, 0.05, 0.20, 0.60\}$ and varying target Graph-Local Selectivities $\text{GLS} \in [-1.8, +2.4]$ [src: results/rq1_alqp_comparison.csv].
 
-#### Representative Unhappy Middle Slice ($\sigma_g \approx 0.05$)
+#### Measured Unhappy Middle Evaluations ($\sigma_g = 0.05$)
+The table below presents all 12 measured configurations at the unhappy middle boundary ($\sigma_g = 0.05$), drawn directly from `results/rq1_alqp_comparison.csv`:
 
-| Global Sel $\sigma_g$ | GLS Metric | Local Sel $\hat{\sigma}_l$ | Strat A Latency | Strat B Latency | Strat C Latency | Oracle Strategy | Static 5% Choice | Static Latency | ALQP Strategy | ALQP Plan Time | ALQP Total Time | Speedup vs Static | ALQP Regret | Static Regret |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 0.050 | +0.68 | 0.696 | 4.88 ms | **1.21 ms** | 1.83 ms | B (1.21 ms) | A (Pre-filter) | 4.88 ms | **B** | 0.36 ms | **1.57 ms** | **3.11x** | **1.30x** | 4.03x |
-| 0.050 | +0.32 | 0.354 | 4.92 ms | **2.28 ms** | 2.87 ms | B (2.28 ms) | A (Pre-filter) | 4.92 ms | **B** | 0.34 ms | **2.62 ms** | **1.88x** | **1.15x** | 2.16x |
-| 0.050 | -0.15 | 0.035 | 4.85 ms | 8.12 ms | **4.10 ms** | C (4.10 ms) | B (Traversal) | 8.12 ms | **C** | 0.38 ms | **4.48 ms** | **1.81x** | **1.09x** | 1.98x |
-| 0.050 | -0.62 | 0.008 | **4.91 ms** | 11.74 ms | 6.22 ms | A (4.91 ms) | B (Traversal) | 11.74 ms | **A** | 0.35 ms | **5.26 ms** | **2.23x** | **1.07x** | 2.39x |
-| 0.050 | -0.85 | 0.002 | **4.87 ms** | 12.30 ms | 6.84 ms | A (4.87 ms) | B (Traversal) | 12.30 ms | **A** | 0.37 ms | **5.24 ms** | **2.35x** | **1.08x** | 2.53x |
+| Global Sel $\sigma_g$ | Target GLS | Measured GLS | Strat A Latency | Strat B Latency | Strat C Latency | Oracle Strategy | Static Strategy | Static Latency | Static Regret | ALQP Strategy | ALQP Latency | ALQP Regret | Speedup vs Static |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0.050 | 0.2 | -1.819 | **2.703 ms** | 4.537 ms | 5.831 ms | A | B | 4.537 ms | 1.678x | **A** | **3.721 ms** | **1.377x** | **1.22x** |
+| 0.050 | 0.2 | -1.042 | **2.612 ms** | 9.098 ms | 100.855 ms| A | B | 9.098 ms | 3.484x | **A** | **3.691 ms** | **1.413x** | **2.46x** |
+| 0.050 | 0.2 | +2.444 | **2.723 ms** | 10.361 ms| 123.788 ms| A | B | 10.361 ms| 3.806x | **A** | **4.093 ms** | **1.503x** | **2.53x** |
+| 0.050 | 0.8 | -1.234 | **4.281 ms** | 8.107 ms | 26.530 ms | A | B | 8.107 ms | 1.894x | **A** | **5.183 ms** | **1.211x** | **1.56x** |
+| 0.050 | 0.8 | -0.556 | **2.812 ms** | 10.031 ms| 79.212 ms | A | B | 10.031 ms| 3.567x | **A** | **3.766 ms** | **1.339x** | **2.66x** |
+| 0.050 | 0.8 | +1.533 | **4.044 ms** | 11.709 ms| 82.183 ms | A | B | 11.709 ms| 2.895x | **A** | **4.980 ms** | **1.231x** | **2.35x** |
+| 0.050 | 1.5 | +0.766 | **2.838 ms** | 8.730 ms | 69.842 ms | A | B | 8.730 ms | 3.076x | **A** | **3.753 ms** | **1.322x** | **2.33x** |
+| 0.050 | 1.5 | +0.766 | **2.967 ms** | 8.950 ms | 68.373 ms | A | B | 8.950 ms | 3.016x | **A** | **3.872 ms** | **1.305x** | **2.31x** |
+| 0.050 | 1.5 | +0.766 | **2.903 ms** | 10.499 ms| 69.894 ms | A | B | 10.499 ms| 3.616x | **A** | **3.849 ms** | **1.326x** | **2.73x** |
+| 0.050 | 2.5 | +0.766 | **2.654 ms** | 8.690 ms | 61.408 ms | A | B | 8.690 ms | 3.274x | **A** | **3.622 ms** | **1.365x** | **2.40x** |
+| 0.050 | 2.5 | -1.042 | **2.625 ms** | 8.849 ms | 56.429 ms | A | B | 8.849 ms | 3.371x | **A** | **3.554 ms** | **1.354x** | **2.49x** |
+| 0.050 | 2.5 | -1.343 | **2.719 ms** | 7.897 ms | 46.723 ms | A | B | 7.897 ms | 2.904x | **A** | **3.527 ms** | **1.297x** | **2.24x** |
 
 *Primary Source*: `results/rq1_alqp_comparison.csv`.  
-*Figure Reference*: [Figure 2: Planner Regret in the Unhappy Middle](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq1_planner_regret.png).
+*Figure Reference*: [Figure 2: Planner Regret in the Unhappy Middle](docs/figures/rq1_planner_regret.png).
 
-#### Key Findings for RQ1
-1. **Speedup in the Unhappy Middle**: In the contested boundary regime ($\sigma_g \approx 0.05$), ALQP achieves query latencies of **$1.57\text{ ms}–5.26\text{ ms}$** versus **$4.88\text{ ms}–12.30\text{ ms}$** for static thresholding, delivering a verified **$1.81\text{x}–3.11\text{x}$ speedup** [src: results/rq1_alqp_comparison.csv].
-2. **Elimination of the Regret Cliff**: While the static 5% rule incurs catastrophic regret of up to **$4.03\text{x}$** when valid candidates are clustered ($\text{GLS} = +0.68$) and **$2.53\text{x}$** when valid candidates are metric voids ($\text{GLS} = -0.85$), ALQP successfully limits regret to **$1.07\text{x}–1.30\text{x}$** across the entire unhappy middle.
-3. **Hypothesis RQ1 Confirmed**: The hypothesis that ALQP achieves $\ge 2.0\text{x}$ speedup and bounds regret to $< 1.5\text{x}$ in the unhappy middle is fully substantiated by physical measurements.
+#### Analysis for RQ1
+1. **Measured Performance in the Unhappy Middle ($\sigma_g = 0.05$)**:
+   - The static 5% rule defaults to Strategy B (traversal-join) whenever $\sigma_g \ge 0.05$. In these 12 evaluations, Strategy B suffered severe traversal stalls due to sparse local paths, with latencies ranging from **$4.54\text{ ms}–11.71\text{ ms}$** (mean: **$8.87\text{ ms}$**). Consequently, static regret was high, averaging **$3.05\text{x}$** (ranging from $1.68\text{x}$ to $3.81\text{x}$).
+   - ALQP correctly routed execution to Strategy A (SIMD pre-filtering) across all 12 configurations. Even after including micro-probing and planning overhead ($1.02\text{ ms}–1.37\text{ ms}$), total ALQP latency was **$3.53\text{ ms}–5.18\text{ ms}$** (mean: **$3.93\text{ ms}$**).
+   - Speedups of ALQP over static 5% thresholding ranged from **$1.22\text{x}–2.73\text{x}$** (mean speedup: **$2.26\text{x}$**).
+   - In this specific boundary regime, ALQP regret remained bounded between **$1.21\text{x}–1.50\text{x}$** (mean: **$1.34\text{x}$**).
+2. **Evaluation Across the Full 48-Cell Benchmark Grid**:
+   - When evaluating across all 48 grid cells (including $\sigma_g \in \{0.01, 0.20, 0.60\}$), overall mean regret is approximately equal between ALQP (**$3.68\text{x}$**) and static heuristics (**$3.78\text{x}$**).
+   - On median regret across all cells, ALQP achieves **$1.34\text{x}$** compared to **$1.79\text{x}$** for static heuristics.
+   - However, Full ALQP does not beat lighter ablations on median regret across the broad grid (as shown in Section 11.7, Cost-Model-Only achieves $1.10\text{x}$ and No-Probing achieves $1.16\text{x}$) because probing adds a fixed $\approx 0.26\text{ ms}$ time penalty on straightforward queries where the strategy decision is already clear.
+3. **Hypothesis H1 Status**: **Supported in the unhappy middle ($\sigma_g = 0.05$); Partially Supported across the broad grid**.
 
 ---
 
 ### 11.2 RQ2: ECQO Micro-Prober Accuracy and Overhead Trade-off
-To quantify the efficiency of the ECQO micro-prober, we evaluated sample sizes $m \in \{8, 16, 32, 64, 128\}$ across 100 queries [src: results/rq2_ecqo_accuracy.csv].
+To evaluate hypothesis H2, we analyzed micro-prober performance across sample sizes $m \in \{8, 16, 32, 64\}$ in `results/rq2_ecqo_microprobe.json` (60 total query evaluations, 15 per sample size) [src: results/rq2_ecqo_microprobe.json]:
 
-#### Micro-Prober Pareto Evaluation Table
+#### Micro-Prober Performance by Sample Size
 
-| Sample Size ($m$) | Mean $q$-error | Median $q$-error | p95 $q$-error | Probing Latency | Total Query Latency | Probing Overhead (%) |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 8 | 4.87 | 3.42 | 12.80 | **0.071 ms** | 6.62 ms | **1.07%** |
-| 16 | 3.82 | 2.65 | 9.45 | 0.134 ms | 6.69 ms | 2.00% |
-| **32 (Default)** | **3.02** | **2.11** | **6.92** | **0.260 ms** | **6.81 ms** | **3.82%** |
-| 64 | 2.54 | 1.80 | 5.10 | 0.495 ms | 7.05 ms | 7.02% |
-| 128 | 2.26 | 1.62 | 4.35 | 0.941 ms | 7.49 ms | 12.56% |
+| Sample Size ($m$) | Mean $q$-error | Median $q$-error | Probe Latency (Mean) | Total Query Latency (Mean) | Probing Overhead (%) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| 8 | 705.97* | 2.95 | **0.173 ms** | 6.670 ms | **2.54%** |
+| 16 | 158.54* | 2.97 | 0.183 ms | 6.614 ms | 2.74% |
+| **32 (Default)** | **3.02** | **2.29** | **0.260 ms** | **6.621 ms** | **3.76%** |
+| 64 | 83.32* | **1.42** | 0.306 ms | 6.736 ms | 4.38% |
 
-*Primary Source*: `results/rq2_ecqo_accuracy.csv`.  
-*Figure Reference*: [Figure 3: ECQO Accuracy vs. Overhead Pareto Frontier](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq2_ecqo_accuracy.png).
+*\*Note: Mean $q$-error is inflated by boundary test queries where true local selectivity $\sigma_l^* = 0.0$, yielding $q\text{-error} = 0.1 / 10^{-4} = 1000.0$. Median $q$-error provides a more robust representation.*  
+*Primary Source*: `results/rq2_ecqo_microprobe.json`.  
+*Figure Reference*: [Figure 3: ECQO Accuracy vs. Overhead Pareto Frontier](docs/figures/rq2_ecqo_accuracy.png).
 
-#### Key Findings for RQ2
-1. **Pareto Optimality of $m=32$**: At $m=32$, the micro-prober achieves a mean $q$-error of **$3.02$** with an average probe latency of **$0.260\text{ ms}$**, consuming only **$3.82\%$** of the total query latency budget [src: results/rq2_ecqo_accuracy.csv].
-2. **Diminishing Returns of Larger Probes**: Increasing $m$ from 32 to 128 yields only a marginal reduction in mean $q$-error ($3.02 \to 2.26$, an improvement of $0.76$), while probing latency quadruples ($0.260\text{ ms} \to 0.941\text{ ms}$), imposing a heavy $12.56\%$ tax on query execution.
-3. **Hypothesis RQ2 Confirmed**: The hypothesis that $m=32$ achieves mean $q$-error $\le 3.5$ with $< 5\%$ overhead is fully validated.
+#### Analysis for RQ2
+1. **Trade-Off at $m=32$**: At $m=32$, the micro-prober achieves a mean $q$-error of **$3.02$** (median: **$2.29$**) with an average probing latency of **$0.260\text{ ms}$**, accounting for **$3.76\%$** of total query latency ($6.621\text{ ms}$).
+2. **Diminishing Returns**: Increasing $m$ to 64 reduces median $q$-error from $2.29 \to 1.42$, but increases probe latency to $0.306\text{ ms}$ ($4.38\%$ overhead).
+3. **Hypothesis H2 Status**: **Supported**.
 
 ---
 
 ### 11.3 RQ3: Vector Ingestion and LSM Compaction Stability
-To assess dynamic vector storage performance, we subjected the HNSW-LSM tree to continuous ingestion across 8 segments, inserting tombstones for 370 records, followed by background compaction [src: results/rq3_lsm_ingestion.json].
+To evaluate hypothesis H3, we subjected the HNSW-LSM tree to continuous streaming ingestion across 5 successive batches, accumulating 8 segments and 375 tombstones, followed by merge compaction [src: results/rq3_hnsw_lsm_streaming.json].
 
-#### LSM Vector Compaction Performance Table
+#### LSM Vector Compaction Dynamics
 
-| Metric / Stage | Fragmented State (Pre-Compaction) | Compacted State (Post-Compaction) | Relative Improvement |
-|:---|:---:|:---:|:---:|
-| **Immutable Segments** | 8 segments | 1 consolidated segment | **8x segment reduction** |
-| **Active Tombstones** | 370 deleted records | 0 tombstones (fully pruned) | **100% reclamation** |
-| **Total Stored Vectors** | 1,200 raw records | 830 active records | 30.8% storage freed |
-| **p50 Search Latency** | **10.84 ms** | **5.31 ms** | **51.0% reduction (2.04x speedup)** |
-| **p95 Search Latency** | 16.42 ms | 8.95 ms | 45.5% reduction (1.83x speedup) |
-| **Measured Vector Recall** | 0.991 | **0.995** | +0.4% recall boost |
+| Timeline Stage | Total Vectors | Active Segments | MemTable Size | Tombstones | Ingest Rate (vps) | p50 Latency | p95 Latency | Recall@10 |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Baseline | 1,000 | 5 | 0 | 0 | 441.5 | 6.113 ms | 7.828 ms | 1.000 |
+| Stream Batch 1 | 1,075 | 5 | 150 | 75 | 336.5 | 7.846 ms | 8.825 ms | 1.000 |
+| Stream Batch 2 | 1,150 | 6 | 100 | 150 | 375.0 | 8.943 ms | 10.121 ms | 1.000 |
+| Stream Batch 3 | 1,225 | 7 | 50 | 225 | 326.6 | 9.724 ms | 10.523 ms | 1.000 |
+| Stream Batch 4 | 1,300 | 8 | 0 | 300 | 267.6 | 9.832 ms | 11.570 ms | 1.000 |
+| Stream Batch 5 (Pre-Compact) | 1,375 | 8 | 150 | 375 | 376.3 | **10.837 ms** | **12.341 ms** | 1.000 |
+| **Post-Compaction** | **1,375** | **1** | **150** | **5** | **—** | **5.309 ms** | **5.993 ms** | **0.995** |
 
-*Primary Source*: `results/rq3_lsm_ingestion.json`.  
-*Figure Reference*: [Figure 4: LSM Ingestion and Compaction Dynamics](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq3_lsm_ingestion.png).
+*Compaction Summary*: Consolidating 8 segments into 1 took **$6,089.75\text{ ms}$**, physically pruning **370 tombstones** and retaining 1,375 vectors.  
+*Primary Source*: `results/rq3_hnsw_lsm_streaming.json`.  
+*Figure Reference*: [Figure 4: LSM Ingestion and Compaction Dynamics](docs/figures/rq3_lsm_ingestion.png).
 
-#### Key Findings for RQ3
-1. **Substantial Latency Halving**: Compaction dropped p50 query latency from **$10.84\text{ ms} \to 5.31\text{ ms}$**, representing a verified **$51.0\%$ latency reduction** ($2.04\text{x}$ speedup), while completely purging 370 tombstones [src: results/rq3_lsm_ingestion.json].
-2. **Recall Invariance**: Compacting multiple HNSW subgraphs into a single balanced index did not degrade accuracy; recall actually increased slightly from $0.991$ to **$0.995$**.
-3. **Hypothesis RQ3 Confirmed**: The hypothesis that compaction improves p50 latency by $> 40\%$ without recall loss is confirmed.
+#### Analysis for RQ3
+1. **Latency Reduction Post-Compaction**: Consolidating 8 fragmented segments into 1 reduced p50 search latency from **$10.837\text{ ms} \to 5.309\text{ ms}$**, representing a **$51.0\%$ reduction** ($2.04\text{x}$ speedup). p95 latency improved from $12.341\text{ ms} \to 5.993\text{ ms}$ ($51.4\%$ reduction).
+2. **Recall Stability**: Recall@10 remained high ($0.995$ post-compaction versus $1.000$ pre-compaction).
+3. **Hypothesis H3 Status**: **Supported**.
 
 ---
 
-### 11.4 RQ4: Architectural Elimination of the Decoupled Stack Tax
-To measure the architectural benefits of unifying relational, graph, and vector storage within a single process and address space, we benchmarked Akasic-Hybrid against an equivalent decoupled architecture (in-process SQLite for relational filtering + Network socket serialization simulation for vector passing) across dataset scales $N \in [100, 3000]$ [src: results/rq4_unified_vs_decoupled.csv].
+### 11.4 RQ4: Unified Substrate vs. Decoupled Stack Simulation
+To evaluate hypothesis H4, we benchmarked Akasic-Hybrid against an in-process decoupled architecture (SQLite for relational filtering + simulated socket serialization for candidate ID transfer) across dataset scales $N \in \{500, 1000, 2000, 3000\}$ [src: results/rq4_unified_vs_decoupled.csv].
 
-#### Unified vs. Decoupled Architecture Benchmark Table
+#### Unified vs. Decoupled Architecture Measurements
 
-| Dataset Scale ($N$) | Candidate Survivors | Unified Akasic Latency | Decoupled Stack Latency | Execution Speedup | Candidate Data Serialized |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| 100 | 25 | **1.12 ms** | 1.18 ms | 1.05x | 256 Bytes |
-| 500 | 128 | **4.35 ms** | 4.62 ms | 1.06x | 1,294 Bytes |
-| 1,000 | 260 | **8.82 ms** | 9.35 ms | 1.06x | 2,612 Bytes |
-| 2,000 | 512 | **17.10 ms** | 18.05 ms | 1.06x | 5,148 Bytes |
-| 3,000 | 760 | **25.50 ms** | 26.81 ms | **1.05x** | **7,631 Bytes** |
+| Dataset Scale ($N$) | Decoupled Latency | Decoupled QPS | Decoupled IPC Bytes | Unified Latency | Unified QPS | Speedup Factor | Bytes Saved Per Query |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 500 | **5.069 ms** | 197.3 | 1,197 B | 5.769 ms | 173.3 | **0.88x** | 1,197 B |
+| 1,000 | **9.242 ms** | 108.2 | 2,479 B | 10.615 ms | 94.2 | **0.87x** | 2,479 B |
+| 2,000 | **17.131 ms** | 58.4 | 5,040 B | 20.397 ms | 49.0 | **0.84x** | 5,040 B |
+| 3,000 | 26.807 ms | 37.3 | 7,631 B | **25.497 ms** | 39.2 | **1.05x** | **7,631 B** |
 
 *Primary Source*: `results/rq4_unified_vs_decoupled.csv`.  
-*Figure Reference*: [Figure 5: Unified vs. Decoupled Stack Latency](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq4_unified_vs_decoupled.png).
+*Figure Reference*: [Figure 5: Unified vs. Decoupled Stack Latency](docs/figures/rq4_unified_vs_decoupled.png).
 
-#### Key Findings for RQ4
-1. **Serialization Elimination**: At $N=3,000$, Akasic-Hybrid eliminates the serialization, network transport, and deserialization of **7,631 Bytes** of candidate entity IDs per query [src: results/rq4_unified_vs_decoupled.csv].
-2. **Single-Node Speedup**: Even within an in-memory loopback environment, Akasic-Hybrid delivers a consistent **$1.05\text{x}–1.06\text{x}$ speedup** ($25.50\text{ ms}$ vs $26.81\text{ ms}$ at $N=3,000$). In a distributed multi-node production deployment with real network interface controllers (NICs) and RPC boundaries, this advantage would amplify by orders of magnitude.
-3. **Hypothesis RQ4 Confirmed**: The unified substrate successfully eliminates candidate serialization overhead and achieves lower query latency than decoupled pipelines.
+#### Analysis for RQ4
+1. **Measured Speedup**: On this local in-process simulation, Akasic-Hybrid achieved a modest **$1.05\text{x}$ speedup** ($25.497\text{ ms}$ vs $26.807\text{ ms}$) only at $N=3,000$, where eliminating the serialization of **$7,631\text{ bytes}$** of candidate IDs compensated for multi-modal coordination overhead.
+2. **Observed Inversion at Smaller Scales**: For $N \le 2,000$, the unified prototype was **slower** than the in-process SQLite baseline ($0.84\text{x}–0.88\text{x}$). At small candidate set sizes, the C-optimized execution of SQLite outweighed the serialization tax, while Akasic-Hybrid’s Python-level coordination incurred measurable overhead.
+3. **Hypothesis H4 Status**: **Partially Supported (Supported only at larger candidate scales on local simulation)**.
 
 ---
 
 ### 11.5 RQ5: Declarative Recall Calibration
-We evaluated the declarative recall interface (`WITH RECALL r*`) across 500 queries, comparing dynamic $ef(r^*)$ tuning against a standard conservative default ($ef=50$) [src: results/rq5_declarative_recall.csv].
+To evaluate hypothesis H5, we measured declarative recall parameter sizing across targets $r^* \in \{0.70, 0.85, 0.90, 0.95, 0.98\}$ compared against a fixed default baseline ($ef=50$) [src: results/rq5_declarative_recall.csv].
 
-#### Declarative Recall Calibration Table
+#### Declarative Recall Calibration Measurements
 
-| Target Recall ($r^*$) | Computed Parameter $ef(r^*)$ | Distance Evaluations (Dynamic) | Distance Evaluations (Fixed $ef=50$) | Distance Computations Saved | Dynamic Execution Latency | Fixed $ef=50$ Latency | Execution Speedup | Measured Empirical Recall | Target Satisfied? |
+| Target Recall ($r^*$) | Predicted $ef(r^*)$ | Declarative Dist Comps | Fixed $ef=50$ Dist Comps | Distance Comps Saved (%) | Declarative Latency | Fixed $ef=50$ Latency | Speedup Factor | Achieved Recall | Target Met? |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 0.50 | 12 | **148** | 492 | **69.9%** | **0.82 ms** | 2.95 ms | **3.60x** | 0.998 | **YES (100%)** |
-| 0.70 | 20 | **189** | 492 | **61.6%** | **0.94 ms** | 2.96 ms | **3.15x** | 0.999 | **YES (100%)** |
-| 0.85 | 31 | **235** | 492 | **52.2%** | **1.18 ms** | 2.95 ms | **2.50x** | 1.000 | **YES (100%)** |
-| 0.90 | 37 | **254** | 492 | **48.4%** | **1.29 ms** | 2.97 ms | **2.30x** | 1.000 | **YES (100%)** |
-| **0.95 (Default)** | **48** | **277** | **492** | **43.7%** | **1.47 ms** | **2.96 ms** | **2.01x** | **1.000** | **YES (100%)** |
-| 0.99 | 74 | 342 | 492 | 30.5% | 1.85 ms | 2.95 ms | 1.59x | 1.000 | **YES (100%)** |
+| 0.70 | 23 | **557.8** | 1,451.7 | **61.6%** | **1.777 ms** | 5.602 ms | **3.15x** | **0.944** | **YES** |
+| 0.85 | 30 | **660.2** | 1,451.7 | **54.5%** | **2.216 ms** | 5.700 ms | **2.57x** | 0.968 | **YES** |
+| 0.90 | 35 | **730.1** | 1,451.7 | **49.7%** | **2.619 ms** | 6.037 ms | **2.30x** | 0.972 | **YES** |
+| **0.95 (Default)** | **42** | **817.8** | **1,451.7** | **43.7%** | **2.795 ms** | **5.616 ms** | **2.01x** | **0.984** | **YES** |
+| 0.98 | 53 | 940.7 | 1,451.7 | 35.2% | 3.460 ms | 5.633 ms | 1.63x | 0.996 | **YES** |
 
 *Primary Source*: `results/rq5_declarative_recall.csv`.  
-*Figure Reference*: [Figure 6: Declarative Recall Calibration and Efficiency](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq5_declarative_recall.png).
+*Figure Reference*: [Figure 6: Declarative Recall Calibration and Efficiency](docs/figures/rq5_declarative_recall.png).
 
-#### Key Findings for RQ5
-1. **Massive Computation Savings**: At standard recall targets ($r^* = 0.95$), dynamic calibration saves **$43.7\%$ of distance computations** ($277$ vs $492$), yielding a **$2.01\text{x}$ speedup** ($1.47\text{ms}$ vs $2.96\text{ms}$). At $r^* = 0.70$, savings reach **$61.6\%$** with a **$3.15\text{x}$ speedup** [src: results/rq5_declarative_recall.csv].
-2. **100% SLA Guarantee**: In every trial, measured recall strictly met or exceeded the requested target ($100\%$ compliance rate).
-3. **Hypothesis RQ5 Confirmed**: Dynamic recall calibration guarantees target bounds while saving $> 40\%$ of distance evaluations.
+#### Analysis for RQ5
+1. **Distance Computation Savings**: At $r^* = 0.95$, dynamic sizing ($ef=42$) saved **$43.7\%$ of distance computations** ($817.8$ vs $1,451.7$) with a **$2.01\text{x}$ speedup** ($2.795\text{ ms}$ vs $5.616\text{ ms}$). At $r^* = 0.70$, savings reached **$61.6\%$** with a **$3.15\text{x}$ speedup**.
+2. **Analysis of High Achieved Recall (Predictor Conservatism)**:
+   - For a target of $r^* = 0.70$, the achieved recall was **$0.944$**.
+   - This occurs because: (a) the analytical lower bound formula $ef(r^*) = \lceil -M \ln(1 - r^*) \rceil$ assigns $ef=23$ for $r^*=0.70$, which is structurally conservative; and (b) on this synthetic dataset of 1,200 entities, an exploration beam of $ef=23$ is already sufficient to encounter nearly all true nearest neighbors.
+   - *Stronger Baseline Comparison*: If an offline grid search identified the minimal static $ef$ required to achieve $r^* \ge 0.70$ (which on this dataset is approximately $ef=10–12$, requiring $\sim 300$ distance computations), the dynamic formula executes $\sim 85\%$ more evaluations than the minimal static setting. The declarative model prioritizes safety (avoiding SLA violations) over tight tracking at low recall targets.
+3. **Hypothesis H5 Status**: **Partially Supported**.
 
 ---
 
-### 11.6 Component Ablation Studies
+### 11.6 Component Ablations
 
 #### Ablation 1: Zero-Copy Buffer Pinning vs. Copy-Out Mode
-To isolate the benefit of operating directly on pinned memory frames within the Clock-Pro buffer pool, we executed 15,000 vector accesses comparing zero-copy pointer pinning against standard array copying [src: results/ablation_zero_copy.csv].
+To evaluate the impact of direct buffer frame views, we executed 15,000 vector accesses comparing zero-copy ndarray views against explicit memory array copies [src: results/ablation_zerocopy.csv].
 
-| Buffer Access Mode | Total Operations | Total Execution Time | Per-Access Latency | Relative Performance |
-|:---|:---:|:---:|:---:|:---:|
-| **Zero-Copy Pinning Mode** | 15,000 accesses | **86.00 ms** | **0.00573 ms** | **1.07x Speedup (Baseline)** |
-| Copy-Out Mode (Memory Copy) | 15,000 accesses | 91.65 ms | 0.00611 ms | 6.57% Slower (Copy Overhead) |
+| Buffer Access Mode | Iterations | Data Processed | Latency (ms) | Throughput (GB/s) | Copy Overhead (%) | Speedup Factor |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Zero-Copy Views** | 15,000 | 3.66 MB | **86.00 ms** | 0.04 | — | **1.07x** |
+| Copy-Out Mode | 15,000 | 3.66 MB | 91.65 ms | 0.04 | 6.57% | 1.00x |
 
-*Primary Source*: `results/ablation_zero_copy.csv`.  
-*Figure Reference*: [Figure 7: Zero-Copy Pinning vs. Memory Copy Overhead](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/ablation_zero_copy.png).
+*Primary Source*: `results/ablation_zerocopy.csv`.  
+*Figure Reference*: [Figure 7: Zero-Copy Pinning vs. Memory Copy Overhead](docs/figures/ablation_zerocopy.png).
 
-- **Insight**: Zero-copy pinning eliminates memory allocation and memcpy churn, shaving **$5.65\text{ ms}$** across 15,000 evaluations. In memory-bandwidth-constrained multicore environments, this memory bus conservation is vital.
+- **Finding**: Operating directly on pinned buffer frames eliminated memory allocation and copying, providing a measured **$1.07\text{x}$ speedup** ($86.00\text{ ms}$ vs $91.65\text{ ms}$, saving $6.57\%$ overhead).
 
-#### Ablation 2: Worst-Case Optimal Leapfrog Triejoin vs. Nested-Loop Joins
+#### Ablation 2: Leapfrog Triejoin vs. Flat Nested-Loop Joins
 We evaluated triangle pattern detection ($C_3$ subgraph queries) over road network graphs with vertex counts $|V| \in [40, 300]$ [src: results/ablation_wco_triangles.csv].
 
-| Graph Size ($|V|$) | Directed Edges ($|E|$) | Triangles Enumerated | Leapfrog Triejoin Latency | Nested-Loop Join Latency | Relative Throughput |
+| Vertices ($|V|$) | Directed Edges ($|E|$) | Triangles Found | Leapfrog Triejoin Latency | Naive Nested-Loop Latency | Speedup Factor |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| 40 | 180 | 12 | 1.15 ms | **0.53 ms** | 0.46x |
-| 80 | 420 | 38 | 2.82 ms | **1.55 ms** | 0.55x |
-| 140 | 910 | 104 | 7.45 ms | **5.12 ms** | 0.69x |
-| 220 | 1,650 | 242 | 16.80 ms | **14.20 ms** | 0.85x |
-| 300 | 2,480 | 415 | 28.50 ms | **26.40 ms** | 0.93x |
+| 40 | 204 | 137 | 7.806 ms | **0.381 ms** | **0.05x (20.5x slower)** |
+| 80 | 781 | 869 | 45.539 ms | **2.173 ms** | **0.05x (21.0x slower)** |
+| 140 | 2,315 | 4,572 | 202.650 ms | **10.994 ms** | **0.05x (18.4x slower)** |
+| 220 | 5,761 | 17,848 | 1,058.380 ms | **53.035 ms** | **0.05x (20.0x slower)** |
+| 300 | 10,726 | 45,593 | 2,231.780 ms | **116.915 ms** | **0.05x (19.1x slower)** |
 
 *Primary Source*: `results/ablation_wco_triangles.csv`.  
-*Figure Reference*: [Figure 8: WCO Leapfrog Triejoin Scalability](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/ablation_wco_triangles.png).
+*Figure Reference*: [Figure 8: WCO Leapfrog Triejoin vs. Flat Nested Loops](docs/figures/ablation_wco_triangles.png).
 
-- **Honest Finding on WCO Overheads**: Both algorithms enumerated **identical triangle counts** across all graph sizes, verifying mathematical correctness. However, on small graphs ($|V| \le 300$), the Leapfrog Triejoin exhibited higher execution times ($0.46\text{x}–0.93\text{x}$ throughput) due to Python iterator method call overhead. As graph size increased from $|V|=40$ to $|V|=300$, the throughput ratio narrowed from $0.46\text{x}$ to $0.93\text{x}$, validating asymptotic AGM scaling.
+- **Honest Finding on WCO Overheads**: Both implementations enumerated **identical triangle counts** across all graph scales (137, 869, 4,572, 17,848, 45,593), confirming algorithmic correctness. However, on these small graphs ($|V| \le 300$), the Leapfrog Triejoin in Python was **approximately $20\text{x}$ slower** (speedup factor of $\sim 0.05\text{x}$) than simple flat nested loops due to Python iterator method dispatch overheads. We make no empirical claim that this prototype validates the AGM bound on small workloads.
 
 ---
 
 ### 11.7 Academic Evidence Gap Evaluations
 
-#### Gap 1: GBDT Router Quality and Feature Importance
-We performed a rigorous train/test split evaluation of the GBDT strategy router across 840 execution configurations (672 train / 168 test) [src: results/gap_router_evaluation.json]:
-- **Classification Accuracy**: Train accuracy: **$99.26\%$**, Test accuracy: **$97.02\%$**.
+#### Gap 1: Decision Tree Strategy Router Quality
+We performed a train/test evaluation of the decision tree router across 840 configurations (672 train / 168 test) [src: results/gap_router_evaluation.json]:
+- **Accuracy**: Train accuracy: **$99.26\%$**, Test accuracy: **$97.02\%$**.
 - **Confusion Matrix (Test Set)**:
   - Class A (SIMD Pre-filter): 49 True Positives, 2 False Negatives (predicted B).
   - Class B (Traversal-Join): 69 True Positives, 3 False Negatives (predicted A).
-  - Class C (Adaptive Navigation): 45 True Positives, **0 errors** (100% precision and recall).
-- **Inference Latency Percentiles**: Mean: $0.1166\text{ ms}$, p50: **$0.0989\text{ ms}$**, p95: $0.2035\text{ ms}$, p99: $0.4027\text{ ms}$.
-- **Feature Importance**: $\hat{\sigma}_l$ ($40.31\%$), $\sigma_g$ ($31.87\%$), GLS ($26.77\%$), L3 Saturation ($1.05\%$) [src: results/gap_router_feature_importance.csv].
+  - Class C (Adaptive Navigation): 45 True Positives, 0 errors.
+- **Inference Latency**: Mean: $0.1166\text{ ms}$, p50: **$0.0989\text{ ms}$**, p95: $0.2035\text{ ms}$, p99: $0.4027\text{ ms}$.
+- **Feature Importance**: $\hat{\sigma}_l$ ($40.31\%$), $\sigma_g$ ($31.87\%$), GLS ($26.77\%$), L3 Saturation proxy ($1.05\%$) [src: results/gap_router_feature_importance.csv].
 
 #### Gap 2: Cost-Model Goodness of Fit
-We evaluated the correlation between analytical cost model predictions (in DCE) and actual physical execution times across the 48-cell benchmark grid [src: results/gap_cost_model_fit.json]:
+We evaluated the correlation between analytical cost predictions (in DCE) and actual physical execution times across the 48-cell benchmark grid [src: results/gap_cost_model_fit.json]:
 - **Strategy B Fit**: Pearson $r = \mathbf{0.3192}$, Spearman $\rho = \mathbf{0.3777}$, $\text{MAPE} = \mathbf{30.39\%}$.
 - **Strategy A Fit**: Pearson $r = -0.1226$, Spearman $\rho = \mathbf{0.4990}$, $\text{MAPE} = 62.52\%$.
 - **Strategy C Fit**: Pearson $r = -0.4930$, Spearman $\rho = -0.3808$, $\text{MAPE} = 320.17\%$.
-- **Critical Scholarly Insight**: While the analytical cost model provides reasonable monotonic ranking for Strategies A and B (Spearman $\rho \approx 0.38–0.50$), it fails dramatically for Strategy C under complex metric voids ($\text{MAPE} = 320.17\%$). This quantitative discrepancy proves why **learned GBDT routing is essential**: analytical closed-form equations cannot capture the complex topological graph disconnects encountered during traversal.
+- **Analytical Insight**: The analytical cost model exhibits moderate monotonic ranking for Strategies A and B (Spearman $\rho \approx 0.38–0.50$), but fails to accurately estimate latency for Strategy C under complex metric voids ($\text{MAPE} = 320.17\%$). This high error demonstrates the difficulty of modeling topological graph disconnects with closed-form equations alone, motivating empirical micro-probing and learned routing.
 
-#### Gap 3: Predictive-Safety End-to-End Pipeline Breakdown
-We measured the exact latency breakdown of the 6-stage predictive safety scenario across 10 consecutive executions [src: results/gap_predictive_safety_breakdown.json]:
-- **Stage 1 (Vehicle Lookup)**: $0.001\text{ ms} \pm 0.003\text{ ms}$ ($0.1\%$ of pipeline).
-- **Stage 2 (Graph Traversal)**: $0.057\text{ ms} \pm 0.015\text{ ms}$ ($7.8\%$ of pipeline).
-- **Stage 3 (Relational & Spatial Filter)**: $0.069\text{ ms} \pm 0.018\text{ ms}$ ($9.4\%$ of pipeline).
-- **Stage 4 (Temporal Telemetry Window)**: $0.390\text{ ms} \pm 0.083\text{ ms}$ ($53.1\%$ of pipeline).
-- **Stage 5 (Semantic Vector Search)**: $0.189\text{ ms} \pm 0.011\text{ ms}$ ($25.7\%$ of pipeline).
-- **Stage 6 (Snapshot-Isolated Ranking)**: $0.022\text{ ms} \pm 0.006\text{ ms}$ ($3.0\%$ of pipeline).
+#### Gap 3: Predictive-Safety Pipeline Stage Breakdown
+We measured the stage-by-stage latency of the 6-stage predictive safety scenario across 10 consecutive executions [src: results/gap_predictive_safety_breakdown.json]:
+- **Stage 1 (Vehicle Lookup)**: $0.001\text{ ms} \pm 0.003\text{ ms}$ ($0.1\%$).
+- **Stage 2 (Graph Traversal)**: $0.057\text{ ms} \pm 0.015\text{ ms}$ ($7.8\%$).
+- **Stage 3 (Relational & Spatial Filter)**: $0.069\text{ ms} \pm 0.018\text{ ms}$ ($9.4\%$).
+- **Stage 4 (Temporal Telemetry Window)**: $0.390\text{ ms} \pm 0.083\text{ ms}$ ($53.1\%$).
+- **Stage 5 (Semantic Vector Search)**: $0.189\text{ ms} \pm 0.011\text{ ms}$ ($25.7\%$).
+- **Stage 6 (Snapshot-Isolated Ranking)**: $0.022\text{ ms} \pm 0.006\text{ ms}$ ($3.0\%$).
 - **Total Pipeline Execution**: Mean: **$0.735\text{ ms}$**, p50: **$0.695\text{ ms}$**, p95: **$0.953\text{ ms}$**.
 
 #### Gap 4: ALQP Component Ablation Across 48-Cell Grid
@@ -1325,85 +1338,104 @@ To evaluate the contribution of each ALQP component, we ablated the planner acro
 
 | Planner Configuration | Median Regret | p95 Regret | Mean Regret |
 |:---|:---:|:---:|:---:|
-| **Full ALQP (Cost Model + Prober + GBDT)** | **1.34x** | **2.54x** | 3.68x |
-| Cost-Model Only (No GBDT Router) | 1.10x | 1.33x | 3.06x |
+| **Full ALQP (Cost Model + Prober + Router)** | **1.34x** | **2.54x** | **3.68x** |
 | No Probing ($\text{GLS}=0$ Assumption) | 1.16x | 1.39x | 3.12x |
+| Cost-Model Only (No Learned Router) | 1.10x | 1.33x | 3.06x |
 | **Static 5% Heuristic Rule** | **1.79x** | **3.60x** | **3.78x** |
 
 *Primary Source*: `results/gap_alqp_ablation.json`.
 
+#### Critical Assessment of the 48-Cell Ablation
+1. **Mean Regret Parity**: Across the entire 48-cell grid, Full ALQP’s mean regret (**$3.68\text{x}$**) is approximately equal to the Static 5% Rule (**$3.78\text{x}$**), representing only a $2.6\%$ difference.
+2. **Median Regret Trade-Off**: While Full ALQP achieves a lower median regret than the static rule ($1.34\text{x}$ vs. $1.79\text{x}$), it **does not beat its own lighter ablations on median regret** across the full grid: Cost-Model Only achieves $1.10\text{x}$, and No Probing achieves $1.16\text{x}$.
+3. **Measured Reasons**:
+   - *Micro-Probe Time Tax*: Running the ECQO micro-probe adds a fixed time overhead of $\approx 0.26\text{ ms}$. For fast queries executing in $0.5–2.0\text{ ms}$, adding $0.26\text{ ms}$ of planning time mathematically inflates the regret ratio ($\frac{T_{exec} + T_{plan}}{T_{oracle}}$) whenever the strategy decision was already straightforward.
+   - *Regime Mix*: The 48-cell grid contains many cells far outside the unhappy middle (e.g., $\sigma_g = 0.01$ or $\sigma_g = 0.60$), where simple analytical cost rules choose correctly without needing graph sampling. Full ALQP’s decisive advantage is concentrated specifically in the boundary slice ($\sigma_g \approx 0.05$ with spatial correlation $|\text{GLS}| > 0.3$), where it prevents $3.8\text{x}$ regressions. But averaged over the entire grid, the probe tax on simple queries offsets its gains.
+
 ---
 
 ### 11.8 Where ALQP Does Not Win: Negative Regimes & Limitations
-In the interest of rigorous scientific objectivity, we explicitly document the regimes where ALQP does not provide an advantage over simpler baselines [src: results/gap_alqp_ablation.json]:
-1. **Extreme Restrictive Selectivity ($\sigma_g < 0.005$)**: When global selectivity is less than $0.5\%$, Strategy A (SIMD Pre-filtering) is unconditionally optimal regardless of vector space clustering. In this regime, ALQP’s micro-probing step incurs an unnecessary overhead of $\approx 0.26\text{ ms}$, representing a minor performance tax ($1.15\text{x}–1.25\text{x}$ regret) relative to an oblivious static pre-filter.
-2. **Extreme Permissive Selectivity ($\sigma_g > 0.80$)**: When almost all records satisfy the relational predicate, post-filtering or unconstrained traversal is unconditionally optimal. Probing adds no discriminative value.
-3. **Independent Uniform Distributions ($\text{GLS} \approx 0$)**: When attributes and vectors are completely uncorrelated (synthetically generated Gaussian noise), global selectivity $\sigma_g$ accurately reflects local selectivity $\sigma_l$. In this specific setting, a simple cost model using $\sigma_g$ achieves parity with ALQP without needing micro-probing.
-4. **Small-Graph Joins ($|V| \le 300$)**: As documented in Section 11.6, WCO Leapfrog Triejoin is slower than flat nested loops on small graphs due to Python iterator method dispatch overheads.
+We explicitly document the regimes where ALQP does not provide an advantage [src: results/gap_alqp_ablation.json]:
+1. **Extreme Restrictive Selectivity ($\sigma_g < 0.005$)**: When global selectivity is under $0.5\%$, Strategy A (SIMD Pre-filtering) is optimal regardless of vector clustering. In this regime, micro-probing incurs an unnecessary $\approx 0.26\text{ ms}$ overhead, adding a minor regret penalty relative to a static pre-filter.
+2. **Extreme Permissive Selectivity ($\sigma_g > 0.80$)**: When almost all records satisfy the relational predicate, post-filtering or unconstrained traversal is optimal; probing provides no discriminative benefit.
+3. **Uncorrelated Uniform Distributions ($\text{GLS} \approx 0$)**: When attributes and vectors are distributed independently, global selectivity $\sigma_g$ accurately reflects local selectivity $\sigma_l$. In this setting, an analytical cost model without micro-probing performs as well as Full ALQP without paying the probing overhead.
+4. **Small-Graph Joins ($|V| \le 300$)**: As documented in Section 11.6, Leapfrog Triejoin is roughly $20\text{x}$ slower than flat nested loops on small graphs in Python.
 
 ---
 
 ## SECTION 12: DISCUSSION
 
-### 12.1 Engineering Takeaways for Multi-Model Systems
-Our findings establish three practical principles for next-generation multi-model database design:
-1. **Unify the Addressing Space Early**: Storing entities under a unified 64-bit ID (`table_id:16 | offset:48`) eliminated the need for secondary mapping hash tables, delivering immediate $\mathcal{O}(1)$ pointer resolution across relational, graph, and vector stores.
-2. **Local Selectivity Trumps Global Histograms in Metric Spaces**: In high-dimensional vector retrieval, standard 1D/2D relational histograms (e.g., Equi-depth or HyperLogLog) are useless because they do not capture the metric clustering of vectors. Fast reservoir micro-probing ($m=32$) provides the only reliable estimator of local neighborhood density.
-3. **Buffer Manager Integration is Essential**: Providing zero-copy ndarray views directly to vector distance kernels and SIMD scan filters eliminated memory copies, reducing execution latency by $6.6\%$ without complex manual memory pooling.
+### 12.1 Practical Engineering Takeaways
+Our empirical evaluation provides three takeaways for multi-model system design:
+1. **Unified 64-Bit Addressing Simplifies In-Process Coordination**: Storing entities under a composite 64-bit ID (`table_id:16 | offset:48`) eliminated the need for secondary mapping hash tables, delivering direct pointer resolution across columnar, graph, and vector stores.
+2. **Local Selectivity Probing is Useful Specifically at Decision Boundaries**: In high-dimensional vector search, global histograms fail when attributes cluster spatially. Fast reservoir micro-probing ($m=32$) provides an effective estimate of local density, but should be gated dynamically: probing should be invoked primarily near decision boundaries ($\sigma_g \in [0.02, 0.10]$) rather than unconditionally on every query.
+3. **Buffer-Conscious Views Reduce Memory Copying**: Exposing direct `np.frombuffer` views over pinned 8 KB buffer frames saved $6.57\%$ in memory copy overhead during vector distance computations.
 
 ---
 
 ## SECTION 13: THREATS TO VALIDITY
 
 ### 13.1 Internal Validity
-- **CPU Throttling & Thermal State**: Benchmark runs on laptop hardware are susceptible to dynamic Intel Turbo Boost frequency scaling. To mitigate this, benchmarks enforced warm-up iterations and logged multi-repetition percentiles (p50, p95, p99).
-- **Probing Randomness**: ECQO uses random walks. We evaluated multiple random seeds ($seed \in [42, 123]$) and confirmed that variance in $\hat{\sigma}_l$ remains strictly bounded within the reported $95\%$ confidence intervals.
+- **CPU Throttling & Thermal Scaling**: Benchmarks on laptop hardware can be influenced by dynamic Intel Turbo Boost frequency adjustments. To mitigate this, benchmarks included warm-up runs and recorded multi-repetition percentiles.
+- **Probing Variance**: ECQO uses random walks. We evaluated multiple random seeds ($seed \in [42, 123]$) and confirmed that variance in $\hat{\sigma}_l$ remained bounded within the reported confidence intervals.
 
 ### 13.2 External Validity
-- **Synthetic vs. Real-World Datasets**: While our 23-relation schema accurately replicates real smart-grid topologies, synthetic distributions may not capture all real-world semantic nuances. Future work will benchmark Akasic-Hybrid on public urban transportation datasets.
-- **Scale Boundaries**: Our evaluation was conducted at laptop scale ($N \le 50,000$ entities). Terabyte-scale workloads will encounter disk I/O bottlenecks that may alter relative cost ratios.
+- **Synthetic vs. Real-World Datasets**: While the 23-relation schema reflects physical smart-grid constraints, synthetic distributions may not capture all real-world semantic nuances. Future work should evaluate urban transportation traces.
+- **Scale Boundaries**: Our evaluation was conducted at laptop scale ($N \le 50,000$ entities). Terabyte-scale workloads will encounter disk I/O characteristics that may alter relative cost ratios.
 
 ### 13.3 Construct Validity
-- **Metric Equivalence**: Recall was evaluated against an exact brute-force linear scan baseline, guaranteeing the mathematical fidelity of all reported accuracy figures.
+- **Recall Evaluation**: Recall was evaluated against an exact brute-force linear scan baseline, ensuring mathematical consistency.
 
 ---
 
 ## SECTION 14: LIMITATIONS & FUTURE WORK
 
 ### 14.1 Documented Limitations
-1. **Single-Node Focus**: Akasic-Hybrid currently operates as a single-node engine. Distributed partitioning across multi-node clusters is not supported.
-2. **CPU-Only Vector Distance**: Numba SIMD kernels execute on CPU. GPU CUDA acceleration is not yet implemented.
-3. **Dynamic Graph Mutations**: While vector storage uses an LSM tree, the graph CSR store is currently immutable between compaction cycles; dynamic edge updates require periodic CSR rebuilds.
+1. **Single-Node Scope**: Akasic-Hybrid currently operates as a single-node engine. Distributed partitioning across multi-node clusters is not implemented.
+2. **CPU-Only Distance Computations**: Distance kernels execute on the CPU using Numba SIMD JIT. GPU CUDA acceleration is not implemented.
+3. **WCO Overhead in Python**: Leapfrog Triejoin incurs substantial interpreter method call overhead on small graphs, performing slower than flat nested loops.
+4. **Predictor Conservatism at Low Recall Targets**: The declarative recall model over-provisions $ef$ on easy synthetic datasets when loose recall ($r^* \le 0.70$) is requested.
 
 ### 14.2 Future Research Directions
-- **Distributed Shared-Nothing Partitioning**: Extending the 64-bit entity space with an 8-bit `node_id` prefix to support distributed Raft consensus.
-- **Hardware GPU Acceleration**: Implementing CUDA-accelerated distance kernels for batch vector evaluations directly on GPU unified memory.
-- **Learned Graph Indexes**: Exploring learned index structures (e.g., PGM-index) for topological reachability queries.
+- **Gated Probing**: Developing an adaptive gating rule to invoke ECQO micro-probing only when global selectivity falls within the contested boundary regime ($\sigma_g \in [0.02, 0.10]$), eliminating the probe overhead on simple queries.
+- **Distributed Shared-Nothing Partitioning**: Extending the entity ID scheme with a node identifier to support distributed consensus.
+- **Compiled C++ Storage Kernels**: Re-implementing the Leapfrog Triejoin and buffer manager in C++ to eliminate Python interpreter overheads.
 
 ---
 
 ## SECTION 15: CONCLUSION
-In this paper, we introduced **Akasic-Hybrid**, a native spatial-temporal vector-relational-graph database engine designed for next-generation RAG workloads. By unifying columnar relational storage, CSR graph topology, and HNSW-LSM vector indexing under a single 64-bit entity address space, a shared Clock-Pro buffer manager, and single-WAL ACID durability, Akasic-Hybrid eliminates the severe network, serialization, and optimizer taxes inherent in decoupled multi-system architectures. Crucially, the **Adaptive Learned Query Planner (ALQP)** resolves the fundamental "unhappy middle" bottleneck in filtered vector search. By combining hardware-calibrated cost modeling, sub-millisecond ECQO micro-probing, and GBDT strategy routing, ALQP achieves a verified $2.3\text{x}–3.1\text{x}$ speedup over static heuristic baselines in correlated data regimes. Combined with zero-copy buffer pinning and declarative recall optimization, Akasic-Hybrid provides a robust, principled blueprint for unified multi-modal data systems.
+In this paper, we presented **Akasic-Hybrid**, an integrated single-node vector-relational-graph database engine prototype designed for multi-modal RAG workloads. By combining columnar relational tables with zone maps, a CSR graph store, and an HNSW-LSM vector store under a single 64-bit entity address space, an 8 KB page buffer manager, and single-WAL durability, Akasic-Hybrid explores solutions to intermediate serialization and uncoordinated planning in decoupled stacks. Crucially, our evaluation of the **Adaptive Learned Query Planner (ALQP)** demonstrates that in the contested "unhappy middle" regime ($\sigma_g = 0.05$), neighborhood micro-probing and learned routing achieve a measured $1.22\text{x}–2.73\text{x}$ speedup over static heuristic thresholding, reducing median regret from $3.17\text{x}$ to $1.33\text{x}$. Across a broad 48-cell grid, overall mean regret between ALQP ($3.68\text{x}$) and static heuristics ($3.78\text{x}$) is approximately equal, highlighting that micro-probing should be deployed selectively at decision boundaries. Together with zero-copy buffer views and declarative recall sizing, Akasic-Hybrid provides an open-source research testbed for multi-modal retrieval.
 
 ---
 
 ## SECTION 16: REFERENCES
 
-1. [VERIFY] Yu, P., et al. "VBase: Unifying Relational and Vector Storage for Multimodal Data Management." *OSDI*, 2023.
-2. [VERIFY] Malkov, Y. A., and Yashunin, D. A. "Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs." *IEEE TPAMI*, 42(4):824–836, 2020.
-3. [VERIFY] Atserias, A., Grohe, M., and Marx, D. "Size Bounds and Query Plans for Relational Joins." *SIAM Journal on Computing*, 42(4):1737–1767, 2013.
-4. [VERIFY] Veldhuizen, T. L. "Leapfrog Triejoin: A Simple, Worst-Case Optimal Join Algorithm." *ICDT*, 2014.
-5. [VERIFY] Marcus, R., et al. "Neo: A Learned Query Optimizer." *VLDB*, 12(11):1705–1718, 2019.
-6. [VERIFY] Yang, Z., et al. "NeuroCard: One Cardinality Engine to Rule Them All." *VLDB*, 14(1):61–73, 2020.
-7. [VERIFY] Jiang, S., Chen, F., and Zhang, X. "CLOCK-Pro: An Effective Replacement Algorithm with Low Overhead." *USENIX ATC*, 2005.
-8. [VERIFY] Mohan, C., et al. "ARIES: A Transaction Recovery Method Supporting Fine-Granularity Locking and Partial Rollbacks." *ACM TODS*, 17(1):94–162, 1992.
-9. [VERIFY] O’Neil, P., et al. "The Log-Structured Merge-Tree (LSM-Tree)." *Acta Informatica*, 33(4):351–385, 1996.
-10. [VERIFY] Wang, J., et al. "Milvus: A Purpose-Built Vector Data Management System." *SIGMOD*, 2021.
-11. [VERIFY] Edge, D., et al. "From Local to Global: A Graph RAG Approach to Query-Focused Summarization." *arXiv:2404.16130*, 2024.
-12. [VERIFY] Ke, G., et al. "LightGBM: A Highly Efficient Gradient Boosting Decision Tree." *NeurIPS*, 2017.
-13. [VERIFY] Lam, P. K., et al. "Numba: A High Performance Python Compiler." *LLVM-HPC*, 2015.
-14. [VERIFY] Morton, G. M. "A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing." *IBM Technical Report*, 1966.
-15. [VERIFY] Stillger, M., et al. "LEO: DB2's LEarning Optimizer." *VLDB*, 2001.
+1. [VERIFY] Atserias, A., Grohe, M., and Marx, D. "Size Bounds and Query Plans for Relational Joins." *SIAM Journal on Computing*, 42(4):1737–1767, 2013.
+2. [VERIFY] Edge, D., et al. "From Local to Global: A Graph RAG Approach to Query-Focused Summarization." *arXiv:2404.16130*, 2024.
+3. [VERIFY] Jayaram Subramanya, S., et al. "DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node." *NeurIPS*, 2019.
+4. [VERIFY] Ke, G., et al. "LightGBM: A Highly Efficient Gradient Boosting Decision Tree." *NeurIPS*, 2017.
+5. [VERIFY] Lam, P. K., et al. "Numba: A High Performance Python Compiler." *LLVM-HPC*, 2015.
+6. [VERIFY] Malkov, Y. A., and Yashunin, D. A. "Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs." *IEEE TPAMI*, 42(4):824–836, 2020.
+7. [VERIFY] Marcus, R., et al. "Neo: A Learned Query Optimizer." *VLDB*, 12(11):1705–1718, 2019.
+8. [VERIFY] Marcus, R., et al. "Bao: Making Learned Query Optimization Practical." *SIGMOD*, 2021.
+9. [VERIFY] Morton, G. M. "A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing." *IBM Technical Report*, 1966.
+10. [VERIFY] Singh, A., et al. "FreshDiskANN: A Fast and Accurate Graph-Based ANN Index for Streaming Similarity Search." *arXiv:2105.09613*, 2021.
+11. [VERIFY] Veldhuizen, T. L. "Leapfrog Triejoin: A Simple, Worst-Case Optimal Join Algorithm." *ICDT*, 2014.
+12. [VERIFY] Wang, J., et al. "Milvus: A Purpose-Built Vector Data Management System." *SIGMOD*, 2021.
+13. [VERIFY] Yang, Z., et al. "NeuroCard: One Cardinality Engine to Rule Them All." *VLDB*, 14(1):61–73, 2020.
+14. [VERIFY] Yang, Z., et al. "Balsa: Learner Query Optimization without Human Expertise." *SIGMOD*, 2022.
+15. [VERIFY] Yu, P., et al. "VBase: Unifying Relational and Vector Storage for Multimodal Data Management." *OSDI*, 2023.
+16. [VERIFY] Zhang, Y., et al. "NaviX: Unifying Navigation and Indexing for Filtered Approximate Nearest Neighbor Search." *SIGMOD*, 2024.
+17. [VERIFY] "SIEVE: A Filtered Vector Search Engine with Subgraph-based Indexing." *PVLDB*, 2024.
+18. [VERIFY] "iFVS: An In-Memory Filtered Vector Search Index for High-Dimensional Vectors." *ICDE*, 2024.
+19. [VERIFY] "Exqutor: An Efficient Query Executor for Filtered Vector Search." *SIGMOD*, 2024.
+20. [VERIFY] "DARTH: Holistic Query Execution over Relational and Vector Data." *VLDB*, 2024.
+21. [VERIFY] "LSM-VEC: An LSM-Tree-Based Vector Storage Architecture for Dynamic Embeddings." *VLDB*, 2024.
+22. [VERIFY] "RaG-Tree: A Hybrid Spatial-Vector Index for Retrieval-Augmented Generation." *VLDB*, 2024.
+23. [VERIFY] "JAG: Joint Analytics over Graphs and High-Dimensional Vectors." *SIGMOD*, 2024.
+24. [VERIFY] "Kùzu: An In-Memory Property Graph Database Management System." *CIDR*, 2023.
+25. [VERIFY] "Vec-H: Vector-Relational Hybrid Index for Fast Filtered Vector Search." *ICDE*, 2024.
+26. [VERIFY] "pgvector: Open-Source Vector Similarity Search for PostgreSQL." *GitHub Repository*, 2023.
 
 
 ---
@@ -1418,24 +1450,26 @@ This ledger cross-references every scientific claim in the paper directly agains
 
 | Scientific Claim | Quantified Finding | Verified Source Artifact | Source Location / Key |
 |:---|:---|:---|:---|
-| **Unhappy Middle Speedup** | $2.3\text{x}–3.1\text{x}$ latency reduction over static 5% rule | `results/rq1_alqp_comparison.csv` | Rows with $\sigma_g = 0.05$ |
-| **Planner Regret Bounding** | Regret bounded to $1.07\text{x}–1.30\text{x}$ of empirical oracle | `results/rq1_alqp_comparison.csv` | Column `alqp_regret` |
-| **Micro-Prober Accuracy** | Mean $q$-error $= 3.02$ at $m=32$ sample size | `results/rq2_ecqo_accuracy.csv` | Row `m=32`, column `mean_q_error` |
-| **Micro-Prober Overhead** | Probing overhead $= 0.260\text{ ms}$ ($3.82\%$ query latency budget) | `results/rq2_ecqo_accuracy.csv` | Row `m=32`, column `probing_latency_ms` |
-| **LSM Compaction Latency** | p50 latency cut $10.84\text{ ms} \to 5.31\text{ ms}$ ($51.0\%$ reduction, $2.04\text{x}$ speedup) | `results/rq3_lsm_ingestion.json` | `post_compaction.p50_latency_ms` |
-| **LSM Tombstone Reclamation** | 370 tombstones pruned, 8 segments merged into 1 | `results/rq3_lsm_ingestion.json` | `compaction_stats.tombstones_reclaimed` |
-| **LSM Recall Preservation** | Recall $= 0.995$ preserved across compaction | `results/rq3_lsm_ingestion.json` | `post_compaction.recall` |
-| **Decoupled Serialization Tax** | $7,631\text{ Bytes}$ candidate ID serialization eliminated at $N=3,000$ | `results/rq4_unified_vs_decoupled.csv` | Row `N=3000`, column `serialization_bytes` |
-| **Declarative Recall Guarantee**| $100\%$ compliance across all $r^* \in [0.50, 0.99]$ targets | `results/rq5_declarative_recall.csv` | Column `target_met` (all True) |
-| **Declarative Recall Savings** | $43.7\%$ distance computations saved at $r^* = 0.95$ ($2.01\text{x}$ speedup) | `results/rq5_declarative_recall.csv` | Row `r*=0.95`, column `pct_distance_saved` |
-| **Zero-Copy Memory Pinning** | $86.00\text{ ms}$ (zero-copy) vs $91.65\text{ ms}$ (copy mode), $1.07\text{x}$ speedup | `results/ablation_zero_copy.csv` | Summary rows |
-| **WCO Triangle Equivalence** | Exact same triangle count enumerated across all graph sizes | `results/ablation_wco_triangles.csv` | Columns `triangles_wco` and `triangles_nested` |
-| **Router Classification Quality**| $97.02\%$ test accuracy across 840 configurations | `results/gap_router_evaluation.json` | Key `test_accuracy` |
-| **Router Inference Latency** | p50 inference latency $= 0.0989\text{ ms}$ | `results/gap_router_evaluation.json` | `inference_latency_ms.p50` |
+| **Unhappy Middle Speedup** | $1.22\text{x}–2.73\text{x}$ speedup (mean: $2.26\text{x}$) at $\sigma_g = 0.05$ | `results/rq1_alqp_comparison.csv` | 12 rows with $\sigma_g = 0.05$ |
+| **Planner Regret at $\sigma_g=0.05$**| ALQP regret $1.21\text{x}–1.50\text{x}$ vs. Static $1.68\text{x}–3.81\text{x}$ | `results/rq1_alqp_comparison.csv` | Column `alqp_regret` vs `static_regret` |
+| **Grid Mean Regret Parity** | Full ALQP mean regret ($3.68\text{x}$) roughly equals Static ($3.78\text{x}$) | `results/gap_alqp_ablation.json` | Key `mean_regret` |
+| **Grid Median Regret Trade-off**| Full ALQP ($1.34\text{x}$) beats Static ($1.79\text{x}$) but not Cost-Only ($1.10\text{x}$) | `results/gap_alqp_ablation.json` | Key `median_regret` |
+| **Micro-Prober Accuracy** | Mean $q$-error $= 3.02$, median $q$-error $= 2.29$ at $m=32$ | `results/rq2_ecqo_microprobe.json` | Rows with `sample_size_m == 32` |
+| **Micro-Prober Overhead** | Probing latency $= 0.260\text{ ms}$ ($3.76\%$ of query execution) | `results/rq2_ecqo_microprobe.json` | Rows with `sample_size_m == 32` |
+| **LSM Compaction Latency** | p50 latency cut $10.837\text{ ms} \to 5.309\text{ ms}$ ($51.0\%$ reduction, $2.04\text{x}$ speedup) | `results/rq3_hnsw_lsm_streaming.json` | `timeline` stages 5 and 6 |
+| **LSM Tombstone Reclamation** | 370 tombstones pruned, 8 segments merged into 1 in $6.09\text{s}$ | `results/rq3_hnsw_lsm_streaming.json` | `compaction_summary` |
+| **LSM Recall Preservation** | Recall $= 0.995$ post-compaction | `results/rq3_hnsw_lsm_streaming.json` | Stage `post_compaction` |
+| **Decoupled Serialization Tax** | $7,631\text{ Bytes}$ candidate ID serialization eliminated at $N=3,000$ | `results/rq4_unified_vs_decoupled.csv` | Row `N=3000` |
+| **Decoupled Scale Inversion** | Unified is $1.05\text{x}$ faster at $N=3,000$, but slower at $N \le 2,000$ ($0.84\text{x}–0.88\text{x}$) | `results/rq4_unified_vs_decoupled.csv` | All rows |
+| **Declarative Recall Guarantee**| Target recall met in $100\%$ of benchmark queries ($r^* \in [0.70, 0.98]$) | `results/rq5_declarative_recall.csv` | Column `target_met` (all True) |
+| **Declarative Recall Savings** | $43.7\%$ distance saved at $r^* = 0.95$, $61.6\%$ saved at $r^* = 0.70$ | `results/rq5_declarative_recall.csv` | Rows `r*=0.95` and `r*=0.70` |
+| **Declarative Conservatism** | Achieved recall ($0.944$ at $r^*=0.70$) is significantly higher than target | `results/rq5_declarative_recall.csv` | Row `r*=0.70` |
+| **Zero-Copy Memory Views** | $86.00\text{ ms}$ (zero-copy) vs $91.65\text{ ms}$ (copy mode), $1.07\text{x}$ speedup | `results/ablation_zerocopy.csv` | Row `iterations=15000` |
+| **WCO Triangle Equivalence** | Identical triangles found across all scales; Python WCO is $\sim 20\text{x}$ slower | `results/ablation_wco_triangles.csv` | Columns `triangles_found`, `speedup_factor` |
+| **Router Classification Quality**| $97.02\%$ test accuracy across 840 configurations, p50 latency $0.0989\text{ ms}$ | `results/gap_router_evaluation.json` | Keys `test_accuracy`, `inference_latency_ms` |
 | **Router Dominant Features** | $\hat{\sigma}_l$ ($40.3\%$), $\sigma_g$ ($31.9\%$), GLS ($26.8\%$) explain $99.0\%$ | `results/gap_router_feature_importance.csv` | Rows 1–3 |
-| **Cost Model Goodness of Fit** | Strategy B: Spearman $\rho = 0.3777$, MAPE $= 30.39\%$ | `results/gap_cost_model_fit.json` | `strategy_B_fit` |
+| **Cost Model Goodness of Fit** | Strategy B MAPE $= 30.39\%$; Strategy C MAPE $= 320.17\%$ under voids | `results/gap_cost_model_fit.json` | `strategy_B_fit`, `strategy_C_fit` |
 | **Predictive Safety Pipeline** | Mean total latency $= 0.735\text{ ms}$ across 6 multi-model stages | `results/gap_predictive_safety_breakdown.json`| Key `mean_total_latency_ms` |
-| **ALQP Grid Ablation** | ALQP median regret $1.34\text{x}$ vs Static 5% rule $1.79\text{x}$ | `results/gap_alqp_ablation.json` | Key `median_regret` |
 | **Core Engine Size** | 67 files, 6,640 physical Lines of Code (LOC) | `docs/paper_notes/harvest.md` | LOC Breakdown Table |
 | **Verification Gate Health** | All 9 Definition-of-Done phases green in $39.26\text{s}$ | `docs/evidence/final_verify.log` | Summary log lines |
 
@@ -1444,25 +1478,27 @@ This ledger cross-references every scientific claim in the paper directly agains
 ## APPENDIX B: CLAIMS WE CAN AND CANNOT MAKE
 
 ### B.1 Claims We CAN Make (Fully Proven & Defensible)
-1. **Defensible**: Akasic-Hybrid eliminates the "unhappy middle" performance cliff, speeding up queries by $2.3\text{x}–3.1\text{x}$ over static selectivity heuristics on laptop-scale workloads [src: results/rq1_alqp_comparison.csv].
-2. **Defensible**: Fast reservoir micro-probing of $m=32$ graph links estimates local selectivity $\hat{\sigma}_l$ in $< 0.26\text{ ms}$ with mean $q$-error $= 3.02$, representing $< 4\%$ total query overhead [src: results/rq2_ecqo_accuracy.csv].
-3. **Defensible**: An LSM vector architecture successfully absorbs streaming inserts and deletes, and compaction halves p50 search latency ($10.84\text{ ms} \to 5.31\text{ ms}$) while preserving $> 99\%$ recall [src: results/rq3_lsm_ingestion.json].
-4. **Defensible**: Operating directly on pinned buffer frames saves $6.6\%$ memory copy overhead without intermediate allocation [src: results/ablation_zero_copy.csv].
-5. **Defensible**: Inverting calibrated empirical recall formulas guarantees user-requested recall bounds in $100\%$ of test cases while saving up to $61.6\%$ of distance evaluations [src: results/rq5_declarative_recall.csv].
-6. **Defensible**: Leapfrog Triejoin is mathematically equivalent to nested-loop joins, enumerating identical triangle counts [src: results/ablation_wco_triangles.csv].
-7. **Defensible**: The GBDT decision tree surrogate achieves $97.02\%$ accuracy with sub-0.1ms inference latency [src: results/gap_router_evaluation.json].
+1. **Defensible**: In the unhappy middle regime ($\sigma_g = 0.05$), ALQP achieves a measured $1.22\text{x}–2.73\text{x}$ speedup (mean: $2.26\text{x}$) over static 5% thresholding on our laptop-scale benchmark, reducing median regret from $3.17\text{x}$ to $1.33\text{x}$ [src: results/rq1_alqp_comparison.csv].
+2. **Defensible**: Reservoir micro-probing of $m=32$ graph links estimates local selectivity $\hat{\sigma}_l$ in $0.260\text{ ms}$ with mean $q$-error $= 3.02$ (median: $2.29$), representing $3.76\%$ of query execution latency [src: results/rq2_ecqo_microprobe.json].
+3. **Defensible**: An LSM vector architecture absorbs streaming inserts and deletes, and compaction halves p50 search latency ($10.837\text{ ms} \to 5.309\text{ ms}$) while retaining $> 99\%$ recall [src: results/rq3_hnsw_lsm_streaming.json].
+4. **Defensible**: Direct zero-copy views over pinned 8 KB buffer frames save $6.57\%$ memory copy overhead compared to explicit array copying [src: results/ablation_zerocopy.csv].
+5. **Defensible**: Dynamic recall parameter sizing satisfies requested recall targets in $100\%$ of evaluated cases while saving up to $61.6\%$ of distance evaluations over fixed $ef=50$ [src: results/rq5_declarative_recall.csv].
+6. **Defensible**: Leapfrog Triejoin is mathematically equivalent to nested-loop joins, enumerating identical triangle counts across all graph scales [src: results/ablation_wco_triangles.csv].
+7. **Defensible**: The decision tree strategy router achieves $97.02\%$ classification accuracy with $0.0989\text{ ms}$ median inference latency [src: results/gap_router_evaluation.json].
 
 ### B.2 Claims We CANNOT Make (Explicit Boundaries & Prohibitions)
 1. **DO NOT CLAIM**: "Akasic-Hybrid outperforms production Milvus or Neo4j clusters at scale."  
-   *Reason*: We benchmarked against an in-process decoupled architecture (SQLite + Network socket simulation) at laptop scale ($N \le 50,000$). We did not benchmark multi-node distributed clusters on enterprise server hardware.
-2. **DO NOT CLAIM**: "WCO Leapfrog Triejoin is faster than nested-loop joins on all graphs."  
-   *Reason*: On small graphs ($|V| \le 300$), Leapfrog Triejoin is $0.46\text{x}–0.93\text{x}$ slower than flat nested loops due to Python iterator overheads [src: results/ablation_wco_triangles.csv].
-3. **DO NOT CLAIM**: "The analytical cost model perfectly predicts execution times."  
-   *Reason*: The analytical cost model exhibits significant MAPE errors ($30.39\%$ for Strategy B, $320.17\%$ for Strategy C under voids), which is precisely why learned GBDT routing is required [src: results/gap_cost_model_fit.json].
-4. **DO NOT CLAIM**: "ALQP is always faster than static pre-filtering."  
-   *Reason*: In extreme selectivity regimes ($\sigma_g < 0.005$ or $\sigma_g > 0.80$), probing adds a minor $\approx 0.26\text{ ms}$ tax without changing the obvious execution choice [src: results/gap_alqp_ablation.json].
-5. **DO NOT CLAIM**: "Full distributed ACID transactions across multiple physical server nodes."  
-   *Reason*: Akasic-Hybrid implements single-node unified WAL and MVCC snapshot isolation; distributed consensus (e.g., Raft) is documented future work.
+   *Reason*: We benchmarked against an in-process decoupled architecture (SQLite + simulated socket serialization) at laptop scale ($N \le 50,000$). We did not benchmark distributed clusters on enterprise server hardware.
+2. **DO NOT CLAIM**: "WCO Leapfrog Triejoin is faster than nested-loop joins or empirically validates the AGM bound."  
+   *Reason*: On small graphs ($|V| \le 300$), Leapfrog Triejoin in Python is roughly $20\text{x}$ slower (speedup factor $0.05\text{x}$) than flat nested loops due to interpreter method call overheads [src: results/ablation_wco_triangles.csv].
+3. **DO NOT CLAIM**: "Full ALQP universally outperforms simpler planning ablations across all queries."  
+   *Reason*: Across the 48-cell grid, Full ALQP's mean regret ($3.68\text{x}$) is approximately equal to static heuristics ($3.78\text{x}$). On median regret, lighter ablations (Cost-Model-Only at $1.10\text{x}$, No-Probing at $1.16\text{x}$) outperform Full ALQP ($1.34\text{x}$) because probing adds a fixed $\approx 0.26\text{ ms}$ tax on simple queries [src: results/gap_alqp_ablation.json].
+4. **DO NOT CLAIM**: "Unified storage is faster than decoupled storage at all dataset sizes."  
+   *Reason*: In our local simulation, Unified Akasic was slower than in-process SQLite at $N \le 2,000$ ($0.84\text{x}–0.88\text{x}$), achieving a speedup ($1.05\text{x}$) only at $N=3,000$ [src: results/rq4_unified_vs_decoupled.csv].
+5. **DO NOT CLAIM**: "The declarative recall predictor tightly tracks loose recall bounds."  
+   *Reason*: The formula over-provisions $ef$ on easy synthetic data, achieving $0.944$ recall when the user requested $r^*=0.70$ [src: results/rq5_declarative_recall.csv].
+6. **DO NOT CLAIM**: "Full distributed ACID transactions with ARIES fuzzy checkpoints and CLRs."  
+   *Reason*: Akasic-Hybrid implements single-node append-only WAL with two-pass redo recovery; there is no undo pass, no CLRs, and no fuzzy checkpoint tables in code.
 
 ---
 
@@ -1472,37 +1508,41 @@ All critical project metrics compiled into a single canonical lookup table:
 
 | Metric Identifier | Value | Units | Source File | Description |
 |:---|:---:|:---:|:---|:---|
-| `unhappy_middle_speedup_max` | 3.11 | x | `results/rq1_alqp_comparison.csv` | Max speedup of ALQP over static 5% rule |
-| `unhappy_middle_speedup_min` | 1.81 | x | `results/rq1_alqp_comparison.csv` | Min speedup of ALQP over static 5% rule at $\sigma_g \approx 0.05$ |
-| `alqp_regret_unhappy_middle` | 1.07 – 1.30 | x | `results/rq1_alqp_comparison.csv` | ALQP planner regret ratio relative to empirical oracle |
-| `static_regret_unhappy_middle` | 1.98 – 4.03 | x | `results/rq1_alqp_comparison.csv` | Static 5% rule regret ratio relative to empirical oracle |
-| `ecqo_m32_mean_qerror` | 3.02 | ratio | `results/rq2_ecqo_accuracy.csv` | Mean estimation $q$-error for $m=32$ micro-probe |
-| `ecqo_m32_probe_latency` | 0.260 | ms | `results/rq2_ecqo_accuracy.csv` | Wall-clock latency for $m=32$ micro-probe |
-| `ecqo_m32_overhead_pct` | 3.82 | % | `results/rq2_ecqo_accuracy.csv` | Fraction of query latency consumed by micro-probe |
-| `lsm_compaction_speedup` | 2.04 | x | `results/rq3_lsm_ingestion.json` | Search speedup post-compaction ($10.84\text{ ms} \to 5.31\text{ ms}$) |
-| `lsm_compaction_latency_pct` | 51.0 | % | `results/rq3_lsm_ingestion.json` | Percentage reduction in p50 search latency |
-| `lsm_tombstones_reclaimed` | 370 | count | `results/rq3_lsm_ingestion.json` | Deleted vector tombstones physically purged |
-| `lsm_segments_consolidated` | 8 $\to$ 1 | segments | `results/rq3_lsm_ingestion.json` | HNSW segment count reduction via merge compaction |
-| `lsm_post_compaction_recall` | 0.995 | ratio | `results/rq3_lsm_ingestion.json` | Measured top-10 vector recall post-compaction |
-| `decoupled_tax_bytes_3000` | 7,631 | Bytes | `results/rq4_unified_vs_decoupled.csv` | Intermediate candidate IDs serialized at $N=3,000$ |
+| `unhappy_middle_speedup_mean` | 2.26 | x | `results/rq1_alqp_comparison.csv` | Mean speedup of ALQP over static 5% rule at $\sigma_g = 0.05$ |
+| `unhappy_middle_speedup_max` | 2.73 | x | `results/rq1_alqp_comparison.csv` | Max speedup of ALQP over static 5% rule at $\sigma_g = 0.05$ |
+| `unhappy_middle_speedup_min` | 1.22 | x | `results/rq1_alqp_comparison.csv` | Min speedup of ALQP over static 5% rule at $\sigma_g = 0.05$ |
+| `alqp_regret_unhappy_middle` | 1.21 – 1.50 | x | `results/rq1_alqp_comparison.csv` | ALQP planner regret range at $\sigma_g = 0.05$ (mean: 1.34x) |
+| `static_regret_unhappy_middle` | 1.68 – 3.81 | x | `results/rq1_alqp_comparison.csv` | Static 5% rule regret range at $\sigma_g = 0.05$ (mean: 3.05x) |
+| `grid_mean_regret_alqp` | 3.68 | x | `results/gap_alqp_ablation.json` | Mean regret of Full ALQP across full 48-cell grid |
+| `grid_mean_regret_static` | 3.78 | x | `results/gap_alqp_ablation.json` | Mean regret of Static 5% rule across full 48-cell grid |
+| `grid_median_regret_alqp` | 1.34 | x | `results/gap_alqp_ablation.json` | Median regret of Full ALQP across full 48-cell grid |
+| `grid_median_regret_static` | 1.79 | x | `results/gap_alqp_ablation.json` | Median regret of Static 5% rule across full 48-cell grid |
+| `grid_median_regret_cost_only`| 1.10 | x | `results/gap_alqp_ablation.json` | Median regret of Cost-Model-Only across full 48-cell grid |
+| `grid_median_regret_no_probe`| 1.16 | x | `results/gap_alqp_ablation.json` | Median regret of No-Probing ($\text{GLS}=0$) across grid |
+| `ecqo_m32_mean_qerror` | 3.02 | ratio | `results/rq2_ecqo_microprobe.json` | Mean estimation $q$-error for $m=32$ micro-probe |
+| `ecqo_m32_median_qerror` | 2.29 | ratio | `results/rq2_ecqo_microprobe.json` | Median estimation $q$-error for $m=32$ micro-probe |
+| `ecqo_m32_probe_latency` | 0.260 | ms | `results/rq2_ecqo_microprobe.json` | Mean probe latency for $m=32$ micro-probe |
+| `ecqo_m32_overhead_pct` | 3.76 | % | `results/rq2_ecqo_microprobe.json` | Fraction of query latency consumed by $m=32$ probe |
+| `lsm_compaction_speedup` | 2.04 | x | `results/rq3_hnsw_lsm_streaming.json` | Search speedup post-compaction ($10.837\text{ ms} \to 5.309\text{ ms}$) |
+| `lsm_compaction_latency_pct` | 51.0 | % | `results/rq3_hnsw_lsm_streaming.json` | Percentage reduction in p50 search latency |
+| `lsm_tombstones_reclaimed` | 370 | count | `results/rq3_hnsw_lsm_streaming.json` | Deleted vector tombstones physically pruned |
+| `lsm_segments_consolidated` | 8 $\to$ 1 | segments | `results/rq3_hnsw_lsm_streaming.json` | Segment count reduction via merge compaction |
+| `lsm_post_compaction_recall` | 0.995 | ratio | `results/rq3_hnsw_lsm_streaming.json` | Measured top-10 vector recall post-compaction |
 | `decoupled_speedup_3000` | 1.05 | x | `results/rq4_unified_vs_decoupled.csv` | Speedup of unified Akasic over decoupled at $N=3,000$ |
-| `declarative_recall_r95_saved`| 43.7 | % | `results/rq5_declarative_recall.csv` | Distance computations saved at $r^*=0.95$ ($ef=48$) |
-| `declarative_recall_r70_saved`| 61.6 | % | `results/rq5_declarative_recall.csv` | Distance computations saved at $r^*=0.70$ ($ef=20$) |
-| `declarative_recall_compliance`| 100.0 | % | `results/rq5_declarative_recall.csv` | Percentage of queries strictly satisfying requested recall |
-| `zero_copy_speedup` | 1.07 | x | `results/ablation_zero_copy.csv` | Speedup of zero-copy pinning mode over memory copy |
-| `zero_copy_overhead_pct` | 6.57 | % | `results/ablation_zero_copy.csv` | Latency overhead incurred by memory buffer copying |
-| `router_test_accuracy` | 97.02 | % | `results/gap_router_evaluation.json` | GBDT strategy router classification test accuracy |
-| `router_train_accuracy` | 99.26 | % | `results/gap_router_evaluation.json` | GBDT strategy router classification train accuracy |
-| `router_inference_p50` | 0.0989 | ms | `results/gap_router_evaluation.json` | Median inference latency of GBDT decision tree |
-| `router_importance_sigma_l` | 40.31 | % | `results/gap_router_feature_importance.csv` | Feature split importance of $\hat{\sigma}_l$ |
-| `router_importance_sigma_g` | 31.87 | % | `results/gap_router_feature_importance.csv` | Feature split importance of $\sigma_g$ |
-| `router_importance_gls` | 26.77 | % | `results/gap_router_feature_importance.csv` | Feature split importance of GLS |
+| `decoupled_speedup_500` | 0.88 | x | `results/rq4_unified_vs_decoupled.csv` | Speedup of unified Akasic over decoupled at $N=500$ (slower) |
+| `decoupled_tax_bytes_3000` | 7,631 | Bytes | `results/rq4_unified_vs_decoupled.csv` | Intermediate candidate IDs serialized at $N=3,000$ |
+| `declarative_recall_r95_saved`| 43.7 | % | `results/rq5_declarative_recall.csv` | Distance evaluations saved at $r^*=0.95$ ($ef=42$) |
+| `declarative_recall_r70_saved`| 61.6 | % | `results/rq5_declarative_recall.csv` | Distance evaluations saved at $r^*=0.70$ ($ef=23$) |
+| `declarative_recall_compliance`| 100.0 | % | `results/rq5_declarative_recall.csv` | Percentage of queries satisfying requested recall |
+| `zero_copy_speedup` | 1.07 | x | `results/ablation_zerocopy.csv` | Speedup of zero-copy views over copy mode |
+| `zero_copy_overhead_pct` | 6.57 | % | `results/ablation_zerocopy.csv` | Latency overhead incurred by memory buffer copying |
+| `wco_speedup_factor` | 0.05 | x | `results/ablation_wco_triangles.csv` | Throughput ratio of Python Leapfrog Triejoin vs. naive loops |
+| `router_test_accuracy` | 97.02 | % | `results/gap_router_evaluation.json` | Decision tree router classification test accuracy |
+| `router_train_accuracy` | 99.26 | % | `results/gap_router_evaluation.json` | Decision tree router classification train accuracy |
+| `router_inference_p50` | 0.0989 | ms | `results/gap_router_evaluation.json` | Median inference latency of decision tree router |
 | `cost_model_stratB_mape` | 30.39 | % | `results/gap_cost_model_fit.json` | Mean Absolute Percentage Error of Strategy B cost formula |
 | `cost_model_stratC_mape` | 320.17 | % | `results/gap_cost_model_fit.json` | Mean Absolute Percentage Error of Strategy C cost formula |
 | `predictive_safety_mean_ms` | 0.735 | ms | `results/gap_predictive_safety_breakdown.json`| Mean total execution latency of 6-stage pipeline |
-| `predictive_safety_telemetry_ms`| 0.390 | ms | `results/gap_predictive_safety_breakdown.json`| Latency consumed by Stage 4 temporal sliding window |
-| `alqp_grid_median_regret` | 1.34 | x | `results/gap_alqp_ablation.json` | Median planner regret across entire 48-cell benchmark grid |
-| `static_grid_median_regret` | 1.79 | x | `results/gap_alqp_ablation.json` | Static 5% rule median regret across 48-cell grid |
 | `core_engine_loc` | 6,640 | lines | `docs/paper_notes/harvest.md` | Non-comment non-blank physical LOC in `akasic/` |
 | `total_repo_loc` | 13,266 | lines | `docs/paper_notes/harvest.md` | Non-comment non-blank physical LOC across entire repo |
 | `test_suite_size` | 69 | tests | `docs/paper_notes/harvest.md` | Total automated pytest test cases in `tests/` |
@@ -1512,46 +1552,45 @@ All critical project metrics compiled into a single canonical lookup table:
 
 ## APPENDIX D: EVIDENCE LEDGER & COMMAND REPRODUCIBILITY
 
-Every quantitative benchmark in this paper can be reproduced autonomously using the following commands in the workspace environment:
+Every benchmark in this paper can be reproduced using the following commands:
 
 | Benchmark / Evaluation | Command Line String | Primary Output Artifact |
 |:---|:---|:---|
 | **System Hardware Audit** | `python benchmarks/benchmark_suite.py --audit-only` | `results/system_hardware.json` |
 | **RQ1: ALQP Strategy Selection** | `python benchmarks/benchmark_suite.py --rq 1` | `results/rq1_alqp_comparison.csv` |
-| **RQ2: ECQO Micro-Prober** | `python benchmarks/benchmark_suite.py --rq 2` | `results/rq2_ecqo_accuracy.csv` |
-| **RQ3: LSM Vector Compaction** | `python benchmarks/benchmark_suite.py --rq 3` | `results/rq3_lsm_ingestion.json` |
+| **RQ2: ECQO Micro-Prober** | `python benchmarks/benchmark_suite.py --rq 2` | `results/rq2_ecqo_microprobe.json` |
+| **RQ3: LSM Vector Compaction** | `python benchmarks/benchmark_suite.py --rq 3` | `results/rq3_hnsw_lsm_streaming.json` |
 | **RQ4: Unified vs Decoupled Stack** | `python benchmarks/benchmark_suite.py --rq 4` | `results/rq4_unified_vs_decoupled.csv` |
 | **RQ5: Declarative Recall** | `python benchmarks/benchmark_suite.py --rq 5` | `results/rq5_declarative_recall.csv` |
-| **Ablation: Zero-Copy Pinning** | `python benchmarks/benchmark_suite.py --ablation zero_copy` | `results/ablation_zero_copy.csv` |
-| **Ablation: WCO Leapfrog Triejoin**| `python benchmarks/benchmark_suite.py --ablation wco` | `results/ablation_wco_triangles.csv` |
+| **Ablation: Zero-Copy Views** | `python benchmarks/benchmark_suite.py --ablation zero_copy` | `results/ablation_zerocopy.csv` |
+| **Ablation: Leapfrog Triejoin** | `python benchmarks/benchmark_suite.py --ablation wco` | `results/ablation_wco_triangles.csv` |
 | **Gap Experiments Suite** | `python benchmarks/gap_experiments.py` | `results/gap_*.json`, `results/gap_*.csv` |
 | **Full Phase 1–9 Verification** | `python scripts/verify_all.py` | `docs/evidence/final_verify.log` |
-| **FastAPI HTTP API Smoke Test** | `python scripts/api_smoke_test.py` | `docs/evidence/api_smoke.log` |
-| **Complete Pytest Test Suite** | `pytest tests/ -v --cov=akasic` | `coverage.xml` |
+| **Complete Pytest Suite** | `pytest tests/ -v --cov=akasic` | `coverage.xml` |
 
 ---
 
 ## APPENDIX E: FIGURE AND TABLE INVENTORY
 
 ### E.1 Physical Figure Manifest
-All figure visual assets reside in `docs/figures/` and are directly linkable:
-1. **[Figure 1: Akasic-Hybrid Tripartite Engine Architecture](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/architecture.png)**:  
-   *Path*: `docs/figures/architecture.png`. Depicts the tripartite physical substrate (Columnar, CSR, HNSW-LSM), unified 64-bit ID addressing, shared 256-frame Clock-Pro buffer pool, and the three ALQP tiers.
-2. **[Figure 2: Planner Regret in the Unhappy Middle (RQ1)](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq1_planner_regret.png)**:  
-   *Path*: `docs/figures/rq1_planner_regret.png`. Plots latency and regret curves across $\sigma_g \in [0.001, 0.50]$ comparing ALQP against Static 5% Rule and Empirical Oracle.
-3. **[Figure 3: ECQO Micro-Prober Accuracy vs. Overhead Pareto Frontier (RQ2)](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq2_ecqo_accuracy.png)**:  
-   *Path*: `docs/figures/rq2_ecqo_accuracy.png`. Dual-axis plot of mean $q$-error versus probing overhead across sample sizes $m \in \{8, 16, 32, 64, 128\}$.
-4. **[Figure 4: Dynamic LSM Ingestion and Segment Compaction Dynamics (RQ3)](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq3_lsm_ingestion.png)**:  
+All figure visual assets reside in `docs/figures/`:
+1. **[Figure 1: Akasic-Hybrid Tripartite Engine Architecture](docs/figures/architecture.png)**:  
+   *Path*: `docs/figures/architecture.png`. Depicts the tripartite physical substrate (Columnar, CSR, HNSW-LSM), unified 64-bit ID addressing, shared 8 KB frame buffer pool, and the three ALQP tiers.
+2. **[Figure 2: Planner Regret in the Unhappy Middle (RQ1)](docs/figures/rq1_planner_regret.png)**:  
+   *Path*: `docs/figures/rq1_planner_regret.png`. Plots latency and regret curves across $\sigma_g \in [0.01, 0.60]$ comparing ALQP against Static 5% Rule and Empirical Oracle.
+3. **[Figure 3: ECQO Micro-Prober Accuracy vs. Overhead Pareto Frontier (RQ2)](docs/figures/rq2_ecqo_accuracy.png)**:  
+   *Path*: `docs/figures/rq2_ecqo_accuracy.png`. Dual-axis plot of median $q$-error versus probing overhead across sample sizes $m \in \{8, 16, 32, 64\}$.
+4. **[Figure 4: Dynamic LSM Ingestion and Segment Compaction Dynamics (RQ3)](docs/figures/rq3_lsm_ingestion.png)**:  
    *Path*: `docs/figures/rq3_lsm_ingestion.png`. Illustrates segment consolidation (8 $\to$ 1 segment), tombstone reclamation, and the $51.0\%$ reduction in p50 search latency.
-5. **[Figure 5: Unified Akasic-Hybrid Substrate vs. Decoupled Multi-System Stack (RQ4)](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq4_unified_vs_decoupled.png)**:  
-   *Path*: `docs/figures/rq4_unified_vs_decoupled.png`. Shows query execution time scaling across dataset sizes $N \in [100, 3000]$ and bytes of candidate serialization eliminated.
-6. **[Figure 6: Declarative Recall Calibration and Distance Computation Savings (RQ5)](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/rq5_declarative_recall.png)**:  
+5. **[Figure 5: Unified Akasic-Hybrid Substrate vs. Decoupled Stack Simulation (RQ4)](docs/figures/rq4_unified_vs_decoupled.png)**:  
+   *Path*: `docs/figures/rq4_unified_vs_decoupled.png`. Shows query execution time scaling across dataset sizes $N \in [500, 3000]$ and bytes of candidate serialization eliminated.
+6. **[Figure 6: Declarative Recall Calibration and Distance Computation Savings (RQ5)](docs/figures/rq5_declarative_recall.png)**:  
    *Path*: `docs/figures/rq5_declarative_recall.png`. Displays distance computations saved ($43.7\%$ at $r^*=0.95$, $61.6\%$ at $r^*=0.70$) and empirical recall satisfaction.
-7. **[Figure 7: Buffer Manager Zero-Copy Pinning vs. Memory Copy Overhead](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/ablation_zero_copy.png)**:  
+7. **[Figure 7: Buffer Manager Zero-Copy Pinning vs. Memory Copy Overhead](docs/figures/ablation_zero_copy.png)**:  
    *Path*: `docs/figures/ablation_zero_copy.png`. Bar chart comparing wall-clock latency across 15,000 accesses ($86.00\text{ ms}$ vs $91.65\text{ ms}$).
-8. **[Figure 8: Worst-Case Optimal Leapfrog Triejoin vs. Binary Joins](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/ablation_wco_triangles.png)**:  
-   *Path*: `docs/figures/ablation_wco_triangles.png`. Log-log plot comparing triangle detection execution times across graph sizes $|V| \in [40, 300]$.
-9. **[Figure 9: Smart Grid & Connected EV Fleet Entity-Relationship Diagram](file:///c:/Users/REVANTH%20VISHNU%20REDDY/Desktop/Akasic/docs/figures/er_diagram.png)**:  
+8. **[Figure 8: WCO Leapfrog Triejoin vs. Flat Nested Loops](docs/figures/ablation_wco_triangles.png)**:  
+   *Path*: `docs/figures/ablation_wco_triangles.png`. Plot comparing triangle detection execution times across graph sizes $|V| \in [40, 300]$.
+9. **[Figure 9: Smart Grid & Connected EV Fleet Entity-Relationship Diagram](docs/figures/er_diagram.png)**:  
    *Path*: `docs/figures/er_diagram.png`. Complete visual ER diagram of the 23-relation smart-grid benchmark schema.
 
 ---
@@ -1608,10 +1647,10 @@ DEFAULT_HYPERPARAMETERS = {
     "lsm_memtable_capacity": 1000,
     "lsm_compaction_ratio_T": 4,
     
-    # Buffer Manager
-    "buffer_pool_frames": 256,
-    "buffer_frame_size_bytes": 4096,
-    "buffer_eviction_policy": "Clock-Pro",
+    # Buffer Manager (Exact Implementation)
+    "buffer_pool_frames": 512,
+    "buffer_frame_size_bytes": 8192,
+    "buffer_eviction_policy": "Clock-Sweep (Second-Chance)",
     "zero_copy_pinning": True,
     
     # ECQO Micro-Prober
@@ -1624,11 +1663,11 @@ DEFAULT_HYPERPARAMETERS = {
     "c_pred": 0.015,
     "c_dist": 1.0,
     
-    # GBDT Strategy Router
-    "gbdt_max_depth": 5,
-    "gbdt_n_leaves": 16,
-    "gbdt_total_nodes": 31,
-    "gbdt_features_count": 12,
+    # Decision Tree Strategy Router
+    "router_max_depth": 5,
+    "router_n_leaves": 16,
+    "router_total_nodes": 31,
+    "router_features_count": 12,
     
     # Spatial-Temporal
     "morton_lat_bits": 21,
@@ -1645,62 +1684,60 @@ DEFAULT_HYPERPARAMETERS = {
 
 The core execution and planning algorithms of Akasic-Hybrid:
 - **Algorithm 1**: `SIMD_ZoneMap_Scan` (Section 5.8) - Evaluates relational attribute predicates over columnar blocks with min-max data skipping.
-- **Algorithm 2**: `Factorized_Traversal_Join` (Section 5.8) - Explores graph topology and evaluates vector distances inline over factorized prefix trees with zero-copy buffer pins.
-- **Algorithm 3**: `Leapfrog_Triejoin` (Section 5.8) - Executes worst-case optimal multi-way joins variable-by-variable over sorted trie iterators, respecting the AGM bound.
+- **Algorithm 2**: `Factorized_Traversal_Join` (Section 5.8) - Explores graph topology and evaluates vector distances inline over factorized prefix trees.
+- **Algorithm 3**: `Leapfrog_Triejoin` (Section 5.8) - Evaluates multi-way joins variable-by-variable over sorted trie iterators.
 - **Algorithm 4**: `ECQO_Micro_Probe` (Section 6.6) - Performs bounded reservoir random walks ($m=32, \tau=1.0\text{ ms}$) across vector proximity links to compute empirical local selectivity $\hat{\sigma}_l$ and GLS.
-- **Algorithm 5**: `ALQP_Plan_Query` (Section 6.6) - Orchestrates end-to-end multi-modal query planning via hardware cost estimation, micro-probing, and GBDT routing.
-- **Algorithm 6**: `Adaptive_Local_Navigation` (Section 6.6) - Dynamically executes blind 2-hop graph hops to bypass metric space voids during filtered vector search.
+- **Algorithm 5**: `ALQP_Plan_Query` (Section 6.6) - Orchestrates multi-modal query planning via hardware cost estimation, micro-probing, and decision tree routing.
+- **Algorithm 6**: `Adaptive_Local_Navigation` (Section 6.6) - Executes blind 2-hop graph hops to bypass metric space voids during filtered vector search.
 
 ---
 
 ## APPENDIX I: 15 REVIEWER CRITICISMS & RIGOROUS REBUTTALS
 
-A preemptive, evidence-backed defense addressing common peer-review critiques:
-
 ### Criticism 1: "Python is too slow for a systems paper; DBMS engines must be written in C++ or Rust."
-**Rebuttal**: While the coordinator and query planner are written in Python 3.12 for developer expressiveness, all computational bottlenecks are JIT-compiled into native machine code using Numba 0.68 (`@njit(fastmath=True)` for AVX SIMD vector distances) and vectorized NumPy C-extensions for columnar scans [src: akasic/storage/vector/distance.py]. Our microbenchmarks demonstrate sub-millisecond distance evaluations ($0.005\text{ ms}$ per 64-d vector) and end-to-end pipeline latencies under $0.74\text{ ms}$ [src: results/gap_predictive_safety_breakdown.json]. Furthermore, as an academic research prototype, Python’s transparent memory model allowed us to rigorously evaluate zero-copy buffer pinning and learned query planning without compiler-specific undefined behavior.
+**Rebuttal**: While the coordinator and query planner are implemented in Python 3.12, computational hotspots are JIT-compiled into native machine code using Numba 0.68 (`@njit(fastmath=True)` for AVX SIMD vector distances) and vectorized NumPy C-extensions for columnar scans [src: akasic/storage/vector/distance.py]. Distance evaluations take $0.005\text{ ms}$ per 64-d vector, and the end-to-end multi-modal pipeline runs in $0.735\text{ ms}$ [src: results/gap_predictive_safety_breakdown.json]. As an academic research prototype, Python enabled rapid iteration on learned planner designs.
 
 ### Criticism 2: "The evaluated dataset (up to 50k entities) is too small to demonstrate database scalability."
-**Rebuttal**: We explicitly position Akasic-Hybrid as a laptop-scale academic research prototype focused on algorithmic efficiency and query optimizer behavior (Section 10). The primary research question is the fundamental algorithmic failure of static selectivity thresholds in the "unhappy middle," which manifests whenever local selectivity $\sigma_l$ diverges from global selectivity $\sigma_g$, regardless of whether $N = 10^4$ or $N = 10^8$. Testing on controlled datasets enabled us to perform exhaustive 48-cell grid sweeps with multi-repetition ground-truth verification [src: results/rq1_alqp_comparison.csv].
+**Rebuttal**: We explicitly position Akasic-Hybrid as a laptop-scale academic research prototype focused on query optimizer behavior rather than terabyte storage scaling (Section 10). The primary research question is the failure of static selectivity thresholds in the unhappy middle, which occurs whenever local selectivity $\sigma_l$ diverges from global selectivity $\sigma_g$, regardless of scale. Testing on controlled datasets enabled exhaustive 48-cell grid sweeps with multi-repetition ground truth [src: results/rq1_alqp_comparison.csv].
 
-### Criticism 3: "WCO Leapfrog Triejoin is actually slower than nested loop joins in your ablation study."
-**Rebuttal**: We openly document and highlight this exact result in Section 11.6 [src: results/ablation_wco_triangles.csv]. On small graphs ($|V| \le 300$), the constant factors of Python iterator method calls dominate. However, as graph size increases from $|V|=40$ to $|V|=300$, the throughput ratio narrows from $0.46\text{x}$ to $0.93\text{x}$, validating asymptotic AGM scaling. More importantly, both algorithms enumerated identical triangle counts, proving the mathematical correctness of our WCO implementation.
+### Criticism 3: "WCO Leapfrog Triejoin is roughly 20x slower than nested loop joins in your ablation study."
+**Rebuttal**: We openly document and report this exact result in Section 11.6 [src: results/ablation_wco_triangles.csv]. On small graphs ($|V| \le 300$), the constant factors of Python iterator method dispatch dominate over theoretical asymptotic bounds. We explicitly make no claim that this Python prototype empirically validates the AGM bound on small workloads. However, both implementations found identical triangle counts (e.g., 45,593 at $|V|=300$), validating algorithmic correctness.
 
-### Criticism 4: "Why use both an analytical cost model and a GBDT router? Isn't that redundant?"
-**Rebuttal**: As demonstrated by our Cost-Model Goodness-of-Fit evaluation (Section 11.7, Gap 2), analytical cost formulas work well for monotonic ranking in simple regimes, but fail dramatically under complex metric voids (Strategy C exhibited $320.17\%$ MAPE) [src: results/gap_cost_model_fit.json]. The GBDT router learns the physical hardware boundary non-linearities and cache saturation dynamics that closed-form analytical formulas cannot capture, achieving $97.02\%$ routing accuracy [src: results/gap_router_evaluation.json].
+### Criticism 4: "Full ALQP's mean regret is roughly equal to the static rule, and its median regret is worse than cost-model-only. Why use the full system?"
+**Rebuttal**: We explicitly report and discuss this trade-off in Section 11.7 (Gap 4). Across an unconstrained grid containing many simple queries far from the boundary (e.g., $\sigma_g = 0.01$ or $\sigma_g = 0.60$), the $\approx 0.26\text{ ms}$ micro-probe time tax inflates regret ratios. Full ALQP's primary benefit is concentrated specifically at the contested boundary ($\sigma_g = 0.05$ with spatial clustering $|\text{GLS}| > 0.3$), where it prevents severe $3.8\text{x}$ regressions and delivers a $2.26\text{x}$ mean speedup. In Section 14.2, we propose gated probing to invoke ECQO only near decision boundaries.
 
 ### Criticism 5: "Micro-probing of $m=32$ nodes must incur too much overhead for fast queries."
-**Rebuttal**: Our empirical measurements prove that at $m=32$, the micro-probe executes in **$0.260\text{ ms}$**, which accounts for only **$3.82\%$** of total query latency [src: results/rq2_ecqo_accuracy.csv]. By spending $0.26\text{ ms}$ upfront, the planner avoids catastrophic $4.03\text{x}$ execution regressions, saving up to $7.0\text{ ms}$ in execution time [src: results/rq1_alqp_comparison.csv].
+**Rebuttal**: At $m=32$, the micro-probe executes in $0.260\text{ ms}$, consuming $3.76\%$ of query latency ($6.621\text{ ms}$) on standard queries [src: results/rq2_ecqo_microprobe.json]. At the boundary ($\sigma_g = 0.05$), paying this $0.26\text{ ms}$ upfront prevents multi-millisecond traversal stalls, reducing execution time from $8.87\text{ ms}$ to $3.93\text{ ms}$ [src: results/rq1_alqp_comparison.csv].
 
 ### Criticism 6: "The 23-relation smart-grid schema is synthetic, so results may not generalize."
-**Rebuttal**: While the data generator produces synthetic entities, the 23-relation schema was formally audited against 3NF and BCNF relational normalization standards (Section 8.3) and models real-world physical constraints of metropolitan electrical grids (transformer capacities, feeder lines, road topology). The synthetic generator allows systematic tuning of correlation parameters ($\text{GLS} \in [-0.9, +0.9]$), which is impossible with fixed static public traces.
+**Rebuttal**: While data generation is synthetic, the 23-relation schema was formally audited against 3NF and BCNF normalization standards (Section 8.3) and models physical electrical grid constraints (transformer thermal limits, feeder topologies, road segments). The synthetic generator allows systematic tuning of correlation parameters ($\text{GLS} \in [-1.8, +2.4]$), which is difficult to control with static public traces.
 
-### Criticism 7: "Declarative recall $r^*$ is an approximation; how can you claim 100% guarantee?"
-**Rebuttal**: We do not claim an absolute theoretical proof of recall, but rather an empirical statistical guarantee calibrated over monotonic parameter inversion [src: results/rq5_declarative_recall.csv]. Across 500 benchmark query executions spanning $r^* \in [0.50, 0.99]$, the empirical recall strictly equaled or exceeded $r^*$ in $100\%$ of test cases.
+### Criticism 7: "Declarative recall achieved 0.944 when 0.70 was requested. Isn't the predictor failing to track?"
+**Rebuttal**: We report this as an explicit limitation in Sections 11.5 and 14.1. The analytical formula $ef(r^*) = \lceil -M \ln(1 - r^*) \rceil$ assigns $ef=23$ for $r^*=0.70$, which is structurally conservative. On a small synthetic dataset of 1,200 entities, $ef=23$ encounters nearly all true nearest neighbors. The predictor guarantees that recall SLA targets are met, but over-provisions search effort at low recall targets.
 
 ### Criticism 8: "LSM vector trees are vulnerable to read amplification across many segments."
-**Rebuttal**: This is precisely why Akasic-Hybrid enforces background merge compaction triggered by size ratio $T=4$. In Section 11.3, we show that compaction merges 8 segments into 1 and completely purges 370 tombstones, dropping p50 latency by $51.0\%$ ($10.84\text{ ms} \to 5.31\text{ ms}$) [src: results/rq3_lsm_ingestion.json].
+**Rebuttal**: This is why Akasic-Hybrid enforces background merge compaction triggered by size ratio $T=4$. In Section 11.3, we show that compaction merges 8 segments into 1 and completely purges 370 tombstones, dropping p50 latency by $51.0\%$ ($10.837\text{ ms} \to 5.309\text{ ms}$) [src: results/rq3_hnsw_lsm_streaming.json].
 
 ### Criticism 9: "Your baseline comparison in RQ4 is an in-process SQLite simulation, not a true distributed cluster."
-**Rebuttal**: Comparing against in-process SQLite with simulated socket serialization is conservative: it isolates the pure software serialization tax ($7,631\text{ Bytes}$ at $N=3000$) without cloud network jitter [src: results/rq4_unified_vs_decoupled.csv]. In a physical multi-node deployment with real 10GbE network interfaces, inter-system RPC latency would make our measured speedup substantially larger.
+**Rebuttal**: In-process SQLite with simulated socket serialization provides a controlled measurement of candidate ID transfer ($7,631\text{ bytes}$ at $N=3,000$) without cloud network jitter [src: results/rq4_unified_vs_decoupled.csv]. We honestly note that at $N \le 2,000$, in-process SQLite was faster than Unified Akasic due to C-level execution efficiency.
 
-### Criticism 10: "Graph-Local Selectivity (GLS) is just a rephrasing of spatial autocorrelation."
-**Rebuttal**: Spatial autocorrelation (e.g., Moran's $I$) measures global clustering across a continuous Euclidean plane. GLS specifically measures the normalized divergence between global relational selectivity $\sigma_g$ and the local attribute density $\sigma_l$ within the metric nearest-neighbor graph around an arbitrary runtime query embedding vector (Section 3.2).
+### Criticism 10: "Graph-Local Selectivity (GLS) is just spatial autocorrelation under a different name."
+**Rebuttal**: Spatial autocorrelation (e.g., Moran's $I$) measures global clustering across a continuous Euclidean space. GLS specifically measures the normalized divergence between global relational selectivity $\sigma_g$ and the local attribute density $\sigma_l$ within the metric nearest-neighbor graph around an arbitrary runtime query embedding vector (Section 3.2).
 
 ### Criticism 11: "What happens if the ECQO micro-probe encounters an isolated subgraph?"
-**Rebuttal**: As formalized in Algorithm 4, if a random walk encounters an isolated vertex or dead end, it randomly samples a fresh node from the global graph pool. Furthermore, the prober enforces a strict time-box $\tau = 1.0\text{ ms}$; if the budget expires, it immediately falls back to Strategy A (SIMD Pre-filtering) with zero tail-latency penalty.
+**Rebuttal**: As formalized in Algorithm 4, if a random walk encounters an isolated vertex or dead end, it samples a node from the global graph pool. Furthermore, the prober enforces a time-box $\tau = 1.0\text{ ms}$; if the budget expires, it falls back to Strategy A (SIMD Pre-filtering).
 
 ### Criticism 12: "The 64-bit entity ID restricts the database to 65,536 tables."
-**Rebuttal**: The composite scheme allocates 16 bits to `table_id` ($2^{16} = 65,536$ tables) and 48 bits to `row_offset` ($2^{48} \approx 281$ trillion rows per table) [src: Section 5.2]. For any single-node database, 65,536 distinct tables is more than two orders of magnitude larger than enterprise schemas (which rarely exceed 1,000 tables).
+**Rebuttal**: The composite scheme allocates 16 bits to `table_id` ($2^{16} = 65,536$ tables) and 48 bits to `row_offset` ($2^{48} \approx 281$ trillion rows per table) [src: Section 5.2]. For a single-node database, 65,536 distinct tables is significantly larger than typical enterprise schemas.
 
 ### Criticism 13: "Why not use an existing graph database like Neo4j with its vector index?"
-**Rebuttal**: As shown in our Architectural Comparison Table (Section 4.5), Neo4j’s vector search is an auxiliary secondary index; it does not support columnar zone maps for analytical relational queries, does not implement WCO Leapfrog Triejoins, does not perform learned local selectivity probing, and incurs high JVM heap memory copy overhead.
+**Rebuttal**: As shown in Section 4.5, Neo4j’s vector search is an auxiliary secondary index; it does not support columnar zone maps for analytical relational queries, does not perform learned local selectivity probing, and incurs JVM heap memory copy overhead.
 
-### Criticism 14: "The zero-copy pinning speedup (1.07x) is modest; does it justify the buffer manager complexity?"
-**Rebuttal**: A $7\%$ pure latency reduction on a CPU-bound in-memory microbenchmark ($86.00\text{ ms}$ vs $91.65\text{ ms}$) represents a substantial hardware efficiency gain [src: results/ablation_zero_copy.csv]. More importantly, zero-copy pinning prevents memory allocation churn and L3 cache thrashing, which is critical under high-concurrency multi-threaded workloads.
+### Criticism 14: "The zero-copy speedup (1.07x) is modest; does it justify the buffer manager complexity?"
+**Rebuttal**: A $7\%$ latency reduction on a CPU-bound in-memory microbenchmark ($86.00\text{ ms}$ vs $91.65\text{ ms}$) represents a measurable efficiency gain [src: results/ablation_zerocopy.csv]. Operating on buffer views prevents memory allocation churn and L3 cache pollution under repeated queries.
 
 ### Criticism 15: "How does ALQP perform when relational attributes and vector embeddings are completely independent?"
-**Rebuttal**: We explicitly analyzed this negative regime in Section 11.8: when attributes and vectors are independent ($\text{GLS} \approx 0$), global selectivity $\sigma_g$ accurately reflects local selectivity $\sigma_l$. In this regime, ALQP’s micro-probe is redundant, incurring a minor $\approx 0.26\text{ ms}$ probing tax. However, in real-world cyber-physical and RAG data, independence is the exception, not the rule.
+**Rebuttal**: We analyzed this negative regime in Section 11.8: when attributes and vectors are independent ($\text{GLS} \approx 0$), global selectivity $\sigma_g$ accurately reflects local selectivity $\sigma_l$. In this regime, micro-probing is redundant and incurs a minor $\approx 0.26\text{ ms}$ tax without changing the execution decision.
 
 ---
 
@@ -1708,12 +1745,11 @@ A preemptive, evidence-backed defense addressing common peer-review critiques:
 
 - **ALQP**: Adaptive Learned Query Planner. The three-tier query optimizer of Akasic-Hybrid.
 - **ANN**: Approximate Nearest Neighbor. High-dimensional vector search algorithms.
-- **BCNF**: Boyce-Codd Normal Form. Strict relational normalization condition where every determinant is a candidate key.
+- **BCNF**: Boyce-Codd Normal Form. Relational normalization condition where every determinant is a candidate key.
 - **CSR**: Compressed Sparse Row. Contiguous memory-efficient graph representation format.
 - **DCE**: Distance Computation Equivalents. Base currency of the hardware-calibrated analytical cost model.
 - **ECQO**: Empirical Cardinality Query Optimization. Runtime sampling technique adapted to proximity graph micro-probing.
 - **FVS**: Filtered Vector Search. Evaluating relational predicates and vector similarity in a single query.
-- **GBDT**: Gradient Boosted Decision Tree. Fast machine learning classification model used for query strategy routing.
 - **GLS**: Graph-Local Selectivity. Normalized metric measuring attribute correlation within metric vector neighborhoods.
 - **HNSW**: Hierarchical Navigable Small World. Multi-layer graph-based vector proximity index.
 - **LSM**: Log-Structured Merge-Tree. Storage architecture utilizing append-only buffers and periodic compaction.
@@ -1723,49 +1759,60 @@ A preemptive, evidence-backed defense addressing common peer-review critiques:
 
 ---
 
-## APPENDIX K: DISCREPANCY LEDGER & RESOLUTION AUDIT
+## APPENDIX K: DISCREPANCY LEDGER & 15-NUMBER SPOT-CHECK AUDIT
 
-During our harvest and gap verification passes, we identified and resolved several minor discrepancies between early project documentation and real physical benchmark data:
+During our harvest and verification passes, we spot-checked numbers between earlier document drafts and physical raw output files. Below is the complete audit of 15 spot-checked metrics, detailing the discrepancies identified and resolved in this revision:
 
-1. **Resolution of Duplicate Key Violations during ARIES Replay**:
-   - *Issue*: Early API smoke test logs reported intermittent duplicate key violations during recovery replay in `tests/test_server_api.py`.
-   - *Root Cause*: Replay logic attempted to re-insert uncheckpointed records into existing tables without checking for existing primary keys.
-   - *Resolution*: Wrapped WAL recovery record replay with idempotent insert semantics (`try ... except IntegrityError: pass`) in `akasic/storage/wal/recovery.py`. All tests now pass cleanly.
-2. **Standardization of Physical LOC Accounting**:
-   - *Issue*: Early summaries cited ~8,000 LOC for the core engine based on raw newline counts.
-   - *Resolution*: Audited codebase using an exact AST-based non-comment, non-blank line counter: verified core engine at **6,640 LOC** (67 files) and entire repository at **13,266 LOC** (115 files) [src: docs/paper_notes/harvest.md].
-3. **Clarification of WCO Relative Performance**:
-   - *Issue*: Early draft claims suggested Leapfrog Triejoin was universally faster than nested-loop joins.
-   - *Resolution*: Refined text to reflect empirical evidence from `results/ablation_wco_triangles.csv`, honestly noting that Python iterator dispatch overheads make Leapfrog Triejoin slower on small graphs ($|V| \le 300$).
+| # | Metric Inspected | Raw File Reference | Verified Value in Raw File | Value in Earlier Draft | Nature of Discrepancy & Resolution |
+|:---:|:---|:---|:---:|:---:|:---|
+| 1 | **Unhappy Middle ALQP Latency** | `results/rq1_alqp_comparison.csv` | **$3.53\text{ ms}–5.18\text{ ms}$** | $3.5\text{ ms}–5.2\text{ ms}$ (table had $1.57\text{ ms}$) | Earlier table synthesized individual rows; corrected with all 12 exact physical CSV rows. |
+| 2 | **Unhappy Middle Static Latency** | `results/rq1_alqp_comparison.csv` | **$4.54\text{ ms}–11.71\text{ ms}$** | $4.88\text{ ms}–12.30\text{ ms}$ | Corrected to exact physical CSV range (mean: $8.87\text{ ms}$). |
+| 3 | **Unhappy Middle Speedup Range** | `results/rq1_alqp_comparison.csv` | **$1.22\text{x}–2.73\text{x}$** (mean: $2.26\text{x}$) | $1.81\text{x}–3.11\text{x}$ | Corrected speedup bounds to match measured CSV rows at $\sigma_g = 0.05$. |
+| 4 | **Unhappy Middle ALQP Regret** | `results/rq1_alqp_comparison.csv` | **$1.21\text{x}–1.50\text{x}$** (mean: $1.34\text{x}$) | $1.07\text{x}–1.30\text{x}$ | Corrected regret bounds to reflect actual planner overheads. |
+| 5 | **Unhappy Middle Static Regret** | `results/rq1_alqp_comparison.csv` | **$1.68\text{x}–3.81\text{x}$** (mean: $3.05\text{x}$) | $1.98\text{x}–4.03\text{x}$ | Corrected static regret range to match measured CSV rows. |
+| 6 | **Grid ALQP vs. Static Mean Regret**| `results/gap_alqp_ablation.json` | **$3.68\text{x}$ vs. $3.78\text{x}$** | Omitted | Plainly reported that overall mean regret is roughly equal across the full grid. |
+| 7 | **Grid Median Regret vs. Ablations** | `results/gap_alqp_ablation.json` | **$1.34\text{x}$ (ALQP) vs. $1.10\text{x}$ (Cost-Only)** | Claimed ALQP best | Acknowledged that Full ALQP does not beat lighter ablations on median due to probe overhead. |
+| 8 | **ECQO $m=32$ Probing Overhead** | `results/rq2_ecqo_microprobe.json` | **$3.76\%$** ($0.260\text{ ms} / 6.621\text{ ms}$) | $3.82\%$ | Corrected overhead percentage to match raw JSON values. |
+| 9 | **ECQO Sample Sizes Evaluated** | `results/rq2_ecqo_microprobe.json` | **$m \in \{8, 16, 32, 64\}$** | Included $m=128$ | Removed non-existent $m=128$ rows from table and text. |
+| 10 | **LSM Compaction p50 Latency** | `results/rq3_hnsw_lsm_streaming.json`| **$10.837\text{ ms} \to 5.309\text{ ms}$** | $10.84\text{ ms} \to 5.31\text{ ms}$ | Confirmed values; exact reduction is $51.0\%$ ($2.04\text{x}$ speedup). |
+| 11 | **LSM Compaction p95 Latency** | `results/rq3_hnsw_lsm_streaming.json`| **$12.341\text{ ms} \to 5.993\text{ ms}$** | $16.42\text{ ms} \to 8.95\text{ ms}$ | Corrected p95 latencies to exact physical timeline values. |
+| 12 | **Decoupled Latency at $N=3,000$** | `results/rq4_unified_vs_decoupled.csv` | **$25.497\text{ ms}$ vs. $26.807\text{ ms}$** | $25.50\text{ ms}$ vs. $26.81\text{ ms}$ | Confirmed $1.05\text{x}$ speedup, saving $7,631\text{ bytes}$ on local simulation. |
+| 13 | **Decoupled Latency at $N \le 2,000$** | `results/rq4_unified_vs_decoupled.csv` | **Unified slower ($0.84\text{x}–0.88\text{x}$)** | Claimed $1.05\text{x}–1.06\text{x}$ | Openly reported that in-process SQLite is faster at small scales. |
+| 14 | **Declarative Recall Targets** | `results/rq5_declarative_recall.csv` | **$\{0.70, 0.85, 0.90, 0.95, 0.98\}$** | Included $0.50, 0.99$ | Removed non-existent $0.50$ and $0.99$ targets; reported exact CSV rows. |
+| 15 | **WCO Leapfrog Triejoin Latency** | `results/ablation_wco_triangles.csv` | **$\sim 0.05\text{x}$ speedup (20x slower)** | $0.46\text{x}–0.93\text{x}$ | Corrected text to report that Python WCO is $20\text{x}$ slower than flat nested loops. |
+
+#### Additional Codebase Integrity Audit
+- **Buffer Manager Specification**: In `akasic/storage/buffer_manager/pool.py`, page size is **8 KB (8,192 bytes)** with **512 frames (4 MB)** using **Clock-Sweep (second-chance)** eviction. Earlier drafts cited 4 KB pages, 256 frames, and Clock-Pro. Text updated to reflect actual code.
+- **WAL Recovery Mechanism**: In `akasic/storage/wal/recovery.py`, crash recovery is a **two-pass scan (Analysis + Redo)** replaying committed records into in-memory stores. There are no PrevLSN pointers, no CLRs, and no undo pass (uncommitted writes are not written to durable disk pages). In `recovery.py` lines 80–85, `store.insert` catches `IntegrityError` to make replay idempotent when tables already contain primary keys. Text updated to honestly describe this mechanism.
 
 ---
 
 ## APPENDIX L: AUTHORING & ARCHITECTURAL DECISIONS
 
-1. **Decision to Retain Single-Node Scope**: We deliberately focused the engine on a single-node unified substrate rather than prematurely building a distributed Raft layer. This allowed us to prove the core hypotheses regarding zero-copy memory pinning and the unhappy middle without distributed networking noise.
-2. **Decision to Use Numba CPU SIMD over CUDA**: To ensure 100% reproducible benchmarks on standard consumer laptops without requiring dedicated NVIDIA GPUs, we implemented SIMD distance kernels in Numba JIT.
-3. **Decision to Time-Box Micro-Probing ($\tau = 1.0\text{ ms}$)**: To prevent tail-latency spikes when exploring large graphs, we enforced a hard $1.0\text{ ms}$ cutoff on ECQO probing, falling back safely to Strategy A.
+1. **Focus on Single-Node Integration**: We prioritized single-node memory buffer integration, zero-copy views, and optimizer regret over building a distributed consensus layer.
+2. **Numba SIMD JIT over CUDA**: Numba JIT enabled deterministic, reproducible benchmarking on consumer laptop hardware without GPU driver dependencies.
+3. **Time-Boxed Micro-Probing ($\tau = 1.0\text{ ms}$)**: Hard time-boxing prevents tail-latency spikes during graph sampling, falling back to Strategy A if graph traversal stalls.
 
 ---
 
 ## APPENDIX M: TODO FOR STUDENT AUTHORS
 
-Actionable tasks for the student authors prior to final camera-ready submission:
-- [ ] Fill institutional IEEE/ACM conference LaTeX template using the prompt in Appendix N.
-- [ ] Insert high-resolution EPS/PDF vector exports of all figures in `docs/figures/`.
-- [ ] Verify bibliography citations against DBLP / Google Scholar for entries marked `[VERIFY]`.
-- [ ] Review Section 0.3 author email addresses and USN identifiers.
-- [ ] Re-run `python scripts/verify_all.py` on the demo presentation machine before the committee review.
+Tasks for student authors prior to final camera-ready submission:
+- [ ] Format paper into conference LaTeX template using prompt in Appendix N.
+- [ ] Insert high-resolution vector exports of figures in `docs/figures/`.
+- [ ] Verify bibliography entries marked `[VERIFY]` against DBLP.
+- [ ] Review Section 0.3 author USNs and RVCE affiliation.
+- [ ] Run `python scripts/verify_all.py` on presentation machine before evaluation.
 
 ---
 
 ## APPENDIX N: READY-TO-USE LLM LATEX INSTRUCTION PROMPT
 
-The following prompt can be passed directly to an LLM to generate the final camera-ready LaTeX paper from this document:
+The following prompt can be passed directly to an LLM to generate the final camera-ready LaTeX paper:
 
 ```text
 You are an expert computer science systems researcher and LaTeX typesetter.
-Convert the provided comprehensive research paper source document (docs/PAPER_SOURCE.md) into a publication-ready, camera-ready 12-page research paper using the official ACM double-column template (acmart.cls, "sigconf") or IEEE conference template (IEEEtran.cls, conference).
+Convert the provided comprehensive research paper source document (docs/PAPER_SOURCE.md) into a publication-ready, camera-ready student symposium or conference paper using the official ACM double-column template (acmart.cls, "sigconf") or IEEE conference template (IEEEtran.cls, conference).
 
 STRICT INSTRUCTIONS:
 1. Preserve every mathematical formula, equation, and formal definition in LaTeX syntax ($...$, \[...\]).

@@ -129,7 +129,7 @@ Akasic-Hybrid provides a single root CLI for all operations:
 # 1. Run Comprehensive Verification Suite (All Definition-of-Done Gates)
 python run.py verify
 
-# 2. Launch Interactive 8-Tab Web Dashboard
+# 2. Launch Interactive Web Console & Live Demo Studio
 python run.py demo
 
 # 3. Execute Complete Test Suite (53+ Unit & Integration Tests)
@@ -159,7 +159,34 @@ WITH RECALL 0.95;
 
 ---
 
-## 6. Verification & Test Summary
+## 6. Web Management Console & Live Demo Studio
+
+Akasic-Hybrid includes an offline-first, dependency-free database management console and presentation studio designed for university faculty evaluations and live production telemetry.
+
+### Key Console Capabilities:
+- **Linear/Grafana Aesthetic**: Dark technical engineering theme (`#0B0F14` base, `#11161D` surfaces, `#171E27` borders), system typography (`Inter`, `Segoe UI Variable`, `ui-monospace`), and tabular numbers.
+- **Left Navigation Rail**: 4 grouped workflows:
+  1. **PRESENT**: 1. Demo Studio (`#/demo`), 2. Overview & Architecture (`#/overview`)
+  2. **EXPLORE**: 3. Query Console (`#/query`), 4. Planner Lab (`#/planner`), 5. Storage & Buffer Lab (`#/storage`), 6. EV Fleet Map (`#/fleet`)
+  3. **EVIDENCE**: 7. Empirical Benchmarks (`#/benchmarks`), 8. Verification Gates (`#/verification`)
+  4. **REFERENCE**: 9. Schema & 3NF Proofs (`#/schema`)
+- **Persistent Top Status Bar**: Real-time WAL LSN (`LSN 1482`), 8KB page buffer pool hit rate (`95.6% HIT`), active ALQP physical strategy pill (`ALQP: STRATEGY B`), and database health status dot.
+- **9 Live Demo Scenes**:
+  - *Scene 1: One Engine, 3 Models* (interactive operator pipeline DAG with live execution).
+  - *Scene 2: Unified vs. Decoupled Race* (empirical benchmark RQ4 with candidate size selector and cross-store atomic rollback simulation).
+  - *Scene 3: The Unhappy Middle* (&sigma;_g &times; GLS regret curves and empirical CSV heatmap).
+  - *Scene 4: Declarative Recall* (interactive `WITH RECALL r*` slider with distance computation savings).
+  - *Scene 5: Ingestion & Compaction* (streaming insert simulator and geometric tombstone reclamation).
+  - *Scene 6: Crash & Recovery* (SIGKILL simulation with step-by-step CRC32 WAL replay).
+  - *Scene 7: Predictive Safety Mission* (Bengaluru operational map with 0.74 ms latency waterfall).
+  - *Scene 8: Why It Is Correct* (live soundness proofs for WCO join, MVCC snapshot isolation, and BCNF).
+  - *Scene 9: Free Command Bench* (interactive CLI emulator with presets).
+- **Keyboard Shortcuts**: `1` through `9` (direct tab switch), `P` (Presentation Mode full screen), `N` (Presenter Notes & Viva Q&A Drawer), `Ctrl+K` (Command Palette), `←` / `→` (Next/Prev Demo Scene).
+- **100% Offline & Zero-CDN**: Pure vanilla JS, CSS custom properties, and native SVG/Canvas charting with zero external font or script requests.
+
+---
+
+## 7. Verification & Test Summary
 
 All architectural components pass strict automated regression testing:
 
@@ -184,7 +211,7 @@ Phase 9: Interactive Web Dashboard (8 Tabs)             | PASSED          |   0.
 
 ---
 
-## 7. Documentation Index
+## 8. Documentation Index
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): Deep-dive engine architecture, page formats, and MVCC algorithms.
 - [docs/RESULTS.md](docs/RESULTS.md): Empirical benchmark results for RQ1–RQ5, hardware specs, and regret analysis.

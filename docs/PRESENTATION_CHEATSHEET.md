@@ -49,12 +49,21 @@
 
 ---
 
-## 4. 5-Minute Live Demonstration Script
+## 4. 5-Minute Live Demonstration Quick Reference
 
-| Step | Time | Screen / Action | Exact SQL / Cypher Query to Run | What to Highlight to the Examiner |
-|---|---|---|---|---|
-| **1. Overview** | 0:00 - 1:00 | Tab 1: Overview & Arch | *Navigate to `http://localhost:8000/`* | Show 3-in-1 data models, unified 64-bit entity ID space, zero network serialization. |
-| **2. Multi-Modal Query** | 1:00 - 2:15 | Tab 2: Query Console | Click Preset #1: **Predictive Safety**<br>`SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault_vector) AS sim`<br>`FROM vehicles v`<br>`JOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)`<br>`JOIN incident_reports i ON i.vehicle_id = v.id`<br>`WHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'`<br>`ORDER BY distance(i.embedding, $fault_vector)`<br>`LIMIT 10 WITH RECALL 0.95;` | Point out atomic execution combining relational filter (`v.battery_soc < 0.20`), 3-hop graph traversal, and vector similarity with declarative recall. Execution latency is $< 15\text{ ms}$. |
-| **3. EXPLAIN & ALQP** | 2:15 - 3:15 | Click **"Explain Execution Plan"** | *Inspect EXPLAIN plan report* | Show: (1) ECQO micro-probe output ($\sigma_g$ vs $\sigma_l$), (2) GLS divergence metric, (3) GBDT strategy router decision, (4) SIP bitmask pushdown into CSR traversal. |
-| **4. LSM Compaction** | 3:15 - 4:15 | Tab 4: Storage Lab | Click **"Trigger Background Compaction"** | Show segments consolidating from 8 down to 1, tombstone count dropping to near-zero, and instant latency recovery on live search. |
-| **5. Fleet Map & 3NF** | 4:15 - 5:00 | Tab 6 (Fleet Map) & Tab 8 (3NF Schema) | View real-time EV telemetry markers and ER diagram | Show Bengaluru real road network, dynamic emergency routing, and formal 3NF/BCNF verification across all 23 tables. |
+### Keyboard Controls & Hotkeys
+- **1..9**: Switch immediately to any view (1: Demo Studio, 2: Overview, 3: Query Console, 4: Planner Lab, 5: Storage Lab, 6: Fleet Map, 7: Benchmarks, 8: Verification, 9: Schema)
+- **P**: Toggle Presentation Mode (full screen focus, enlarged text)
+- **N**: Toggle Presenter Notes & Viva Q&A Drawer
+- **Ctrl+K**: Open Command Palette for quick search and action execution
+- **← / →**: Navigate through Demo Studio Scenes 1 through 9
+
+| Scene | Time | Action | What to Highlight to the Examiner |
+|---|---|---|---|
+| **Scene 1: One Engine, 3 Models** | 0:00 - 1:00 | Click **"Execute Hybrid Pipeline"** | Point out zero-IPC data transfer, unified 64-bit entity addressing `(table_id:16 \| offset:48)`, sub-millisecond execution. |
+| **Scene 2: Live Race vs Decoupled** | 1:00 - 2:00 | Select N=3,000, Click **"Run Live Race"**, Click **"Simulate Atomic Rollback"** | Point out crossover at N=3,000 (25.5 ms vs 26.8 ms), 7,631 bytes saved, single WAL sequence guaranteeing atomic rollback without 2PC. |
+| **Scene 3: The Unhappy Middle** | 2:00 - 3:00 | Click **"Preset: Unhappy Middle (&sigma;=5%, GLS=+1.5)"** | Show static 5% heuristic picking Strategy B with 3.81x regret; ALQP ECQO micro-probe measures local density and routes with 1.00x optimal. |
+| **Scene 4: Declarative Recall** | 3:00 - 3:45 | Drag **Target Recall slider** to 0.95 | Show dynamic early-termination threshold &tau;; saves 43.7% distance computations while guaranteeing user recall SLA. |
+| **Scene 5: Ingestion & Compaction** | 3:45 - 4:15 | Click **"+ Ingest 100 Vectors"**, then **"Trigger Compaction"** | Show Level 0 MemTable fill, immutable segment flush, geometric consolidation, and tombstone purging. |
+| **Scene 6: Crash & Recovery** | 4:15 - 4:45 | Click **"Simulate Hard Crash (SIGKILL)"** | Watch unified WAL redo pass verifying CRC32 checksums and replaying mutations up to LSN without data divergence. |
+| **Scene 7: Predictive Safety** | 4:45 - 5:00 | Click **"Trigger Low-SoC Alert (#112)"** | Watch EV #112 route to Indiranagar Hub #02 in 0.74 ms with query stage latency waterfall breakdown. |

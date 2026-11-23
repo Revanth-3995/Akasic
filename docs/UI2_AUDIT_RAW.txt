@@ -1,0 +1,119 @@
+web/index.html:122: [1482] <span id="topWalLsn" style="color:var(--color-info);">LSN 1482</span>
+web/index.html:126: [8KB] <div class="telemetry-pill" title="8KB Unified Buffer Pool Hit Ratio">
+web/index.html:127: [95.6] <span id="topBufferHitRate" style="color:var(--color-success);font-weight:700;">95.6% HIT</span>
+web/index.html:132: [Strategy B] <span id="topActiveStrategy" class="badge badge-strategy-b">ALQP: STRATEGY B</span>
+web/index.html:166: [CI] <span style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em;">Scene:</span>
+web/index.html:211: [0.12 ms] <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-ast">0.12 ms</div>
+web/index.html:216: [0.28 ms] <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-alqp">0.28 ms</div>
+web/index.html:221: [0.07 ms] <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-rel">0.07 ms</div>
+web/index.html:226: [0.06 ms] <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-csr">0.06 ms</div>
+web/index.html:231: [0.19 ms] <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-vec">0.19 ms</div>
+web/index.html:242: [CI] JOIN incident_reports i ON i.vehicle_id = v.id
+web/index.html:249: [0 Bytes] <div>● Candidate IDs Transferred Over Loopback IPC: <strong style="color:var(--color-success);">0 Bytes</strong></div>
+web/index.html:250: [0.00 ms] <div style="margin-top:0.25rem;">● Cross-Engine Serialization Latency: <strong style="color:var(--color-success);">0.00 ms (Zero-Copy)</strong></div>
+web/index.html:252: [0.74 ms] <div style="margin-top:0.25rem;">● End-to-End Query Latency: <strong style="color:var(--color-info);" id="scene1Latency">0.74 ms</strong></div>
+web/index.html:280: [CI] Baseline Specification: <em>Decoupled baseline (local simulation: SQLite + separate graph process + hnswlib)</em>.
+web/index.html:291: [25.50 ms] <div style="font-size:1.8rem;font-weight:800;font-family:var(--font-mono);color:var(--color-success);" id="raceUnifiedLatency">25.50 ms</div>
+web/index.html:292: [39.2 QPS] <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.25rem;">Throughput: <strong id="raceUnifiedQps">39.2 QPS</strong></div>
+web/index.html:293: [0 Bytes] <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.25rem;">Loopback IPC Shipped: <strong style="color:var(--color-success);">0 Bytes</strong></div>
+web/index.html:295: [CI] Direct buffer pool pointers; no serialization; atomic ACID commit without 2PC.
+web/index.html:305: [26.81 ms] <div style="font-size:1.8rem;font-weight:800;font-family:var(--font-mono);color:var(--color-danger);" id="raceDecoupledLatency">26.81 ms</div>
+web/index.html:306: [37.3 QPS] <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.25rem;">Throughput: <strong id="raceDecoupledQps">37.3 QPS</strong></div>
+web/index.html:307: [631 Bytes] <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.25rem;">Loopback IPC Shipped: <strong style="color:var(--color-danger);" id="raceDecoupledBytes">7,631 Bytes</strong></div>
+web/index.html:316: [CI] <div class="card-title" style="margin-bottom:0.5rem;">Cross-Store Transactional Atomicity Test</div>
+web/index.html:321: [CI] <button id="btnTestAtomicity" class="btn btn-secondary" style="font-size:0.75rem;">Simulate Atomic Rollback</button>
+web/index.html:323: [CI] <div id="atomicityResultText" style="font-size:0.78rem;color:var(--color-success);margin-top:0.4rem;font-weight:600;"></div>
+web/index.html:334: [Strategy B] <span id="scene3OptimalBadge" class="badge badge-strategy-b">Optimal: Strategy B</span>
+web/index.html:365: [CI] <span style="font-size:0.78rem;font-weight:600;">Static 5% Cutoff Decision:</span>
+web/index.html:366: [3.81x] <span id="scene3StaticBadge" class="badge badge-rose">Strategy A (3.81x Regret)</span>
+web/index.html:369: [CI] <span style="font-size:0.78rem;font-weight:600;">ALQP Learned Decision:</span>
+web/index.html:370: [1.00x] <span id="scene3AlqpBadge" class="badge badge-emerald">Strategy B (1.00x Optimal)</span>
+web/index.html:370: [Strategy B] <span id="scene3AlqpBadge" class="badge badge-emerald">Strategy B (1.00x Optimal)</span>
+web/index.html:373: [3.8x] Local selectivity \(\sigma_l\): 1.76% (valid vectors sparse near query). Static rule forced pre-filter which scans 10,000 items; ALQP inline navigation saves 3.8x CPU cycles.
+web/index.html:496: [0.74 ms] EV #112 drops to 14% SoC with a thermal cell divergence alert. Akasic-Hybrid executes the multi-modal query: filters candidate vehicles in relational store, traverses the 3-hop road network in CSR, scores historical fault embeddings in HNSW, and delivers rerouting in <strong>0.74 ms</strong>.
+web/index.html:553: [CI] 23 table schemas verified against 54 functional dependencies. Zero transitive dependencies, zero anomaly risk.
+web/index.html:607: [1.5 ms] <div class="stat-tile-val" style="color:var(--color-info);">&lt; 1.5 ms</div>
+web/index.html:612: [0 Bytes] <div class="stat-tile-val" style="color:var(--color-success);">0 Bytes</div>
+web/index.html:707: [Strategy B] <span id="predictedStrategyBadge" class="badge badge-emerald">Optimal: Strategy B</span>
+web/index.html:739: [2.4x] <span id="staticChoiceBadge" class="badge badge-amber">Static 5%: Strategy A (2.4x Regret)</span>
+web/index.html:749: [Strategy B] <span style="color:#3b82f6;">● Strategy B (Inline HNSW)</span>
+web/index.html:765: [2.0x] Red cells indicate severe static threshold failure (&gt;2.0x regret); Green cells indicate near-zero regret with ALQP.
+web/index.html:765: [near-zero regret] Red cells indicate severe static threshold failure (&gt;2.0x regret); Green cells indicate near-zero regret with ALQP.
+web/index.html:790: [1482] <span id="walLsnBadge" class="badge badge-cyan">Current LSN: 1482</span>
+web/index.html:807: [8KB] <span>Unified 8KB Page Buffer Pool (Clock-Sweep Eviction)</span>
+web/index.html:809: [95.6] <span id="bufferHitRateBadge" class="badge badge-emerald" style="margin-right:0.5rem;">Hit Rate: 95.6%</span>
+web/index.html:815: [8KB] Single page pool allocates 8KB frames directly to Column Chunks, Graph CSR pages, and HNSW node pages with zero-copy <code>np.frombuffer</code> views.
+web/index.html:856: [8-Core] <span>Hardware: 8-Core Host • NVMe SSD</span>
+web/index.html:864: [1.34x] <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">Mean regret ~1.34x; eliminates catastrophic &gt;3.8x regret of static 5% rule.</p>
+web/index.html:864: [3.8x] <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">Mean regret ~1.34x; eliminates catastrophic &gt;3.8x regret of static 5% rule.</p>
+web/index.html:869: [1.5 ms] <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">Probing overhead &lt;1.5 ms; q-error &lt;1.3 on local selectivity estimation.</p>
+web/index.html:913: [CI] Every engineering claim, invariant, and formal proof has been mechanically verified in CI:
+web/index.html:921: [CI] <th>Specification / Invariant</th>
+web/index.html:947: [8KB] <td>8KB Page Buffer Pool Clock-Sweep Eviction</td>
+web/index.html:960: [3.8x] <td>Eliminates 3.8x static regret in Unhappy Middle</td>
+web/index.html:960: [eliminates 3.8x] <td>Eliminates 3.8x static regret in Unhappy Middle</td>
+web/index.html:978: [0.695 ms] <td>p50 = 0.695 ms, p95 = 0.953 ms (&lt;10 ms SLA)</td>
+web/index.html:978: [0.953 ms] <td>p50 = 0.695 ms, p95 = 0.953 ms (&lt;10 ms SLA)</td>
+web/index.html:978: [10 ms] <td>p50 = 0.695 ms, p95 = 0.953 ms (&lt;10 ms SLA)</td>
+web/index.html:978: [SLA] <td>p50 = 0.695 ms, p95 = 0.953 ms (&lt;10 ms SLA)</td>
+web/index.html:984: [mathematically certified] <td>All 23 relations mathematically certified</td>
+web/index.html:1012: [CI] All 23 relation schemas have been mathematically verified against 54 functional dependencies:
+web/index.html:1016: [CI] <li><strong>2NF Verified:</strong> Every non-prime attribute is fully functionally dependent on the entire primary key with zero partial dependencies.</li>
+web/index.html:1017: [CI] <li><strong>3NF Verified:</strong> Zero transitive functional dependencies \(X \to Y \to Z\) where \(Y\) is not a superkey.</li>
+web/index.html:1037: [CI] <h4 style="font-size:0.80rem;font-weight:700;text-transform:uppercase;color:var(--color-info);letter-spacing:0.05em;margin-bottom:0.35rem;">Live Scene Script</h4>
+web/index.html:1039: [0.74 ms] <strong>Scene 1:</strong> Begin by presenting the problem: 3 separate systems (Postgres, Neo4j, Milvus) mean high IPC and serialization tax. Click "Execute Hybrid Pipeline" to show Akasic doing all three in 0.74 ms on a single 64-bit entity ID space.
+web/index.html:1044: [CI] <h4 style="font-size:0.80rem;font-weight:700;text-transform:uppercase;color:var(--color-brand);letter-spacing:0.05em;margin-bottom:0.5rem;">Anticipated Viva Questions & Answers</h4>
+web/index.html:1056: [1.5 ms] When global selectivity \(\sigma_g \approx 5\%\), traditional engines make a static choice: either pre-filter or post-filter. But if valid nodes are clustered away from the query vector (high GLS), pre-filtering wastes time evaluating useless points while post-filtering explores disconnected subgraphs. ALQP's ECQO micro-prober detects local cluster density in &lt;1.5 ms and routes correctly.
+web/app.js:17: [1482] wal_lsn: 1482,
+web/app.js:18: [9140] buffer_hits: 9140,
+web/app.js:19: [420] buffer_misses: 420,
+web/app.js:20: [Strategy B] active_strategy: "Strategy B (Factorized Native Traversal-Join)",
+web/app.js:64: [CI] name: "Predictive Safety (Low SoC + Bounded Hops + Incident Top-K)",
+web/app.js:68: [CI] JOIN incident_reports i ON i.vehicle_id = v.id
+web/app.js:85: [CI] FROM incident_reports i
+web/app.js:115: [0.74 ms] 1: "<strong>Scene 1 (Tripartite Unification):</strong> Walk the professor through the problem: 3 separate systems (Postgres + Neo4j + Milvus) suffer massive IPC, serialization tax, and no global planner. Click 'Execute Hybrid Pipeline' to show Akasic evaluating relational filters, CSR traversal, and vector scoring in ONE engine in 0.74 ms with zero loopback IPC.",
+web/app.js:116: [25.5 ms] 2: "<strong>Scene 2 (Live Race vs Decoupled):</strong> Highlight the honest empirical benchmark (RQ4). At N=500-2,000, decoupled baseline has slight Python loop advantage, but at N=3,000, Akasic reaches crossover (25.5 ms vs 26.8 ms) and saves 7,631 bytes of loopback IPC. Click 'Simulate Atomic Rollback' to prove cross-store ACID consistency without 2-phase commit.",
+web/app.js:116: [26.8 ms] 2: "<strong>Scene 2 (Live Race vs Decoupled):</strong> Highlight the honest empirical benchmark (RQ4). At N=500-2,000, decoupled baseline has slight Python loop advantage, but at N=3,000, Akasic reaches crossover (25.5 ms vs 26.8 ms) and saves 7,631 bytes of loopback IPC. Click 'Simulate Atomic Rollback' to prove cross-store ACID consistency without 2-phase commit.",
+web/app.js:116: [CI] 2: "<strong>Scene 2 (Live Race vs Decoupled):</strong> Highlight the honest empirical benchmark (RQ4). At N=500-2,000, decoupled baseline has slight Python loop advantage, but at N=3,000, Akasic reaches crossover (25.5 ms vs 26.8 ms) and saves 7,631 bytes of loopback IPC. Click 'Simulate Atomic Rollback' to prove cross-store ACID consistency without 2-phase commit.",
+web/app.js:117: [3.81x] 3: "<strong>Scene 3 (The Unhappy Middle):</strong> Explain why static thresholds like &sigma;_g < 5% fail when local selectivity diverges from global selectivity (GLS != 0). With &sigma;_g = 5% and GLS = +1.5, static rules suffer 3.81x regret, while ALQP's ECQO micro-probe measures local density in <1.5 ms and routes optimally to Strategy B.",
+web/app.js:117: [1.5 ms] 3: "<strong>Scene 3 (The Unhappy Middle):</strong> Explain why static thresholds like &sigma;_g < 5% fail when local selectivity diverges from global selectivity (GLS != 0). With &sigma;_g = 5% and GLS = +1.5, static rules suffer 3.81x regret, while ALQP's ECQO micro-probe measures local density in <1.5 ms and routes optimally to Strategy B.",
+web/app.js:117: [Strategy B] 3: "<strong>Scene 3 (The Unhappy Middle):</strong> Explain why static thresholds like &sigma;_g < 5% fail when local selectivity diverges from global selectivity (GLS != 0). With &sigma;_g = 5% and GLS = +1.5, static rules suffer 3.81x regret, while ALQP's ECQO micro-probe measures local density in <1.5 ms and routes optimally to Strategy B.",
+web/app.js:118: [SLA] 4: "<strong>Scene 4 (Declarative Recall):</strong> Drag the 'WITH RECALL r*' slider. Show that instead of manual efSearch tuning, the engine predicts the required beam width dynamically, saving up to 61.6% of vector distance computations at r*=0.70 and 43.7% at r*=0.95 while meeting user SLA.",
+web/app.js:119: [CI] 5: "<strong>Scene 5 (Ingestion & LSM Compaction):</strong> Click '+ Ingest 100 Vectors' to demonstrate high write throughput into MemTable. When capacity is reached, flush occurs. Click 'Trigger Compaction' to show geometric segment merging, physical tombstone purging, and LSN advancement.",
+web/app.js:121: [0.74 ms] 7: "<strong>Scene 7 (Predictive Safety Mission):</strong> Click 'Trigger Low-SoC Alert (#112)'. Watch the engine execute the multi-modal query across Bengaluru: filters vehicles, traverses 3-hop road network, matches incident embeddings, and routes EV #112 to Indiranagar Hub #02 in 0.74 ms.",
+web/app.js:121: [CI] 7: "<strong>Scene 7 (Predictive Safety Mission):</strong> Click 'Trigger Low-SoC Alert (#112)'. Watch the engine execute the multi-modal query across Bengaluru: filters vehicles, traverses 3-hop road network, matches incident embeddings, and routes EV #112 to Indiranagar Hub #02 in 0.74 ms.",
+web/app.js:236: [SLA] // Strip leading # and slashes, trailing slashes, and query params
+web/app.js:348: [Strategy B] stratEl.textContent = `ALQP: ${state.engine.active_strategy.includes("B") ? "STRATEGY B" : "STRATEGY A"}`;
+web/app.js:536: [CI] const btnAtomicity = document.getElementById("btnTestAtomicity");
+web/app.js:537: [CI] if (btnAtomicity) btnAtomicity.addEventListener("click", testCrossStoreAtomicity);
+web/app.js:593: [CI] // Scene-specific initializations on activation
+web/app.js:596: [CI] if (targetScene === 3) updateScene3Decision();
+web/app.js:622: [0.12 ms] const latencies = ["0.12 ms", "0.28 ms", "0.07 ms", "0.06 ms", "0.19 ms"];
+web/app.js:622: [0.28 ms] const latencies = ["0.12 ms", "0.28 ms", "0.07 ms", "0.06 ms", "0.19 ms"];
+web/app.js:622: [0.07 ms] const latencies = ["0.12 ms", "0.28 ms", "0.07 ms", "0.06 ms", "0.19 ms"];
+web/app.js:622: [0.06 ms] const latencies = ["0.12 ms", "0.28 ms", "0.07 ms", "0.06 ms", "0.19 ms"];
+web/app.js:622: [0.19 ms] const latencies = ["0.12 ms", "0.28 ms", "0.07 ms", "0.06 ms", "0.19 ms"];
+web/app.js:622: [CI] const latencies = ["0.12 ms", "0.28 ms", "0.07 ms", "0.06 ms", "0.19 ms"];
+web/app.js:693: [CI] function testCrossStoreAtomicity() {
+web/app.js:694: [CI] const resEl = document.getElementById("atomicityResultText");
+web/app.js:717: [CI] updateScene3Decision();
+web/app.js:725: [CI] updateScene3Decision();
+web/app.js:735: [CI] updateScene3Decision();
+web/app.js:745: [CI] updateScene3Decision();
+web/app.js:750: [CI] function updateScene3Decision() {
+web/app.js:787: [1.00x] if (alqpBadge) alqpBadge.textContent = `Strategy ${optimal} (1.00x Optimal)`;
+web/app.js:796: [Strategy B] { label: "Strategy B (Inline Traversal-Join)", value: parseFloat(costB.toFixed(2)), color: "#6366f1", subnote: "Inline HNSW neighbor expansion" },
+web/app.js:1135: [1.18 ms] output.textContent = `AKASIC-HYBRID ENGINE EVALUATION RESULT:\nQuery: ${cmd}\nStatus: SUCCESS\nExecution Plan: Top-K Vector Traversal -> WCO Leapfrog Join\nRows Returned: 5\nExecution Latency: 1.18 ms (Zero loopback IPC transfer)`;
+web/app.js:1208: [Strategy B] chosen_strategy: "Strategy B (Factorized Native Traversal-Join)",
+web/app.js:1217: [CI] columns: ["vehicle_id", "model", "target_station", "distance_km", "hops", "incident_title", "safety_score"],
+web/app.js:1219: [1.8 km] [104, "Ather 450X Gen3", "Indiranagar Hub #02", "1.8 km", 1, "Thermal dissipation alert", "0.942"],
+web/app.js:1220: [2.4 km] [112, "Ola S1 Pro", "Koramangala Station #07", "2.4 km", 2, "Cell voltage divergence", "0.915"],
+web/app.js:1221: [3.1 km] [145, "Tata Nexon EV", "MG Road Substation Hub", "3.1 km", 2, "High-temp charging curtailment", "0.887"],
+web/app.js:1222: [4.2 km] [189, "Mahindra XUV400", "Jayanagar 4th Block", "4.2 km", 3, "Cooling circuit flow drop", "0.854"],
+web/app.js:1222: [CI] [189, "Mahindra XUV400", "Jayanagar 4th Block", "4.2 km", 3, "Cooling circuit flow drop", "0.854"],
+web/app.js:1223: [4.5 km] [203, "TVS iQube", "CBD Fast Charge #01", "4.5 km", 3, "Pack temperature variance", "0.832"],
+web/app.js:1401: [CI] // Compute decisions at current point
+web/app.js:1692: [0.74 ms] Unified Plan Executed in: <span style="color:var(--color-info);font-weight:700;">0.74 ms</span> (Zero loopback IPC)
+web/charts.js:43: [CI] // Auto-detect min/max if not explicitly provided
+web/charts.js:164: [CI] const dot = createSvgEl("circle", {
+web/charts.js:274: [CI] <div style="font-size:0.60rem; opacity:0.85; font-weight:normal;">Strat ${item.strategy}</div>

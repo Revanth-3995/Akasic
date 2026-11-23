@@ -712,6 +712,47 @@ button, .btn {
   border: 1px solid var(--color-info-border);
 }
 
+/* Provenance Tags (Rule R3: LIVE, CACHED, DESIGN, SIMULATION) */
+.badge-live {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  font-size: 0.65rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  cursor: help;
+}
+
+.badge-cached {
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  font-size: 0.65rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  cursor: help;
+}
+
+.badge-design {
+  background-color: rgba(147, 51, 234, 0.15);
+  color: #a855f7;
+  border: 1px solid rgba(147, 51, 234, 0.4);
+  font-size: 0.65rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  cursor: help;
+}
+
+.badge-simulation {
+  background-color: rgba(100, 116, 139, 0.2);
+  color: #94a3b8;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+  font-size: 0.65rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  cursor: help;
+}
+
 /* Slider Controls */
 .slider-group {
   margin-bottom: 0.85rem;
@@ -915,10 +956,25 @@ table.data-table tr:hover td {
 }
 
 /* ==========================================================================
-   Presentation Mode & Full-Screen Overrides
+   Presentation Mode & Full-Screen Overrides (>= 18px font)
    ========================================================================== */
 body.presentation-mode {
-  font-size: 16px;
+  font-size: 18px;
+}
+
+body.presentation-mode p,
+body.presentation-mode span,
+body.presentation-mode li {
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+body.presentation-mode .card-title {
+  font-size: 1.35rem;
+}
+
+body.presentation-mode .stat-tile-val {
+  font-size: 2.2rem;
 }
 
 body.presentation-mode #navRail {
@@ -927,11 +983,70 @@ body.presentation-mode #navRail {
 
 body.presentation-mode #topBar {
   padding: 0 2rem;
-  height: 60px;
+  height: 64px;
 }
 
 body.presentation-mode #viewportContent {
-  padding: 1.5rem 2.5rem;
+  padding: 1.5rem 3rem;
+}
+
+/* Horizontal Scene Stepper Bar */
+.scene-stepper-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding: 0.35rem 0;
+  scrollbar-width: thin;
+}
+
+.scene-stepper-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-raised);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease-out;
+  user-select: none;
+}
+
+.scene-stepper-pill:hover {
+  background-color: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-default);
+}
+
+.scene-stepper-pill.active {
+  background-color: rgba(59, 130, 246, 0.15);
+  border-color: #3b82f6;
+  color: #60a5fa;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.25);
+}
+
+.scene-stepper-pill .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-default);
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+}
+
+.scene-stepper-pill.active .step-num {
+  background-color: #3b82f6;
+  color: #ffffff;
+  border-color: #3b82f6;
 }
 
 /* Presenter Drawer */

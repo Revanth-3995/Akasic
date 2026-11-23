@@ -219,6 +219,9 @@ class HybridParser:
         ast.insert_values = values_dict
 
     def _parse_select(self, sql: str, ast: QueryAST):
+        # 0. Normalize unicode arrow '→' to '->'
+        sql = sql.replace("→", "->")
+
         # 1. WITH RECALL
         m_recall = re.search(r"WITH\s+RECALL\s+([0-9\.]+)", sql, re.IGNORECASE)
         if m_recall:
@@ -231,38 +234,123 @@ class HybridParser:
             ast.limit_k = int(m_limit.group(1))
             sql = sql[:m_limit.start()] + sql[m_limit.end():]
 
-        # 3. ORDER BY distance(col, $param)
-        m_order = re.search(r"ORDER\s+BY\s+distance\s*\(\s*([a-zA-Z0-9_\.]+)\s*,\s*(\$[a-zA-Z0-9_]+)\s*\)", sql, re.IGNORECASE)
+        # 3. ORDER BY distance(col, $param) or general ORDER BY
+        m_order = re.search(
+            r"ORDER\s+BY\s+(?:distance\s*\(\s*([a-zA-Z0-9_\.]+)\s*,\s*(\$[a-zA-Z0-9_]+)\s*\)|([a-zA-Z0-9_\.]+))(?:\s+ASC|\s+DESC)?",
+            sql,
+            re.IGNORECASE,
+        )
         if m_order:
-            ast.order_by_vector_col = m_order.group(1).split(".")[-1]
-            ast.order_by_param = m_order.group(2)
+            if m_order.group(1):
+                ast.order_by_vector_col = m_order.group(1).split(".")[-1]
+                ast.order_by_param = m_order.group(2)
+            elif m_order.group(3):
+                ast.order_by_vector_col = m_order.group(3).split(".")[-1]
             sql = sql[:m_order.start()] + sql[m_order.end():]
 
-        # 4. SELECT projections FROM table [alias]
-        m_from = re.search(r"SELECT\s+(.*?)\s+FROM\s+([a-zA-Z0-9_]+)(?:\s+([a-zA-Z0-9_]+))?(?:\s+WHERE\s+(.*))?", sql, re.IGNORECASE | re.DOTALL)
+        # 4. Separate WHERE clause if present
+        m_where = re.search(r"\bWHERE\b\s+(.*)", sql, re.IGNORECASE | re.DOTALL)
+        where_str = ""
+        if m_where:
+            where_str = m_where.group(1).strip()
+            sql_before_where = sql[:m_where.start()].strip()
+        else:
+            sql_before_where = sql.strip()
+
+        # 5. Parse SELECT projections FROM table_and_joins
+        m_from = re.search(r"SELECT\s+(.*?)\s+FROM\s+(.*)", sql_before_where, re.IGNORECASE | re.DOTALL)
         if not m_from:
             raise ValueError(f"Malformed SELECT syntax: {sql}")
 
         proj_str = m_from.group(1)
-        ast.projections = [p.strip() for p in proj_str.split(",")]
-        ast.table_name = m_from.group(2)
-        ast.alias = m_from.group(3) or ast.table_name
+        ast.projections = self._split_projections(proj_str)
 
-        where_clause = m_from.group(4)
-        if where_clause:
-            self._parse_where_clause(where_clause.strip(), ast)
+        from_clause = m_from.group(2).strip()
+        self._parse_from_and_joins(from_clause, ast)
 
-    def _parse_where_clause(self, where_str: str, ast: QueryAST):
-        # Check for graph pattern: AND (n)-[:REL*1..2]->(:Node {id: $anchor})
-        pattern_regex = r"\(([a-zA-Z0-9_]+)\)\s*-\s*\[:([a-zA-Z0-9_]+)(?:\*([0-9]+)\.\.([0-9]+))?\]\s*->\s*\((?::([a-zA-Z0-9_]+))?\s*(?:\{\s*([a-zA-Z0-9_]+)\s*:\s*(\$[a-zA-Z0-9_]+|[0-9]+)\s*\})?\)"
-        m_pat = re.search(pattern_regex, where_str)
-        if m_pat:
+        if where_str:
+            self._parse_where_clause(where_str, ast)
+
+    def _split_projections(self, proj_str: str) -> list[str]:
+        items = []
+        curr = []
+        depth = 0
+        for ch in proj_str:
+            if ch == "(":
+                depth += 1
+                curr.append(ch)
+            elif ch == ")":
+                depth -= 1
+                curr.append(ch)
+            elif ch == "," and depth == 0:
+                s = "".join(curr).strip()
+                if s:
+                    items.append(s)
+                curr = []
+            else:
+                curr.append(ch)
+        if curr:
+            s = "".join(curr).strip()
+            if s:
+                items.append(s)
+        return items
+
+    def _parse_from_and_joins(self, from_str: str, ast: QueryAST):
+        from_str = from_str.replace("→", "->")
+
+        # Find first JOIN or MATCH
+        m_join = re.search(r"\b(JOIN|MATCH)\b", from_str, re.IGNORECASE)
+        if not m_join:
+            parts = from_str.split()
+            ast.table_name = parts[0]
+            ast.alias = parts[1] if len(parts) > 1 else ast.table_name
+            return
+
+        lead = from_str[:m_join.start()].strip()
+        parts = lead.split()
+        ast.table_name = parts[0]
+        ast.alias = parts[1] if len(parts) > 1 else ast.table_name
+
+        rest = from_str[m_join.start():].strip()
+
+        # Extract graph pattern from JOIN ... ON or MATCH ...
+        # (src)-[:REL*min..max]->(dst)
+        pattern_regex = r"\(([a-zA-Z0-9_]+)\)\s*-\s*\[:([a-zA-Z0-9_]+)(?:\*([0-9]+)\.\.([0-9]+))?\]\s*->\s*\((?::([a-zA-Z0-9_]+)|([a-zA-Z0-9_]+))?\s*(?:\{\s*([a-zA-Z0-9_]+)\s*:\s*(\$[a-zA-Z0-9_]+|[0-9]+)\s*\})?\)"
+        m_pat = re.search(pattern_regex, rest)
+        if m_pat and not ast.graph_pattern:
             src_a = m_pat.group(1)
             rel_t = m_pat.group(2)
             min_h = int(m_pat.group(3)) if m_pat.group(3) else 1
             max_h = int(m_pat.group(4)) if m_pat.group(4) else min_h
-            dst_t = m_pat.group(5)
-            anchor_val_str = m_pat.group(7)
+            dst_t = m_pat.group(5) or m_pat.group(6)
+            anchor_val_str = m_pat.group(8)
+
+            anchor_param = anchor_val_str if (anchor_val_str and anchor_val_str.startswith("$")) else None
+            anchor_val = int(anchor_val_str) if (anchor_val_str and not anchor_val_str.startswith("$")) else None
+
+            ast.graph_pattern = GraphPatternAST(
+                src_alias=src_a,
+                rel_type=rel_t,
+                min_hops=min_h,
+                max_hops=max_h,
+                dst_table=dst_t,
+                dst_anchor_param=anchor_param,
+                dst_anchor_val=anchor_val,
+            )
+
+    def _parse_where_clause(self, where_str: str, ast: QueryAST):
+        where_str = where_str.replace("→", "->")
+
+        # Check for graph pattern: (n)-[:REL*1..2]->(:Node {id: $anchor})
+        pattern_regex = r"\(([a-zA-Z0-9_]+)\)\s*-\s*\[:([a-zA-Z0-9_]+)(?:\*([0-9]+)\.\.([0-9]+))?\]\s*->\s*\((?::([a-zA-Z0-9_]+)|([a-zA-Z0-9_]+))?\s*(?:\{\s*([a-zA-Z0-9_]+)\s*:\s*(\$[a-zA-Z0-9_]+|[0-9]+)\s*\})?\)"
+        m_pat = re.search(pattern_regex, where_str)
+        if m_pat and not ast.graph_pattern:
+            src_a = m_pat.group(1)
+            rel_t = m_pat.group(2)
+            min_h = int(m_pat.group(3)) if m_pat.group(3) else 1
+            max_h = int(m_pat.group(4)) if m_pat.group(4) else min_h
+            dst_t = m_pat.group(5) or m_pat.group(6)
+            anchor_val_str = m_pat.group(8)
 
             anchor_param = anchor_val_str if (anchor_val_str and anchor_val_str.startswith("$")) else None
             anchor_val = int(anchor_val_str) if (anchor_val_str and not anchor_val_str.startswith("$")) else None

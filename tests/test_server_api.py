@@ -7,6 +7,11 @@ from akasic.api.server.app import (
     get_schema,
     get_telemetry,
     trigger_checkpoint,
+    simulate_planner,
+    compare_run,
+    compare_crash,
+    PlannerSimulateRequest,
+    CompareRunRequest,
 )
 
 
@@ -48,4 +53,24 @@ def test_server_api_endpoints():
     ))
     assert res_exp["status"] == "success"
     assert "explain_text" in res_exp
+
+    # 7. POST /api/planner/simulate
+    p_res = simulate_planner(PlannerSimulateRequest(sigma_g=0.05, gls=1.5, cache_saturation=0.3))
+    assert p_res["status"] == "success"
+    assert p_res["strategy"] in ["PRE_FILTER", "INLINE", "ADAPTIVE"]
+    assert p_res["recommended_ef"] >= 10
+    assert "predicted_costs" in p_res
+
+    # 8. POST /api/compare/run
+    c_res = compare_run(CompareRunRequest(n_entities=3000))
+    assert c_res["status"] == "success"
+    assert c_res["scoreboard"]["speed"]["winner"] in ["Akasic", "Decoupled baseline"]
+    assert c_res["unified"]["bytes_transferred"] == 0
+    assert c_res["decoupled"]["bytes_transferred"] > 0
+
+    # 9. POST /api/compare/crash
+    crash_res = compare_crash()
+    assert crash_res["status"] == "success"
+    assert crash_res["akasic"]["result"] == "CONSISTENT"
+    assert crash_res["decoupled"]["result"] == "INCONSISTENT / CORRUPTED"
     assert "AKASIC-HYBRID QUERY PLAN REPORT" in res_exp["explain_text"]

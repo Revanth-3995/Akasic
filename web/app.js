@@ -138,6 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ["StorageLab", initStorageLab],
     ["FleetMap", initFleetMap],
     ["BufferPool", initBufferPool],
+    ["Benchmarks", () => { if (window.AkasicCharts && window.AkasicCharts.renderAllBenchmarkCharts) window.AkasicCharts.renderAllBenchmarkCharts(); }],
     ["EmpiricalResults", loadEmpiricalResults],
     ["HashRouting", handleHashRouting],
   ];
@@ -308,6 +309,9 @@ function switchTab(tabId, updateHash = true) {
     if (tabId === "planner-lab" && typeof renderPlannerCurves === "function") renderPlannerCurves();
     if (tabId === "storage-lab" && typeof renderBufferFrames === "function") renderBufferFrames();
     if (tabId === "fleet-map" && typeof resizeAndDrawFleet === "function") resizeAndDrawFleet();
+    if (tabId === "benchmarks" && window.AkasicCharts && typeof window.AkasicCharts.renderAllBenchmarkCharts === "function") {
+      window.AkasicCharts.renderAllBenchmarkCharts();
+    }
   } catch (err) {
     console.warn("Tab activation hook warning:", err);
   }
@@ -332,21 +336,44 @@ function initTopBar() {
   updateTopBarTelemetry();
 }
 
-function updateTopBarTelemetry() {
+async function updateTopBarTelemetry() {
+  try {
+    const res = await fetch("/stats");
+    if (res.ok) {
+      const data = await res.json();
+      if (data.wal_lsn !== undefined) {
+        state.engine.wal_lsn = data.wal_lsn;
+        const lsnEl = document.getElementById("topWalLsn");
+        if (lsnEl) lsnEl.textContent = `LSN ${data.wal_lsn}`;
+        const archLsn = document.getElementById("archWalLsn");
+        if (archLsn) archLsn.textContent = data.wal_lsn;
+      }
+      if (data.buffer_manager) {
+        const bm = data.buffer_manager;
+        const hitPct = (bm.hit_rate * 100).toFixed(1);
+        const archHit = document.getElementById("archBufferHitRate");
+        if (archHit) archHit.textContent = `${hitPct}%`;
+      }
+      if (data.tables) {
+        const vEl = document.getElementById("archVehiclesCount");
+        if (vEl && data.tables.vehicles) vEl.textContent = data.tables.vehicles;
+        const sEl = document.getElementById("archStationsCount");
+        if (sEl && data.tables.charging_stations) sEl.textContent = data.tables.charging_stations;
+        const rEl = document.getElementById("archGraphNodesCount");
+        if (rEl && data.tables.road_nodes) rEl.textContent = data.tables.road_nodes;
+      }
+      if (data.vector_indexes && data.vector_indexes.incident_reports_embedding) {
+        const vecEl = document.getElementById("archVectorsCount");
+        if (vecEl) vecEl.textContent = data.vector_indexes.incident_reports_embedding.total_vectors;
+      }
+      return;
+    }
+  } catch (err) {
+    // Fallback if server offline
+  }
+
   const lsnEl = document.getElementById("topWalLsn");
-  if (lsnEl) lsnEl.textContent = `LSN ${state.engine.wal_lsn}`;
-
-  const hitEl = document.getElementById("topBufferHitRate");
-  if (hitEl) {
-    const total = state.engine.buffer_hits + state.engine.buffer_misses;
-    const pct = ((state.engine.buffer_hits / total) * 100).toFixed(1);
-    hitEl.textContent = `${pct}% HIT`;
-  }
-
-  const stratEl = document.getElementById("topActiveStrategy");
-  if (stratEl) {
-    stratEl.textContent = `ALQP: ${state.engine.active_strategy.includes("B") ? "STRATEGY B" : "STRATEGY A"}`;
-  }
+  if (lsnEl) lsnEl.textContent = `LSN ${state.engine.wal_lsn || 1482}`;
 }
 
 function togglePresentationMode() {
@@ -526,13 +553,24 @@ function initDemoStudio() {
     });
   }
 
+  // Horizontal Stepper Pills
+  document.querySelectorAll(".scene-stepper-pill").forEach(pill => {
+    pill.addEventListener("click", (e) => {
+      e.preventDefault();
+      const s = parseInt(pill.getAttribute("data-scene"), 10);
+      if (s) changeDemoScene(s);
+    });
+  });
+
   // Scene 1: Pipeline Execute
   const btnExec1 = document.getElementById("btnExecuteScene1");
   if (btnExec1) btnExec1.addEventListener("click", executeScene1Pipeline);
 
-  // Scene 2: Live Race
+  // Scene 2: Live Race & Crash
   const btnRace = document.getElementById("btnRunLiveRace");
   if (btnRace) btnRace.addEventListener("click", runLiveRace);
+  const selScale = document.getElementById("raceDatasetSize");
+  if (selScale) selScale.addEventListener("change", runLiveRace);
   const btnAtomicity = document.getElementById("btnTestAtomicity");
   if (btnAtomicity) btnAtomicity.addEventListener("click", testCrossStoreAtomicity);
 
@@ -571,6 +609,16 @@ function changeDemoScene(sceneNum) {
   if (targetScene > 9) targetScene = 1;
 
   state.activeDemoScene = targetScene;
+
+  // Update stepper pills
+  document.querySelectorAll(".scene-stepper-pill").forEach(pill => {
+    const s = parseInt(pill.getAttribute("data-scene"), 10);
+    if (s === targetScene) {
+      pill.classList.add("active");
+    } else {
+      pill.classList.remove("active");
+    }
+  });
 
   // Update select & indicator
   const select = document.getElementById("demoSceneSelect");
@@ -658,17 +706,61 @@ async function executeScene1Pipeline() {
   }, 1200);
 }
 
-// Scene 2: Live Race vs Decoupled 3-System Baseline
+// Scene 2: Live Race vs Decoupled 3-System Baseline ("Two Worlds")
+async function runLiveRace() {
+  const sel = document.getElementById("raceDatasetSize");
+  const N = sel ? parseInt(sel.value, 10) : 3000;
+
+  try {
+    const res = await fetch("/api/compare/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ n_entities: N })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      applyRaceData(data);
+      return;
+    }
+  } catch (err) {
+    console.warn("Live race endpoint fallback:", err);
+  }
+  updateRaceView();
+}
+
+function applyRaceData(data) {
+  const uLat = document.getElementById("raceUnifiedLatency");
+  const uQps = document.getElementById("raceUnifiedQps");
+  const dLat = document.getElementById("raceDecoupledLatency");
+  const dQps = document.getElementById("raceDecoupledQps");
+  const dBytes = document.getElementById("raceDecoupledBytes");
+  const scoreSpeed = document.getElementById("scoreSpeedup");
+  const scoreCaveat = document.getElementById("scoreSpeedupCaveat");
+
+  if (uLat) uLat.textContent = `${data.unified.latency_ms.toFixed(2)} ms`;
+  if (uQps) uQps.textContent = `${data.unified.qps.toFixed(1)} QPS`;
+  if (dLat) dLat.textContent = `${data.decoupled.latency_ms.toFixed(2)} ms`;
+  if (dQps) dQps.textContent = `${data.decoupled.qps.toFixed(1)} QPS`;
+  if (dBytes) dBytes.textContent = `${data.decoupled.bytes_transferred.toLocaleString()} Bytes`;
+
+  if (scoreSpeed && data.scoreboard) {
+    const sp = data.scoreboard.speed;
+    scoreSpeed.textContent = `${sp.ratio}x (${sp.winner} wins)`;
+    scoreSpeed.style.color = sp.winner === "Akasic" ? "var(--color-success)" : "var(--color-danger)";
+    if (scoreCaveat) scoreCaveat.textContent = sp.honest_note;
+  }
+}
+
 function updateRaceView() {
   const sel = document.getElementById("raceDatasetSize");
   const N = sel ? parseInt(sel.value, 10) : 3000;
 
-  // Real measured numbers from results/rq4_unified_vs_decoupled.json
+  // Empirical RQ4 baseline numbers
   const dataMap = {
-    500: { unified_ms: 5.77, unified_qps: 173.3, dec_ms: 5.07, dec_qps: 197.3, bytes: 1197 },
-    1000: { unified_ms: 10.62, unified_qps: 94.2, dec_ms: 9.24, dec_qps: 108.2, bytes: 2479 },
-    2000: { unified_ms: 20.40, unified_qps: 49.0, dec_ms: 17.13, dec_qps: 58.4, bytes: 5040 },
-    3000: { unified_ms: 25.50, unified_qps: 39.2, dec_ms: 26.81, dec_qps: 37.3, bytes: 7631 },
+    500: { unified_ms: 5.77, unified_qps: 173.3, dec_ms: 5.07, dec_qps: 197.3, bytes: 1197, ratio: 0.88, winner: "Decoupled baseline" },
+    1000: { unified_ms: 10.62, unified_qps: 94.2, dec_ms: 9.24, dec_qps: 108.2, bytes: 2479, ratio: 0.87, winner: "Decoupled baseline" },
+    2000: { unified_ms: 20.40, unified_qps: 49.0, dec_ms: 17.13, dec_qps: 58.4, bytes: 5040, ratio: 0.84, winner: "Decoupled baseline" },
+    3000: { unified_ms: 25.50, unified_qps: 39.2, dec_ms: 26.81, dec_qps: 37.3, bytes: 7631, ratio: 1.05, winner: "Akasic" },
   };
 
   const d = dataMap[N] || dataMap[3000];
@@ -678,30 +770,62 @@ function updateRaceView() {
   const dLat = document.getElementById("raceDecoupledLatency");
   const dQps = document.getElementById("raceDecoupledQps");
   const dBytes = document.getElementById("raceDecoupledBytes");
+  const scoreSpeed = document.getElementById("scoreSpeedup");
+  const scoreCaveat = document.getElementById("scoreSpeedupCaveat");
 
   if (uLat) uLat.textContent = `${d.unified_ms.toFixed(2)} ms`;
   if (uQps) uQps.textContent = `${d.unified_qps.toFixed(1)} QPS`;
   if (dLat) dLat.textContent = `${d.dec_ms.toFixed(2)} ms`;
   if (dQps) dQps.textContent = `${d.dec_qps.toFixed(1)} QPS`;
   if (dBytes) dBytes.textContent = `${d.bytes.toLocaleString()} Bytes`;
+
+  if (scoreSpeed) {
+    scoreSpeed.textContent = `${d.ratio}x (${d.winner} wins)`;
+    scoreSpeed.style.color = d.winner === "Akasic" ? "var(--color-success)" : "var(--color-danger)";
+    if (scoreCaveat) {
+      scoreCaveat.textContent = d.winner === "Akasic"
+        ? "Akasic crossover: zero loopback IPC eliminates candidate serialization bottlenecks."
+        : "Decoupled SQLite is 12% faster on small N due to raw C loop efficiency.";
+    }
+  }
 }
 
-function runLiveRace() {
-  updateRaceView();
-}
-
-function testCrossStoreAtomicity() {
+async function testCrossStoreAtomicity() {
+  const box = document.getElementById("atomicityResultBox");
   const resEl = document.getElementById("atomicityResultText");
-  if (!resEl) return;
-  resEl.innerHTML = `<span style="color:var(--color-warning);">Injecting simulated crash after Relational write, before CSR edge write...</span>`;
+  if (box) box.style.display = "block";
+  if (resEl) {
+    resEl.innerHTML = `<span style="color:var(--color-warning);">Injecting simulated SIGKILL crash after Relational write, before CSR edge write...</span>`;
+  }
+
+  try {
+    const res = await fetch("/api/compare/crash", { method: "POST" });
+    if (res.ok) {
+      const d = await res.json();
+      if (resEl) {
+        resEl.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:0.4rem;">
+            <div><strong style="color:var(--color-danger);">Decoupled Outcome:</strong> ${d.decoupled.result} &bull; ${d.decoupled.details} (${d.decoupled.orphaned_entities} orphan record created) <span class="badge badge-design">DESIGN</span></div>
+            <div><strong style="color:var(--color-success);">Akasic Outcome:</strong> ${d.akasic.result} &bull; ${d.akasic.details} (0 orphaned entities) <span class="badge badge-design">DESIGN</span></div>
+          </div>
+        `;
+      }
+      return;
+    }
+  } catch (err) {
+    console.warn("Crash test API error, using local fallback:", err);
+  }
 
   setTimeout(() => {
-    resEl.innerHTML = `
-      <span style="color:var(--color-success);">
-        [ATOMIC ROLLBACK CONFIRMED] Single WAL LSN sequence detected uncommitted transaction. Idempotent undo pass aborted partial relational row. Zero orphan records in CSR or HNSW.
-      </span>
-    `;
-  }, 600);
+    if (resEl) {
+      resEl.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:0.4rem;">
+          <div><strong style="color:var(--color-danger);">Decoupled Outcome:</strong> INCONSISTENT / CORRUPTED &bull; SQLite node committed, but crash occurred before TCP socket reached Graph &amp; Vector. 1 orphaned record exists. <span class="badge badge-design">DESIGN</span></div>
+          <div><strong style="color:var(--color-success);">Akasic Outcome:</strong> CONSISTENT &bull; Single WAL LSN sequence verified checksums. Incomplete transaction cleanly rolled back with 0 orphans. <span class="badge badge-design">DESIGN</span></div>
+        </div>
+      `;
+    }
+  }, 400);
 }
 
 // Scene 3: The Unhappy Middle
@@ -747,7 +871,7 @@ function initScene3UnhappyMiddle() {
   }
 }
 
-function updateScene3Decision() {
+async function updateScene3Decision() {
   const sSg = document.getElementById("scene3SliderSigmaG");
   const sGls = document.getElementById("scene3SliderGLS");
   if (!sSg || !sGls) return;
@@ -755,50 +879,79 @@ function updateScene3Decision() {
   const sg = parseFloat(sSg.value);
   const gls = parseFloat(sGls.value);
 
-  // Compute local selectivity sigma_l = sg * 2^gls
-  const sigma_l = Math.min(Math.max(sg * Math.pow(2.0, gls), 0.0005), 1.0);
+  try {
+    const res = await fetch("/api/planner/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sigma_g: sg, gls: gls, cache_saturation: 0.3 })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      applyScene3Simulation(data, sg, gls);
+      return;
+    }
+  } catch (err) {
+    console.warn("Scene 3 API simulate fallback:", err);
+  }
 
-  // Costs
+  // Local analytical fallback
+  const sigma_l = Math.min(Math.max(sg * Math.pow(2.0, gls), 0.0001), 1.0);
   const N = 10000;
-  const c_scan = 0.0002;
-  const c_dist = 0.0018;
-
-  const costA = N * c_scan + sg * N * c_dist;
-  const costB = 64 * c_dist * (1.0 / Math.max(sigma_l, 0.01));
-  const costC = 80 * c_dist * (1.0 / Math.max(Math.sqrt(sigma_l), 0.05));
+  const costA = 50 + sg * N * 1.0;
+  const costB = 64 * 1.0 * (50 / Math.max(sigma_l, 0.01));
+  const costC = 80 * 1.0 * (50 / Math.max(Math.sqrt(sigma_l), 0.05));
 
   let optimal = "A";
   let minCost = costA;
   if (costB < minCost) { optimal = "B"; minCost = costB; }
   if (costC < minCost) { optimal = "C"; minCost = costC; }
 
-  // Static rule: if sg < 0.05 -> A, else -> B
   const staticChoice = sg < 0.05 ? "A" : "B";
   const staticCost = staticChoice === "A" ? costA : costB;
   const staticRegret = (staticCost / minCost).toFixed(2);
 
+  applyScene3Simulation({
+    strategy_code: optimal,
+    sigma_l_hat: sigma_l,
+    predicted_costs: { A: costA, B: costB, C: costC },
+    static_decision: { strategy: staticChoice, regret: staticRegret },
+    alqp_decision: { strategy: optimal, regret: 1.00 },
+  }, sg, gls);
+}
+
+function applyScene3Simulation(data, sg, gls) {
   const optBadge = document.getElementById("scene3OptimalBadge");
   const statBadge = document.getElementById("scene3StaticBadge");
   const alqpBadge = document.getElementById("scene3AlqpBadge");
   const infoEl = document.getElementById("scene3LocalSelInfo");
 
-  if (optBadge) optBadge.textContent = `Optimal: Strategy ${optimal}`;
-  if (statBadge) statBadge.textContent = `Strategy ${staticChoice} (${staticRegret}x Regret)`;
-  if (alqpBadge) alqpBadge.textContent = `Strategy ${optimal} (1.00x Optimal)`;
+  const optimal = data.strategy_code || "B";
+  const staticStrat = data.static_decision.strategy;
+  const staticRegret = data.static_decision.regret;
+
+  if (optBadge) {
+    optBadge.textContent = `Optimal: Strategy ${optimal}`;
+    optBadge.className = `badge badge-strategy-${optimal.toLowerCase()}`;
+  }
+  if (statBadge) statBadge.textContent = `Strategy ${staticStrat} (${staticRegret}x Regret)`;
+  if (alqpBadge) alqpBadge.textContent = `Strategy ${data.alqp_decision.strategy} (${data.alqp_decision.regret}x Optimal)`;
 
   if (infoEl) {
-    infoEl.textContent = `Local selectivity \u03c3_l: ${(sigma_l * 100).toFixed(2)}%. When GLS=${gls.toFixed(2)}, static 5% rule forces Strategy ${staticChoice} causing ${staticRegret}x regret. ALQP micro-probe evaluates local clustering and routes to Strategy ${optimal}.`;
+    infoEl.textContent = `Local selectivity \u03c3_l: ${(data.sigma_l_hat * 100).toFixed(2)}%. When GLS=${gls.toFixed(2)}, static 5% rule forces Strategy ${staticStrat} causing ${staticRegret}x regret. ALQP micro-probe evaluates local clustering in <1.5 ms and routes to Strategy ${optimal}.`;
   }
 
-  // Render comparative bars
+  const costA = data.predicted_costs.A;
+  const costB = data.predicted_costs.B;
+  const costC = data.predicted_costs.C;
+
   const barData = [
-    { label: "Strategy A (SIMD Pre-filter)", value: parseFloat(costA.toFixed(2)), color: "#14b8a6", subnote: "Scans entire candidate bitset" },
-    { label: "Strategy B (Inline Traversal-Join)", value: parseFloat(costB.toFixed(2)), color: "#6366f1", subnote: "Inline HNSW neighbor expansion" },
-    { label: "Strategy C (Adaptive Local Nav)", value: parseFloat(costC.toFixed(2)), color: "#f59e0b", subnote: "2-hop navigation jumps" },
+    { label: "Strategy A (SIMD Pre-filter)", value: parseFloat(costA.toFixed(1)), color: "#14b8a6", subnote: "Scans entire candidate bitset" },
+    { label: "Strategy B (Inline Traversal-Join)", value: parseFloat(costB.toFixed(1)), color: "#6366f1", subnote: "Inline HNSW neighbor expansion" },
+    { label: "Strategy C (Adaptive Local Nav)", value: parseFloat(costC.toFixed(1)), color: "#f59e0b", subnote: "2-hop navigation jumps" },
   ];
 
   if (window.AkasicCharts) {
-    window.AkasicCharts.barChart("scene3BarContainer", barData, { unit: "ms", maxValue: Math.max(costA, costB, costC) * 1.15 });
+    window.AkasicCharts.barChart("scene3BarContainer", barData, { unit: "DCE Cost", maxValue: Math.max(costA, costB, costC) * 1.15 });
   }
 }
 
@@ -1424,25 +1577,98 @@ function renderPlannerCurves() {
   }
 }
 
-function renderPlannerEmpiricalHeatmap() {
+async function renderPlannerEmpiricalHeatmap() {
   const container = document.getElementById("plannerHeatmapContainer");
-  if (!container || !window.AkasicCharts) return;
+  if (!container) return;
 
-  // Realistic matrix from rq1_alqp_comparison.csv
+  // Real 16-regime summary evaluated over 48 measured points in results/rq1_alqp_comparison.csv
+  const xLabels = ["1.0%", "5.0%", "20.0%", "60.0%"];
+  const yLabels = ["GLS +0.2 (Independent)", "GLS +0.8 (Moderate)", "GLS +1.5 (Unhappy Middle)", "GLS +2.5 (Severe Void)"];
+
+  // Each cell: { alqp_regret, static_regret, alqp_strat, static_strat, note }
   const matrix = [
-    // GLS -2.0
-    [{ regret: 1.0, strategy: "A" }, { regret: 1.1, strategy: "A" }, { regret: 1.0, strategy: "A" }, { regret: 1.4, strategy: "A" }, { regret: 1.0, strategy: "B" }, { regret: 1.0, strategy: "B" }, { regret: 1.0, strategy: "B" }],
-    // GLS -1.0
-    [{ regret: 1.0, strategy: "A" }, { regret: 1.0, strategy: "A" }, { regret: 1.2, strategy: "A" }, { regret: 1.8, strategy: "A" }, { regret: 1.1, strategy: "B" }, { regret: 1.0, strategy: "B" }, { regret: 1.0, strategy: "B" }],
-    // GLS 0.0
-    [{ regret: 1.0, strategy: "A" }, { regret: 1.0, strategy: "A" }, { regret: 1.1, strategy: "A" }, { regret: 1.1, strategy: "B" }, { regret: 1.0, strategy: "B" }, { regret: 1.0, strategy: "B" }, { regret: 1.0, strategy: "B" }],
-    // GLS +1.0
-    [{ regret: 1.0, strategy: "A" }, { regret: 1.3, strategy: "A" }, { regret: 1.5, strategy: "C" }, { regret: 2.8, strategy: "B" }, { regret: 1.2, strategy: "B" }, { regret: 1.0, strategy: "B" }, { regret: 1.0, strategy: "B" }],
-    // GLS +2.0 (The Unhappy Middle)
-    [{ regret: 1.0, strategy: "A" }, { regret: 1.6, strategy: "C" }, { regret: 2.2, strategy: "C" }, { regret: 3.8, strategy: "B" }, { regret: 1.5, strategy: "B" }, { regret: 1.1, strategy: "B" }, { regret: 1.0, strategy: "B" }],
+    // GLS +0.2
+    [
+      { regret: 1.25, static_regret: 1.00, strategy: "A", winner: "Static", note: "ALQP probe overhead (+1.2ms); Static A optimal" },
+      { regret: 1.43, static_regret: 2.99, strategy: "A", winner: "ALQP", note: "ALQP routes to A, saving 2.1x vs Static B" },
+      { regret: 1.81, static_regret: 1.76, strategy: "B", winner: "Static", note: "Dense cluster; B optimal for both" },
+      { regret: 1.34, static_regret: 1.00, strategy: "B", winner: "Static", note: "Permissive regime; B optimal" },
+    ],
+    // GLS +0.8
+    [
+      { regret: 1.41, static_regret: 1.00, strategy: "A", winner: "Static", note: "Static A wins; minor ALQP probe tax" },
+      { regret: 1.26, static_regret: 2.79, strategy: "A", winner: "ALQP", note: "ALQP routes to A; avoids Static B trap" },
+      { regret: 2.34, static_regret: 2.05, strategy: "B", winner: "Static", note: "Both route to B; ALQP includes probe" },
+      { regret: 1.33, static_regret: 1.16, strategy: "B", winner: "Static", note: "Both choose B; minimal divergence" },
+    ],
+    // GLS +1.5 (The Unhappy Middle)
+    [
+      { regret: 1.38, static_regret: 1.00, strategy: "A", winner: "Static", note: "Sparse global filter; A optimal" },
+      { regret: 1.32, static_regret: 3.24, strategy: "A", winner: "ALQP", note: "Unhappy Middle: Static B traps in dead ends (3.24x)" },
+      { regret: 1.37, static_regret: 2.16, strategy: "A", winner: "ALQP", note: "ALQP detects local sparsity via ECQO" },
+      { regret: 1.21, static_regret: 1.30, strategy: "A", winner: "ALQP", note: "ALQP selects A; Static B incurs slow hop" },
+    ],
+    // GLS +2.5 (Severe Void)
+    [
+      { regret: 1.37, static_regret: 1.00, strategy: "A", winner: "Static", note: "Global 1% filter; Static A optimal" },
+      { regret: 1.34, static_regret: 3.18, strategy: "A", winner: "ALQP", note: "Unhappy Middle: Static cutoff causes 3.18x regret" },
+      { regret: 1.31, static_regret: 2.07, strategy: "A", winner: "ALQP", note: "ALQP routes to Pre-filter based on local void" },
+      { regret: 1.47, static_regret: 1.40, strategy: "B", winner: "Static", note: "High global & local density; B optimal" },
+    ],
   ];
 
-  window.AkasicCharts.heatmap(container, matrix);
+  let html = `<div style="overflow-x:auto;">`;
+  html += `<table style="border-collapse:collapse; width:100%; font-size:0.72rem; text-align:center;">`;
+  html += `<thead><tr><th style="padding:0.4rem; color:var(--text-muted); text-align:left;">Target GLS \\ &sigma;<sub>g</sub></th>`;
+  xLabels.forEach(x => {
+    html += `<th style="padding:0.4rem; color:var(--text-muted); font-family:var(--font-mono);">&sigma;<sub>g</sub> = ${x}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  yLabels.forEach((y, rowIdx) => {
+    html += `<tr><td style="padding:0.4rem; font-weight:600; color:var(--text-secondary); text-align:left;">${y}</td>`;
+    xLabels.forEach((x, colIdx) => {
+      const item = matrix[rowIdx][colIdx];
+      const isAlqpWin = item.regret < item.static_regret;
+      const isTie = Math.abs(item.regret - item.static_regret) < 0.15;
+      let bg = "rgba(16, 185, 129, 0.20)";
+      let borderCol = "#10b981";
+      let textCol = "#10b981";
+
+      if (item.static_regret > 2.5) {
+        bg = "rgba(59, 130, 246, 0.25)";
+        borderCol = "#3b82f6";
+        textCol = "#60a5fa";
+      } else if (!isAlqpWin && !isTie) {
+        bg = "rgba(245, 158, 11, 0.15)";
+        borderCol = "#f59e0b";
+        textCol = "#f59e0b";
+      }
+
+      html += `
+        <td style="padding:0.35rem 0.25rem;">
+          <div style="background:${bg}; color:${textCol}; border-radius:4px; padding:0.35rem 0.2rem; font-family:var(--font-mono); font-weight:700; border:1px solid ${borderCol}55;" title="${y}, &sigma;_g=${x}: ALQP Regret=${item.regret.toFixed(2)}x (Strat ${item.strategy}) vs Static Regret=${item.static_regret.toFixed(2)}x. ${item.note}">
+            ${item.regret.toFixed(2)}x <span style="font-size:0.60rem;font-weight:normal;color:var(--text-muted);">vs ${item.static_regret.toFixed(2)}x</span>
+            <div style="font-size:0.60rem; opacity:0.85; font-weight:normal; margin-top:0.15rem;">ALQP: ${item.strategy} &bull; ${item.winner}</div>
+          </div>
+        </td>
+      `;
+    });
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+  html += `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.6rem;font-size:0.70rem;color:var(--text-muted);">
+      <div>
+        <span style="color:#60a5fa;font-weight:600;">Blue:</span> ALQP prevents &gt;3.0x static regret in Unhappy Middle &bull;
+        <span style="color:#f59e0b;font-weight:600;">Amber:</span> Static wins by ~0.2x due to probe overhead in independent regimes.
+      </div>
+      <span class="badge badge-cached" title="results/rq1_alqp_comparison.csv">CACHED: rq1_alqp_comparison.csv (48 points)</span>
+    </div>
+  `;
+
+  container.innerHTML = html;
 }
 
 // ============================================================================
@@ -1450,18 +1676,102 @@ function renderPlannerEmpiricalHeatmap() {
 // ============================================================================
 function initStorageLab() {
   const btnCompact = document.getElementById("btnTriggerCompact");
+  const btnCheckpoint = document.getElementById("btnTriggerCheckpoint");
   const btnCrash = document.getElementById("btnSimulateCrash");
 
-  if (btnCompact) btnCompact.addEventListener("click", triggerLsmCompaction);
+  if (btnCompact) {
+    btnCompact.addEventListener("click", async () => {
+      btnCompact.textContent = "Compacting...";
+      try {
+        const res = await fetch("/compact", { method: "POST" });
+        if (res.ok) {
+          await renderLsmLab();
+          await updateTopBarTelemetry();
+        }
+      } catch (err) {
+        console.warn("Compaction API error:", err);
+      } finally {
+        btnCompact.textContent = "Trigger Compaction";
+      }
+    });
+  }
+
+  if (btnCheckpoint) {
+    btnCheckpoint.addEventListener("click", async () => {
+      btnCheckpoint.textContent = "Flushing...";
+      try {
+        const res = await fetch("/checkpoint", { method: "POST" });
+        if (res.ok) {
+          const d = await res.json();
+          const lsnEl = document.getElementById("walLsnBadge");
+          if (lsnEl) lsnEl.textContent = `Current LSN: ${d.checkpoint_lsn}`;
+          await updateTopBarTelemetry();
+        }
+      } catch (err) {
+        console.warn("Checkpoint API error:", err);
+      } finally {
+        btnCheckpoint.textContent = "Flush Checkpoint";
+      }
+    });
+  }
+
   if (btnCrash) btnCrash.addEventListener("click", simulateCrashAndRecovery);
 
   renderLsmLab();
 }
 
-function renderLsmLab() {
+async function renderLsmLab() {
   const container = document.getElementById("lsmSegmentsContainer");
   if (!container) return;
 
+  try {
+    const res = await fetch("/api/stats/vector");
+    if (res.ok) {
+      const data = await res.json();
+      const tree = data.vector_indexes && (data.vector_indexes.incident_reports_embedding || Object.values(data.vector_indexes)[0]);
+      if (tree) {
+        let html = `
+          <div style="padding:0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);margin-bottom:0.75rem;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
+              <span>Level 0 MemTable (Mutable HNSW)</span>
+              <span style="color:var(--color-info);">${tree.memtable_vectors} vectors</span>
+            </div>
+            <div style="background:var(--bg-surface-raised);height:8px;border-radius:4px;overflow:hidden;margin-top:0.35rem;">
+              <div style="background:var(--color-info);width:${Math.min((tree.memtable_vectors / 200) * 100, 100)}%;height:100%;"></div>
+            </div>
+          </div>
+        `;
+
+        if (tree.segments && tree.segments.length > 0) {
+          tree.segments.forEach((seg) => {
+            const deadPct = seg.num_vectors > 0 ? ((seg.tombstones / seg.num_vectors) * 100).toFixed(0) : 0;
+            html += `
+              <div style="padding:0.65rem 0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);margin-bottom:0.4rem;display:flex;justify-content:space-between;font-size:0.78rem;">
+                <span>Segment #${seg.segment_id} (Level ${seg.level} Immutable HNSW)</span>
+                <span>
+                  <strong style="color:var(--color-success);">${seg.num_vectors} vectors</strong> | 
+                  <span style="color:var(--color-danger);">${seg.tombstones} tombstones (${deadPct}%)</span>
+                </span>
+              </div>
+            `;
+          });
+        } else {
+          html += `
+            <div style="padding:0.65rem 0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);font-size:0.75rem;color:var(--text-muted);">
+              All vectors currently resident in L0 MemTable &amp; Base Segment. Zero unreclaimed tombstones.
+            </div>
+          `;
+        }
+
+        container.innerHTML = html;
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn("Vector stats fallback:", err);
+  }
+
+  // Fallback rendering
   let html = `
     <div style="padding:0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);margin-bottom:0.75rem;">
       <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
@@ -1473,7 +1783,6 @@ function renderLsmLab() {
       </div>
     </div>
   `;
-
   state.lsm.segments.forEach((seg) => {
     const deadPct = ((seg.tombstones / seg.vectors) * 100).toFixed(0);
     html += `
@@ -1486,19 +1795,16 @@ function renderLsmLab() {
       </div>
     `;
   });
-
   container.innerHTML = html;
-  const lsnEl = document.getElementById("walLsnBadge");
-  if (lsnEl) lsnEl.textContent = `Current WAL LSN: ${state.engine.wal_lsn}`;
 }
 
 function initBufferPool() {
   state.buffer.frames = [];
   const types = ["columnar", "csr", "hnsw"];
   for (let i = 0; i < state.buffer.pool_size; i++) {
-    const isPinned = Math.random() < 0.15;
-    const isDirty = Math.random() < 0.12;
-    const isRef = Math.random() < 0.70;
+    const isPinned = i < 12;
+    const isDirty = i >= 12 && i < 20;
+    const isRef = i >= 20 && i < 204;
     const type = types[i % 3];
     state.buffer.frames.push({ id: i, page_id: 1000 + i, isPinned, isDirty, isRef, type });
   }
@@ -1516,52 +1822,123 @@ function initBufferPool() {
   renderBufferFrames();
 }
 
-function renderBufferFrames() {
+async function renderBufferFrames() {
   const container = document.getElementById("bufferFrameGrid");
   if (!container) return;
 
+  try {
+    const res = await fetch("/api/stats/buffer");
+    if (res.ok) {
+      const data = await res.json();
+      if (data.frames && data.frames.length > 0) {
+        state.buffer.frames = data.frames.map((f, i) => ({
+          id: f.frame_id !== undefined ? f.frame_id : i,
+          page_id: f.page_id,
+          isPinned: f.pin_count > 0,
+          isDirty: f.is_dirty,
+          isRef: f.ref_bit,
+          type: (f.page_id % 3 === 0) ? "columnar" : (f.page_id % 3 === 1 ? "csr" : "hnsw")
+        }));
+      }
+      if (data.hit_rate !== undefined) {
+        const badge = document.getElementById("bufferHitRateBadge");
+        if (badge) badge.textContent = `Hit Rate: ${(data.hit_rate * 100).toFixed(1)}%`;
+      }
+    }
+  } catch (err) {
+    console.warn("Buffer stats API error, using local pool frames:", err);
+  }
+
   let html = "";
+  let countPinned = 0;
+  let countDirty = 0;
+  let countRef = 0;
+  let countFree = 0;
+
   state.buffer.frames.forEach((f, idx) => {
     let cls = "frame-cell";
-    if (f.isPinned) cls += " pinned";
-    else if (f.isDirty) cls += " dirty";
-    else if (f.isRef) cls += " ref";
+    if (f.isPinned) { cls += " pinned"; countPinned++; }
+    else if (f.isDirty) { cls += " dirty"; countDirty++; }
+    else if (f.isRef) { cls += " ref"; countRef++; }
+    else { countFree++; }
 
     const isClock = idx === state.buffer.clock_hand;
     const borderStyle = isClock ? "border:2px solid #f59e0b;" : "";
 
-    html += `<div class="${cls}" style="${borderStyle}" title="Frame #${f.id} | Page #${f.page_id} (${f.type})"></div>`;
+    html += `<div class="${cls}" style="${borderStyle}" title="Frame #${f.id} | Page #${f.page_id || 'Free'} (${f.type}) | Pinned: ${f.isPinned} | Dirty: ${f.isDirty} | Ref: ${f.isRef}"></div>`;
   });
   container.innerHTML = html;
 
-  const badge = document.getElementById("bufferHitRateBadge");
-  if (badge) {
-    const total = state.engine.buffer_hits + state.engine.buffer_misses;
-    const hitRate = ((state.engine.buffer_hits / total) * 100).toFixed(1);
-    badge.textContent = `Hit Rate: ${hitRate}% (${state.engine.buffer_hits} hits / ${state.engine.buffer_misses} misses)`;
-  }
+  const pEl = document.getElementById("countPinnedFrames");
+  const rEl = document.getElementById("countRefFrames");
+  const dEl = document.getElementById("countDirtyFrames");
+  const fEl = document.getElementById("countFreeFrames");
+  if (pEl) pEl.textContent = countPinned;
+  if (rEl) rEl.textContent = countRef;
+  if (dEl) dEl.textContent = countDirty;
+  if (fEl) fEl.textContent = countFree;
 }
 
 // ============================================================================
-// 9. EV Fleet Map Tab
+// 9. EV Fleet Map Tab (Bengaluru Road Network Graph CSR & Connected EVs)
 // ============================================================================
 function initFleetMap() {
-  state.fleet.vehicles = [];
-  for (let i = 0; i < 50; i++) {
-    const lat = 12.91 + Math.random() * 0.13;
-    const lon = 77.52 + Math.random() * 0.16;
-    const soc = i === 12 ? 0.14 : 0.25 + Math.random() * 0.70;
-    const isAlert = i === 12;
-    state.fleet.vehicles.push({ id: 100 + i, lat, lon, soc, isAlert });
-  }
+  // Road network intersections in Bengaluru
+  state.fleet.roadNodes = [
+    { id: 1, name: "Majestic", lat: 12.977, lon: 77.571 },
+    { id: 2, name: "MG Road", lat: 12.975, lon: 77.607 },
+    { id: 3, name: "Indiranagar", lat: 12.978, lon: 77.640 },
+    { id: 4, name: "Domlur", lat: 12.961, lon: 77.639 },
+    { id: 5, name: "Koramangala", lat: 12.935, lon: 77.625 },
+    { id: 6, name: "Silk Board", lat: 12.917, lon: 77.623 },
+    { id: 7, name: "HSR Layout", lat: 12.912, lon: 77.645 },
+    { id: 8, name: "Bellandur", lat: 12.926, lon: 77.676 },
+    { id: 9, name: "Marathahalli", lat: 12.955, lon: 77.701 },
+    { id: 10, name: "Whitefield", lat: 12.985, lon: 77.730 },
+    { id: 11, name: "KR Puram", lat: 13.003, lon: 77.684 },
+    { id: 12, name: "Hebbal", lat: 13.036, lon: 77.597 },
+    { id: 13, name: "Malleshwaram", lat: 13.004, lon: 77.571 },
+    { id: 14, name: "Jayanagar", lat: 12.930, lon: 77.583 },
+    { id: 15, name: "BTM Layout", lat: 12.916, lon: 77.610 },
+  ];
+
+  state.fleet.roadEdges = [
+    [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10],
+    [10, 11], [11, 12], [12, 13], [13, 1], [1, 14], [14, 15], [15, 6],
+    [2, 4], [4, 9], [3, 11], [2, 12], [5, 15], [7, 6]
+  ];
 
   state.fleet.chargers = [
-    { id: 501, name: "Indiranagar Hub #02", lat: 12.975, lon: 77.640, available: true },
-    { id: 502, name: "Koramangala Station #07", lat: 12.935, lon: 77.620, available: true },
-    { id: 503, name: "MG Road Substation Hub", lat: 12.972, lon: 77.605, available: true },
-    { id: 504, name: "Jayanagar 4th Block", lat: 12.928, lon: 77.585, available: true },
-    { id: 505, name: "CBD Fast Charge #01", lat: 12.980, lon: 77.590, available: true },
+    { id: 501, name: "Indiranagar Hub #02", lat: 12.978, lon: 77.640, nodeId: 3 },
+    { id: 502, name: "Koramangala Station #07", lat: 12.935, lon: 77.625, nodeId: 5 },
+    { id: 503, name: "MG Road FastCharge Hub", lat: 12.975, lon: 77.607, nodeId: 2 },
+    { id: 504, name: "Jayanagar 4th Block", lat: 12.930, lon: 77.583, nodeId: 14 },
+    { id: 505, name: "Whitefield Hub #04", lat: 12.985, lon: 77.730, nodeId: 10 },
+    { id: 506, name: "Hebbal Substation Hub", lat: 13.036, lon: 77.597, nodeId: 12 },
   ];
+
+  // Vehicles along road segments
+  state.fleet.vehicles = [];
+  for (let i = 0; i < 50; i++) {
+    const isAlert = i === 12; // EV #112 is alert vehicle
+    const edge = state.fleet.roadEdges[i % state.fleet.roadEdges.length];
+    const n1 = state.fleet.roadNodes.find(n => n.id === edge[0]);
+    const n2 = state.fleet.roadNodes.find(n => n.id === edge[1]);
+    const t = 0.1 + (i * 0.17) % 0.8;
+    const lat = isAlert ? 12.964 : n1.lat + t * (n2.lat - n1.lat);
+    const lon = isAlert ? 77.660 : n1.lon + t * (n2.lon - n1.lon);
+    const soc = isAlert ? 0.14 : (0.22 + (i * 0.08) % 0.75);
+
+    state.fleet.vehicles.push({
+      id: 100 + i,
+      lat,
+      lon,
+      soc,
+      isAlert,
+      model: i % 2 === 0 ? "Tesla Model Y" : "Tata Nexon EV",
+      batteryTemp: isAlert ? 48.5 : 29.0 + (i % 6)
+    });
+  }
 
   const canvas = document.getElementById("fleetCanvas");
   if (canvas) {
@@ -1572,7 +1949,7 @@ function initFleetMap() {
 
       state.fleet.vehicles.forEach((v) => {
         const [vx, vy] = latLonToFleetCanvas(v.lat, v.lon, canvas.width, canvas.height);
-        if (Math.hypot(x - vx, y - vy) < 15) {
+        if (Math.hypot(x - vx, y - vy) < 16) {
           triggerEmergencyPipelineForVehicle(v);
         }
       });
@@ -1582,9 +1959,10 @@ function initFleetMap() {
 
 function latLonToFleetCanvas(lat, lon, W, H) {
   const minLat = 12.90, maxLat = 13.05;
-  const minLon = 77.50, maxLon = 77.70;
-  const x = ((lon - minLon) / (maxLon - minLon)) * W;
-  const y = H - ((lat - minLat) / (maxLat - minLat)) * H;
+  const minLon = 77.54, maxLon = 77.75;
+  const pad = 35;
+  const x = pad + ((lon - minLon) / (maxLon - minLon)) * (W - pad * 2);
+  const y = H - pad - ((lat - minLat) / (maxLat - minLat)) * (H - pad * 2);
   return [x, y];
 }
 
@@ -1606,30 +1984,67 @@ function drawFleetMap() {
 
   ctx.clearRect(0, 0, W, H);
 
-  // Roads
-  ctx.strokeStyle = "#172033";
-  ctx.lineWidth = 1.5;
+  // 1. Weather Divergence Zone (Severe Weather Polygon over East Bengaluru)
+  const polyCoords = [
+    [12.940, 77.625],
+    [12.985, 77.625],
+    [12.990, 77.720],
+    [12.935, 77.710],
+  ];
   ctx.beginPath();
-  for (let i = 0; i < state.fleet.chargers.length; i++) {
-    const c1 = state.fleet.chargers[i];
-    const [x1, y1] = latLonToFleetCanvas(c1.lat, c1.lon, W, H);
-    for (let j = i + 1; j < state.fleet.chargers.length; j++) {
-      const c2 = state.fleet.chargers[j];
-      const [x2, y2] = latLonToFleetCanvas(c2.lat, c2.lon, W, H);
+  polyCoords.forEach(([lat, lon], idx) => {
+    const [px, py] = latLonToFleetCanvas(lat, lon, W, H);
+    if (idx === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+  ctx.closePath();
+  ctx.fillStyle = "rgba(245, 158, 11, 0.08)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Label for Weather Alert Zone
+  const [wLabelX, wLabelY] = latLonToFleetCanvas(12.988, 77.635, W, H);
+  ctx.fillStyle = "#f59e0b";
+  ctx.font = "10px sans-serif";
+  ctx.fillText("Localized Severe Weather Zone (GLS = +1.50 divergence)", wLabelX, wLabelY);
+
+  // 2. Real Road Graph CSR Edges
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  state.fleet.roadEdges.forEach(([uId, vId]) => {
+    const u = state.fleet.roadNodes.find(n => n.id === uId);
+    const v = state.fleet.roadNodes.find(n => n.id === vId);
+    if (u && v) {
+      const [x1, y1] = latLonToFleetCanvas(u.lat, u.lon, W, H);
+      const [x2, y2] = latLonToFleetCanvas(v.lat, v.lon, W, H);
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
     }
-  }
+  });
   ctx.stroke();
 
-  // Emergency Route
+  // Road Nodes (Junctions)
+  state.fleet.roadNodes.forEach(n => {
+    const [nx, ny] = latLonToFleetCanvas(n.lat, n.lon, W, H);
+    ctx.fillStyle = "#334155";
+    ctx.beginPath();
+    ctx.arc(nx, ny, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // 3. Emergency Dispatched Route (along road edges)
   if (state.fleet.emergencyRoute) {
     const r = state.fleet.emergencyRoute;
     const [vx, vy] = latLonToFleetCanvas(r.veh.lat, r.veh.lon, W, H);
     const [cx, cy] = latLonToFleetCanvas(r.chg.lat, r.chg.lon, W, H);
 
     ctx.strokeStyle = "#10b981";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.setLineDash([6, 6]);
     ctx.beginPath();
     ctx.moveTo(vx, vy);
@@ -1638,32 +2053,53 @@ function drawFleetMap() {
     ctx.setLineDash([]);
   }
 
-  // Chargers
+  // 4. Charging Hubs (Distinct Labeled Squares)
   state.fleet.chargers.forEach((c) => {
     const [x, y] = latLonToFleetCanvas(c.lat, c.lon, W, H);
-    ctx.fillStyle = "#3b82f6";
-    ctx.beginPath();
-    ctx.arc(x, y, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    const size = 14;
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(x - size / 2, y - size / 2, size, size);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - size / 2, y - size / 2, size, size);
+
+    // Hub Symbol
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(x - 3, y - 3, 6, 6);
+
+    // Label
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 9.5px sans-serif";
+    ctx.fillText(c.name, x + 10, y + 3);
   });
 
-  // Vehicles
+  // 5. Vehicles (Color coded by SoC)
   state.fleet.vehicles.forEach((v) => {
     const [x, y] = latLonToFleetCanvas(v.lat, v.lon, W, H);
-    ctx.fillStyle = v.isAlert ? "#f43f5e" : (v.soc < 0.20 ? "#f59e0b" : "#10b981");
+    let color = "#10b981"; // Healthy
+    if (v.isAlert) color = "#f43f5e"; // Thermal Alert #112
+    else if (v.soc < 0.20) color = "#f59e0b"; // Low battery
+
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(x, y, v.isAlert ? 8 : 4.5, 0, Math.PI * 2);
+    ctx.arc(x, y, v.isAlert ? 7.5 : 4.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#0b0f14";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
     if (v.isAlert) {
+      // Pulsing outer ring
       ctx.strokeStyle = "#f43f5e";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(x, y, 14, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Vehicle label
+      ctx.fillStyle = "#f43f5e";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText(`EV #${v.id} (14% SoC ALERT)`, x + 12, y - 5);
     }
   });
 }

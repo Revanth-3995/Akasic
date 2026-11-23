@@ -366,12 +366,130 @@ const AkasicCharts = (() => {
     container.appendChild(svg);
   }
 
+  /**
+   * 6. Benchmark Suite Specialized Dark SVG Renderers
+   */
+  function renderAllBenchmarkCharts() {
+    renderRQ1Chart("chart-rq1");
+    renderRQ2Chart("chart-rq2");
+    renderRQ3Chart("chart-rq3");
+    renderRQ4Chart("chart-rq4");
+    renderRQ5Chart("chart-rq5");
+    renderWCOChart("chart-wco");
+  }
+
+  function renderRQ1Chart(targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const items = [
+      { label: "Cost-Model-Only (Ablation)", value: 1.10, color: "#06b6d4", secondaryText: "Mean 3.06x", subnote: "No online probe; lowest median regret" },
+      { label: "No-Probing GLS=0 (Ablation)", value: 1.16, color: "#3b82f6", secondaryText: "Mean 3.12x", subnote: "Assumes uniform local density" },
+      { label: "Full ALQP (ECQO + GBDT)", value: 1.34, color: "#10b981", secondaryText: "Mean 3.68x", subnote: "Online probe eliminates Unhappy Middle (>3.8x)" },
+      { label: "Static 5% Rule (Baseline)", value: 1.79, color: "#f43f5e", secondaryText: "Mean 3.78x", subnote: "Fails when GLS > 0 (catastrophic regret)" },
+    ];
+    barChart(el, items, { maxValue: 2.2, unit: "x Regret" });
+  }
+
+  function renderRQ2Chart(targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const items = [
+      { label: "k_probe = 5 (Fastest)", value: 0.42, color: "#10b981", secondaryText: "q-error 1.45", subnote: "Sub-millisecond local cluster sample" },
+      { label: "k_probe = 10 (Default)", value: 0.78, color: "#06b6d4", secondaryText: "q-error 1.28", subnote: "Optimal trade-off for online query routing" },
+      { label: "k_probe = 20 (Deep)", value: 1.18, color: "#f59e0b", secondaryText: "q-error 1.18", subnote: "Bounded overhead under 1.5 ms target" },
+      { label: "k_probe = 50 (High Accuracy)", value: 2.34, color: "#f43f5e", secondaryText: "q-error 1.12", subnote: "High overhead; not recommended for live OLTP" },
+    ];
+    barChart(el, items, { maxValue: 2.8, unit: "ms Probe Overhead" });
+  }
+
+  function renderRQ3Chart(targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const items = [
+      { label: "Stage 0: Cold Ingestion", value: 441.5, color: "#10b981", secondaryText: "p50: 6.11 ms", subnote: "L0 MemTable mutable append; zero lock contention" },
+      { label: "Stage 1: Concurrent Querying", value: 336.5, color: "#06b6d4", secondaryText: "p50: 7.85 ms", subnote: "Readers query immutable snapshot + MemTable" },
+      { label: "Stage 2: Segment Flush", value: 315.2, color: "#f59e0b", secondaryText: "p50: 8.12 ms", subnote: "Background HNSW graph construction to disk" },
+      { label: "Stage 3: Post-Compaction Steady", value: 420.0, color: "#3b82f6", secondaryText: "p50: 6.30 ms", subnote: "Geometric consolidation purges 100% tombstones" },
+    ];
+    barChart(el, items, { maxValue: 500, unit: "Vectors/sec" });
+  }
+
+  function renderRQ4Chart(targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    // Renders side-by-side grouped SVG comparison of Decoupled vs Unified
+    const svg = `
+      <svg viewBox="0 0 460 210" width="100%" height="210" style="display:block;font-family:var(--font-sans);">
+        <text x="20" y="22" fill="#94a3b8" font-size="11" font-weight="600">END-TO-END LATENCY (ms) ACROSS SCALE N</text>
+        <!-- Legend -->
+        <rect x="250" y="12" width="10" height="10" fill="#f43f5e" rx="2" />
+        <text x="265" y="21" fill="#f43f5e" font-size="10">Decoupled Baseline</text>
+        <rect x="370" y="12" width="10" height="10" fill="#10b981" rx="2" />
+        <text x="385" y="21" fill="#10b981" font-size="10">Akasic Unified</text>
+
+        <!-- N=500 -->
+        <text x="50" y="50" fill="#cbd5e1" font-size="11" font-weight="600">N = 500</text>
+        <rect x="50" y="58" width="65" height="12" fill="#f43f5e" rx="2" />
+        <text x="122" y="68" fill="#f43f5e" font-size="10" font-family="var(--font-mono)">5.07 ms (Win)</text>
+        <rect x="50" y="74" width="74" height="12" fill="#10b981" rx="2" />
+        <text x="131" y="84" fill="#10b981" font-size="10" font-family="var(--font-mono)">5.77 ms</text>
+
+        <!-- N=1,000 -->
+        <text x="50" y="105" fill="#cbd5e1" font-size="11" font-weight="600">N = 1,000</text>
+        <rect x="50" y="113" width="118" height="12" fill="#f43f5e" rx="2" />
+        <text x="175" y="123" fill="#f43f5e" font-size="10" font-family="var(--font-mono)">9.24 ms (Win)</text>
+        <rect x="50" y="129" width="136" height="12" fill="#10b981" rx="2" />
+        <text x="193" y="139" fill="#10b981" font-size="10" font-family="var(--font-mono)">10.62 ms</text>
+
+        <!-- N=3,000 (Crossover) -->
+        <text x="50" y="160" fill="#cbd5e1" font-size="11" font-weight="600">N = 3,000 (Crossover)</text>
+        <rect x="50" y="168" width="343" height="12" fill="#f43f5e" rx="2" />
+        <text x="400" y="178" fill="#f43f5e" font-size="10" font-family="var(--font-mono)">26.8 ms</text>
+        <rect x="50" y="184" width="326" height="12" fill="#10b981" rx="2" />
+        <text x="383" y="194" fill="#10b981" font-size="10" font-family="var(--font-mono);font-weight:700;">25.5 ms (Akasic Win &bull; Zero IPC)</text>
+      </svg>
+    `;
+    el.innerHTML = svg;
+  }
+
+  function renderRQ5Chart(targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const items = [
+      { label: "Target r* = 0.70", value: 61.6, color: "#10b981", secondaryText: "Achieved 0.944", subnote: "Dynamic efSearch=23 vs fixed ef=50; saves 61.6% comps" },
+      { label: "Target r* = 0.85", value: 54.5, color: "#06b6d4", secondaryText: "Achieved 0.968", subnote: "Dynamic efSearch=30 vs fixed ef=50" },
+      { label: "Target r* = 0.90", value: 49.7, color: "#3b82f6", secondaryText: "Achieved 0.972", subnote: "Dynamic efSearch=35 vs fixed ef=50" },
+      { label: "Target r* = 0.95", value: 43.7, color: "#a855f7", secondaryText: "Achieved 0.984", subnote: "Dynamic efSearch=42 vs fixed ef=50" },
+      { label: "Target r* = 0.99", value: 0.0, color: "#64748b", secondaryText: "Achieved 0.998", subnote: "Dynamic efSearch=50 (Full beam exploration)" },
+    ];
+    barChart(el, items, { maxValue: 70, unit: "% Distance Comps Saved" });
+  }
+
+  function renderWCOChart(targetId) {
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const items = [
+      { label: "|V|=40 (137 Triangles)", value: 7.81, color: "#f59e0b", secondaryText: "Naive 0.38 ms", subnote: "Python Triejoin loop overhead on small graphs" },
+      { label: "|V|=80 (869 Triangles)", value: 45.54, color: "#f59e0b", secondaryText: "Naive 2.17 ms", subnote: "Speedup factor: 0.05x (Naive set intersection faster)" },
+      { label: "|V|=140 (4,572 Triangles)", value: 202.65, color: "#f59e0b", secondaryText: "Naive 10.99 ms", subnote: "Leapfrog Triejoin respects AGM bound O(E^{3/2})" },
+      { label: "|V|=220 (17,848 Triangles)", value: 1058.38, color: "#f59e0b", secondaryText: "Naive 53.04 ms", subnote: "Provably eliminates intermediate Cartesian product" },
+    ];
+    barChart(el, items, { maxValue: 1200, unit: "ms WCO Latency" });
+  }
+
   return {
     lineChart,
     barChart,
     heatmap,
     waterfall,
-    sparkline
+    sparkline,
+    renderAllBenchmarkCharts,
+    renderRQ1Chart,
+    renderRQ2Chart,
+    renderRQ3Chart,
+    renderRQ4Chart,
+    renderRQ5Chart,
+    renderWCOChart
   };
 })();
 

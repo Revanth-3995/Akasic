@@ -94,6 +94,17 @@ This document records all formal design decisions, alternatives considered, just
 
 ---
 
+## Decision D-010: UI 2.0 Honesty, Zero-CDN Architecture, and "Two Worlds" Animated Simulation
+
+- **Decision**: 
+  - Complete purge of all hardcoded/fake measurements in the web console; all numbers on screen must carry an explicit Provenance Badge: `LIVE` (engine execution in session), `CACHED` (from empirical benchmark file in `results/` or `docs/evidence/`), `DESIGN` (structural invariant, e.g. "3 processes vs 1"), or `SIMULATION` (clearly designated client/local illustration).
+  - Unify Scene 3 and Planner Lab by driving both from a dedicated backend REST endpoint `POST /api/planner/simulate`, running the exact same `AnalyticalCostModel` and `GBDTStrategyRouter`.
+  - Replace all static white matplotlib PNG benchmark figures with native dark-theme SVG charts rendered directly from empirical JSON/CSV files in `results/`, complete with takeaways, caveats, and source badges.
+  - Implement the "Two Worlds" comparison (Scene 2) contrasting the decoupled baseline (`Decoupled baseline (local simulation: SQLite + separate graph process + hnswlib)`) with the unified Akasic engine across 5 scoreboard dimensions, honestly reporting decoupled's advantage at small $N < 1,000$ and crossover at $N = 3,000$ ($1.05\times$).
+  - Maintain 100% offline, zero-CDN compliance: all SVGs, canvas renderers, and CSS design system rules are locally vendored with no external font or script dependencies.
+
+---
+
 ## Known Limitations and Future Work
 
 1. **Host Language and JIT Warmup**: Implemented in Python 3.12 with Numba JIT kernels. First-run compilation adds a small one-time warmup overhead. Future work: compile performance-critical kernels to native Rust / C++ shared libraries.

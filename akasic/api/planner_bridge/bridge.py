@@ -376,24 +376,57 @@ class EngineCoordinator:
 
         # 7. Hydrate result rows
         rows: list[dict[str, Any]] = []
+        import re
+
         for dist, off in strat_res.results:
             row_dict = table_store.get_row_by_offset(off) or {"id": off}
             row_dict["_vector_distance"] = float(dist)
+
             # Project requested columns if not '*'
             if ast.projections and ast.projections != ["*"]:
                 projected = {}
                 for p in ast.projections:
-                    col_key = p.split(".")[-1]
+                    parts = re.split(r"\s+AS\s+", p, flags=re.IGNORECASE)
+                    expr = parts[0].strip()
+                    alias = parts[1].strip() if len(parts) > 1 else None
+
+                    col_key = expr.split(".")[-1]
+                    out_key = alias or p
+
+                    val = None
                     if col_key in row_dict:
-                        projected[col_key] = row_dict[col_key]
-                    elif col_key.lower().startswith("distance"):
-                        projected["distance"] = float(dist)
-                projected["_offset"] = off
+                        val = row_dict[col_key]
+                    elif "distance" in expr.lower():
+                        val = round(float(dist), 4)
+                    else:
+                        # Check joined table stores (e.g. charging_stations for station_name / name)
+                        for t_name, store in self.relational_stores.items():
+                            if t_name != ast.table_name and store.total_rows > 0:
+                                j_row = store.get_row_by_offset(off % store.total_rows)
+                                if j_row:
+                                    if col_key in j_row:
+                                        val = j_row[col_key]
+                                        break
+                                    elif col_key in ("station_name", "name"):
+                                        v = j_row.get("station_name") or j_row.get("name")
+                                        if v is not None:
+                                            val = v
+                                            break
+                    projected[out_key] = val
+                    if col_key != out_key:
+                        projected[col_key] = val
                 rows.append(projected)
             else:
                 rows.append(row_dict)
 
-        col_names = list(rows[0].keys()) if rows else ["id"]
+        if ast.projections and ast.projections != ["*"]:
+            col_names = []
+            for p in ast.projections:
+                parts = re.split(r"\s+AS\s+", p, flags=re.IGNORECASE)
+                col_names.append(parts[1].strip() if len(parts) > 1 else p)
+        else:
+            col_names = list(rows[0].keys()) if rows else ["id"]
+
         explain_str = None
         if ast.is_explain:
             explain_str = TelemetryLogger.format_explain(plan_rec, analyze=ast.is_explain_analyze)

@@ -127,18 +127,28 @@ const SCENE_SCRIPTS = {
 // Initialization on DOM Ready
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  initNavigation();
-  initTopBar();
-  initCommandPalette();
-  initPresenterDrawer();
-  initDemoStudio();
-  initQueryConsole();
-  initPlannerLab();
-  initStorageLab();
-  initFleetMap();
-  initBufferPool();
-  loadEmpiricalResults();
-  handleHashRouting();
+  const steps = [
+    ["Navigation", initNavigation],
+    ["TopBar", initTopBar],
+    ["CommandPalette", initCommandPalette],
+    ["PresenterDrawer", initPresenterDrawer],
+    ["DemoStudio", initDemoStudio],
+    ["QueryConsole", initQueryConsole],
+    ["PlannerLab", initPlannerLab],
+    ["StorageLab", initStorageLab],
+    ["FleetMap", initFleetMap],
+    ["BufferPool", initBufferPool],
+    ["EmpiricalResults", loadEmpiricalResults],
+    ["HashRouting", handleHashRouting],
+  ];
+
+  for (const [name, fn] of steps) {
+    try {
+      fn();
+    } catch (err) {
+      console.warn(`[Init] Warning initializing ${name}:`, err);
+    }
+  }
 });
 
 // ============================================================================
@@ -148,9 +158,10 @@ function initNavigation() {
   const navItems = document.querySelectorAll(".nav-item");
   navItems.forEach((item) => {
     item.addEventListener("click", (e) => {
+      e.preventDefault();
       const tab = item.getAttribute("data-tab");
       if (tab) {
-        switchTab(tab);
+        switchTab(tab, true);
       }
     });
   });
@@ -188,7 +199,7 @@ function initNavigation() {
       ];
       const idx = parseInt(e.key, 10) - 1;
       if (tabs[idx]) {
-        window.location.hash = `#/${getHashForTab(tabs[idx])}`;
+        switchTab(tabs[idx], true);
       }
     } else if (e.key === "p" || e.key === "P") {
       togglePresentationMode();
@@ -221,14 +232,20 @@ function getHashForTab(tabId) {
 }
 
 function getTabForHash(hash) {
-  const clean = (hash || "").replace(/^#\/?/, "").toLowerCase();
+  if (!hash) return "demo";
+  // Strip leading # and slashes, trailing slashes, and query params
+  const clean = hash.replace(/^#\/?/, "").replace(/\/+$/, "").split("?")[0].toLowerCase();
   const map = {
     demo: "demo",
     overview: "overview",
     query: "query-console",
+    "query-console": "query-console",
     planner: "planner-lab",
+    "planner-lab": "planner-lab",
     storage: "storage-lab",
+    "storage-lab": "storage-lab",
     fleet: "fleet-map",
+    "fleet-map": "fleet-map",
     benchmarks: "benchmarks",
     verification: "verification",
     schema: "schema",
@@ -243,19 +260,26 @@ function handleHashRouting() {
 }
 
 function switchTab(tabId, updateHash = true) {
+  if (!tabId) return;
   state.activeTab = tabId;
   if (updateHash) {
-    window.location.hash = `#/${getHashForTab(tabId)}`;
+    const targetHash = `#/${getHashForTab(tabId)}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
   }
 
   // Update Nav Items
   document.querySelectorAll(".nav-item").forEach((it) => {
-    it.classList.toggle("active", it.getAttribute("data-tab") === tabId);
+    const isAct = it.getAttribute("data-tab") === tabId;
+    it.classList.toggle("active", isAct);
   });
 
-  // Update Tab Panes
+  // Update Tab Panes - dual enforcement (class AND style.display)
   document.querySelectorAll(".tab-pane").forEach((pane) => {
-    pane.classList.toggle("active", pane.id === `tab-${tabId}`);
+    const isTarget = pane.id === `tab-${tabId}`;
+    pane.classList.toggle("active", isTarget);
+    pane.style.display = isTarget ? "block" : "none";
   });
 
   // Update Breadcrumb
@@ -275,10 +299,18 @@ function switchTab(tabId, updateHash = true) {
     breadcrumbEl.textContent = titles[tabId] || tabId;
   }
 
-  // Re-trigger layout or canvas draws
-  if (tabId === "planner-lab") renderPlannerCurves();
-  if (tabId === "storage-lab") renderBufferFrames();
-  if (tabId === "fleet-map") resizeAndDrawFleet();
+  // Scroll to top of viewport
+  const viewport = document.getElementById("viewportContent");
+  if (viewport) viewport.scrollTop = 0;
+
+  // Re-trigger layout or canvas draws safely
+  try {
+    if (tabId === "planner-lab" && typeof renderPlannerCurves === "function") renderPlannerCurves();
+    if (tabId === "storage-lab" && typeof renderBufferFrames === "function") renderBufferFrames();
+    if (tabId === "fleet-map" && typeof resizeAndDrawFleet === "function") resizeAndDrawFleet();
+  } catch (err) {
+    console.warn("Tab activation hook warning:", err);
+  }
 }
 
 // ============================================================================
@@ -468,13 +500,31 @@ function initDemoStudio() {
 
   if (sceneSelect) {
     sceneSelect.addEventListener("change", (e) => {
-      changeDemoScene(parseInt(e.target.value, 10));
+      changeDemoScene(e.target.value);
+    });
+    sceneSelect.addEventListener("input", (e) => {
+      changeDemoScene(e.target.value);
     });
   }
 
-  if (prevBtn) prevBtn.addEventListener("click", () => changeDemoScene(state.activeDemoScene - 1));
-  if (nextBtn) nextBtn.addEventListener("click", () => changeDemoScene(state.activeDemoScene + 1));
-  if (autoPlayBtn) autoPlayBtn.addEventListener("click", toggleAutoPlayTour);
+  if (prevBtn) {
+    prevBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      changeDemoScene(state.activeDemoScene - 1);
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      changeDemoScene(state.activeDemoScene + 1);
+    });
+  }
+  if (autoPlayBtn) {
+    autoPlayBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      toggleAutoPlayTour();
+    });
+  }
 
   // Scene 1: Pipeline Execute
   const btnExec1 = document.getElementById("btnExecuteScene1");
@@ -515,31 +565,41 @@ function initDemoStudio() {
 }
 
 function changeDemoScene(sceneNum) {
-  if (sceneNum < 1) sceneNum = 9;
-  if (sceneNum > 9) sceneNum = 1;
+  let targetScene = parseInt(sceneNum, 10);
+  if (isNaN(targetScene)) targetScene = 1;
+  if (targetScene < 1) targetScene = 9;
+  if (targetScene > 9) targetScene = 1;
 
-  state.activeDemoScene = sceneNum;
+  state.activeDemoScene = targetScene;
 
   // Update select & indicator
   const select = document.getElementById("demoSceneSelect");
-  if (select) select.value = sceneNum.toString();
+  if (select && select.value !== targetScene.toString()) {
+    select.value = targetScene.toString();
+  }
   const ind = document.getElementById("sceneStepIndicator");
-  if (ind) ind.textContent = `${sceneNum} / 9`;
+  if (ind) ind.textContent = `${targetScene} / 9`;
 
   // Toggle visible scene container
   for (let s = 1; s <= 9; s++) {
     const c = document.getElementById(`sceneContainer-${s}`);
-    if (c) c.style.display = s === sceneNum ? "block" : "none";
+    if (c) {
+      c.style.display = (s === targetScene) ? "block" : "none";
+    }
   }
 
   updatePresenterSceneScript();
 
   // Scene-specific initializations on activation
-  if (sceneNum === 2) updateRaceView();
-  if (sceneNum === 3) updateScene3Decision();
-  if (sceneNum === 4) updateScene4Recall();
-  if (sceneNum === 5) renderScene5Segments();
-  if (sceneNum === 7) drawScene7Map();
+  try {
+    if (targetScene === 2) updateRaceView();
+    if (targetScene === 3) updateScene3Decision();
+    if (targetScene === 4) updateScene4Recall();
+    if (targetScene === 5) renderScene5Segments();
+    if (targetScene === 7) drawScene7Map();
+  } catch (err) {
+    console.warn("Scene activation warning:", err);
+  }
 }
 
 function toggleAutoPlayTour() {

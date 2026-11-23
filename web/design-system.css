@@ -240,6 +240,10 @@ code, pre, .mono {
   border: 1px solid transparent;
 }
 
+.nav-item > * {
+  pointer-events: none;
+}
+
 .nav-item:hover {
   background-color: var(--bg-surface-hover);
   color: var(--text-primary);
@@ -504,6 +508,38 @@ code, pre, .mono {
   font-size: 0.75rem;
   color: var(--text-muted);
   margin-top: 0.15rem;
+}
+
+.metric-card {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-raised);
+  border: 1px solid var(--border-default);
+}
+
+.metric-val {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-info);
+  font-family: var(--font-mono);
+}
+
+.metric-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.map-container {
+  width: 100%;
+  height: 480px;
+  background-color: var(--bg-canvas);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  position: relative;
+  overflow: hidden;
 }
 
 /* Stat Tile Component */

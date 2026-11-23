@@ -194,7 +194,19 @@ def run_all_smoke_tests():
     log_test("/v1/query", "POST", code, data, passed)
     if not passed: all_ok = False
 
-    # 19. GET /docs/figures/er_diagram.png
+    # 19. GET /design-system.css
+    code, data, headers = http_request("GET", "/design-system.css")
+    passed = code == 200 and "text/css" in headers.get("content-type", "")
+    log_test("/design-system.css", "GET", code, "Design system CSS served", passed)
+    if not passed: all_ok = False
+
+    # 20. GET /charts.js
+    code, data, headers = http_request("GET", "/charts.js")
+    passed = code == 200 and "javascript" in headers.get("content-type", "")
+    log_test("/charts.js", "GET", code, "Charts JS served", passed)
+    if not passed: all_ok = False
+
+    # 21. GET /docs/figures/er_diagram.png
     code, data, headers = http_request("GET", "/docs/figures/er_diagram.png")
     passed = code == 200 and "image" in headers.get("content-type", "")
     log_test("/docs/figures/er_diagram.png", "GET", code, "ER diagram image served", passed)

@@ -291,10 +291,24 @@ if WEB_DIR.exists():
             return FileResponse(css_file, media_type="text/css")
         raise HTTPException(status_code=404, detail="styles.css not found")
 
+    @app.get("/design-system.css")
+    def serve_design_system():
+        css_file = WEB_DIR / "design-system.css"
+        if css_file.exists():
+            return FileResponse(css_file, media_type="text/css")
+        raise HTTPException(status_code=404, detail="design-system.css not found")
+
     @app.get("/app.js")
     def serve_app_js():
         js_file = WEB_DIR / "app.js"
         if js_file.exists():
             return FileResponse(js_file, media_type="application/javascript")
         raise HTTPException(status_code=404, detail="app.js not found")
+
+    @app.get("/charts.js")
+    def serve_charts_js():
+        js_file = WEB_DIR / "charts.js"
+        if js_file.exists():
+            return FileResponse(js_file, media_type="application/javascript")
+        raise HTTPException(status_code=404, detail="charts.js not found")
 

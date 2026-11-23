@@ -100,3 +100,17 @@ This document records all formal design decisions, alternatives considered, just
 2. **Predicate-Aware Product Quantization (iFVS)**: Currently prioritized as P2. Vector storage currently uses 32-bit floating point embeddings. Future extension: integrate PQ / residual vector quantization directly into LSM segments.
 3. **Distributed Scale-Out**: The current engine is optimized for single-node multi-core systems with unified buffer management. Distributed partitioning across NUMA nodes or cluster nodes is reserved for future research.
 
+
+---
+
+## Decision D-009: Premium Dashboard Redesign & Live Demo Studio Architecture
+
+- **Decision**: Redesign the browser-based dashboard into an offline-first, dependency-free database management console and presentation studio:
+  1. **Aesthetic & Layout**: Modern dark technical theme (`#0B0F14` base, `#11161D` card, `#171D26` borders, 8% white borders) inspired by Linear/Vercel/Grafana, featuring a collapsible left navigation rail organized into 4 workflow sections (PRESENT, EXPLORE, EVIDENCE, REFERENCE) and a persistent top status bar with real-time WAL LSN, buffer hit rate, active ALQP strategy, and database health dot.
+  2. **Live Demo Studio**: Create an interactive 9-scene presentation studio with Presentation Mode (hotkeys 1–9, full-screen toggle, enlarged typography), an automated 9-scene guided tour, and an integrated viva presenter drawer (anticipated professor questions and verified responses).
+  3. **Zero External Dependencies**: All visuals implemented in native HTML5, CSS custom properties, responsive inline SVG, and Canvas. No CDN calls, no npm bundling, and strict reliance on high-quality system font stacks (`Inter`, `Segoe UI Variable`, `system-ui`, and `Consolas`/`Cascadia Code` for code).
+  4. **Empirical Honesty (Rule R5)**: Decoupled baselines explicitly labeled *"Decoupled baseline (local simulation: SQLite + separate graph process + hnswlib)"*. All benchmark values and planner regret numbers directly derived from live API runs or raw results in `results/`.
+- **Alternatives Considered**:
+  - React/Vue/Tailwind with Vite: Rejected due to npm build overhead, CDN dependencies, and runtime weight.
+  - Slide-only presentation: Rejected because the user requires a live, interactive database product console demonstrating real queries, WAL crash recovery, and engine telemetry.
+- **Justification**: A pure vanilla JS/CSS architecture is resilient, 100% offline-capable, lightning-fast (<50ms initial paint), and directly inspectable by university evaluators without opaque client-side bundle layers.

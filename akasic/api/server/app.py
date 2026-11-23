@@ -57,6 +57,12 @@ class QueryRequest(BaseModel):
     params: Optional[Dict[str, Any]] = None
 
 
+class V1QueryRequest(BaseModel):
+    query: Optional[str] = None
+    sql: Optional[str] = None
+    params: Optional[Dict[str, Any]] = None
+
+
 @app.post("/query")
 def execute_query(req: QueryRequest):
     conn = get_conn()
@@ -72,6 +78,14 @@ def execute_query(req: QueryRequest):
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/v1/query")
+def execute_v1_query(req: V1QueryRequest):
+    sql_str = req.query or req.sql
+    if not sql_str:
+        raise HTTPException(status_code=400, detail="Missing query or sql field")
+    return execute_query(QueryRequest(sql=sql_str, params=req.params))
 
 
 @app.post("/explain")
@@ -251,6 +265,14 @@ def run_predictive_safety_scenario():
     return res
 
 
+DOCS_DIR = ROOT_DIR / "docs"
+if DOCS_DIR.exists():
+    app.mount("/docs", StaticFiles(directory=str(DOCS_DIR)), name="docs")
+
+RESULTS_DIR = ROOT_DIR / "results"
+if RESULTS_DIR.exists():
+    app.mount("/results", StaticFiles(directory=str(RESULTS_DIR)), name="results")
+
 # Mount static assets if web directory exists
 if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
@@ -261,4 +283,18 @@ if WEB_DIR.exists():
         if index_file.exists():
             return FileResponse(index_file)
         return JSONResponse({"status": "Akasic-Hybrid API running. Frontend pending build."})
+
+    @app.get("/styles.css")
+    def serve_styles():
+        css_file = WEB_DIR / "styles.css"
+        if css_file.exists():
+            return FileResponse(css_file, media_type="text/css")
+        raise HTTPException(status_code=404, detail="styles.css not found")
+
+    @app.get("/app.js")
+    def serve_app_js():
+        js_file = WEB_DIR / "app.js"
+        if js_file.exists():
+            return FileResponse(js_file, media_type="application/javascript")
+        raise HTTPException(status_code=404, detail="app.js not found")
 

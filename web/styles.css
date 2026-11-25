@@ -90,11 +90,54 @@
   margin-bottom: 5px;
 }
 
-/* Two-Lane Stopwatch Cards */
+/* Two/Three-Lane Stopwatch Cards */
 .lanes-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.lanes-grid.three-col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lane-card.real-winner {
+  border-color: var(--purple, #a855f7);
+}
+
+.ws-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.95fr) minmax(300px, 1.05fr) minmax(320px, 1.1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.form-input {
+  width: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+@media (max-width: 1260px) {
+  .ws-grid, .lanes-grid.three-col {
+    grid-template-columns: 1fr;
+  }
 }
 
 .lane-card {

@@ -16,6 +16,11 @@
     tourIndex: 0,
     demoState: null,
     preflight: null,
+    connectorsData: null,
+    selectedConnId: "local-postgres",
+    introspectCache: {},
+    lastImportPlan: null,
+    lastImportResult: null,
   };
 
   function $(id) {
@@ -89,6 +94,8 @@
     $("modeBtnWorkspace").classList.toggle("active", mode === "workspace");
     $("demoNavGroup").style.display = mode === "demo" ? "" : "none";
     $("workspaceNavGroup").style.display = mode === "workspace" ? "" : "none";
+    if ($("btnTourMenu")) $("btnTourMenu").style.display = mode === "demo" ? "" : "none";
+    if ($("btnResetDemo")) $("btnResetDemo").style.display = mode === "demo" ? "" : "none";
     switchView(mode === "demo" ? "studio" : "workspace");
   }
 
@@ -114,6 +121,7 @@
     if (viewId === "benchmarks") loadBenchmarks();
     if (viewId === "verification") loadVerification();
     if (viewId === "schema") loadSchema();
+    if (viewId === "workspace") loadWorkspaceView();
   }
 
   function updateHudAndHealth(st, pf) {
@@ -162,11 +170,13 @@
     const gw = (cs && cs.graph_worker) || {};
     const vw = (cs && cs.vector_worker) || {};
     const sq = (cs && cs.sqlite) || {};
+    const realReady = Boolean(state.connectorsData && state.connectorsData.real_stack_ready);
     box.innerHTML = `
       <div class="sys-row"><span><strong>Akasic-Hybrid</strong> (In-Process)</span><span class="prov-badge prov-live">READY</span></div>
       <div class="sys-row"><span><strong>SQLite</strong> v${esc(sq.version || "3")}</span><span class="prov-badge ${sq.connected ? "prov-live" : "prov-projection"}">${sq.connected ? "FILE" : "WAIT"}</span></div>
       <div class="sys-row"><span><strong>Graph Worker</strong> :${esc(gw.port || "-")}</span><span class="mono" style="font-size:10.5px;">PID ${esc(gw.pid || "-")}</span></div>
       <div class="sys-row"><span><strong>Vector Worker</strong> :${esc(vw.port || "-")}</span><span class="mono" style="font-size:10.5px;">PID ${esc(vw.pid || "-")}</span></div>
+      <div class="sys-row"><span><strong>PG+Neo4j+Qdrant</strong> (Real)</span><span class="prov-badge ${realReady ? "prov-live" : "prov-cached"}">${realReady ? "LIVE" : "OFF"}</span></div>
     `;
   }
 
@@ -231,6 +241,7 @@
   async function executeStudioCommand() {
     const sql = $("studioSqlEditor") ? $("studioSqlEditor").value : "";
     const reps = $("studioRepsSelect") ? Number($("studioRepsSelect").value || 1) : 1;
+    const baselineMode = $("studioBaselineSelect") ? $("studioBaselineSelect").value : "simulated";
     const rttMs = $("studioRttSlider") ? Number($("studioRttSlider").value || 0) : 0;
     const slowMo = $("studioSlowMoToggle") ? $("studioSlowMoToggle").checked : false;
     const btn = $("btnStudioRun");
@@ -246,6 +257,7 @@
           sql: sendSql,
           reps: reps,
           rtt_ms: rttMs,
+          baseline_mode: baselineMode,
           run_conventional: true,
         }),
       });
@@ -269,6 +281,8 @@
     }
     const aka = data.akasic || {};
     const conv = data.conventional || {};
+    const real = data.real_stack || null;
+    const isThreeWay = data.baseline_mode === "three_way" && real && real.supported;
     const proj = data.projection || {};
     const match = data.result_match || {};
     const verdict = data.verdict || {};
@@ -282,10 +296,25 @@
       ${aka.plan_record && aka.plan_record.chosen_strategy ? `<span>Strategy <strong>${esc(aka.plan_record.chosen_strategy)}</strong></span>` : ""}
     `;
 
+    $("convLaneLabel").textContent = data.baseline_mode === "real" ? "REAL PG + NEO4J + QDRANT" : "CONVENTIONAL STACK";
     $("convLatencyMs").textContent = conv.supported ? `${Number(conv.median_ms || 0).toFixed(2)} ms` : "N/A";
     $("convLaneMetrics").innerHTML = conv.supported
       ? `<span>${Number(conv.bytes_transferred || 0).toLocaleString()} bytes</span><span>${Number(conv.ipc_round_trips || 0)} IPC hops</span><span>${Number(conv.processes_crossed || 1)} proc</span>`
       : `<span>${esc(conv.note || "Unsupported natively")}</span>`;
+
+    if ($("lanesGrid") && $("laneRealCard")) {
+      $("lanesGrid").classList.toggle("three-col", Boolean(isThreeWay));
+      $("laneRealCard").style.display = isThreeWay ? "" : "none";
+      if (isThreeWay) {
+        $("realLatencyMs").textContent = `${Number(real.median_ms || 0).toFixed(2)} ms`;
+        $("realLaneMetrics").innerHTML = `
+          <span>min ${Number(real.min_ms || 0).toFixed(2)}ms</span>
+          <span>${Number(real.bytes_transferred || 0).toLocaleString()} bytes</span>
+          <span>${Number(real.ipc_round_trips || 0)} hops</span>
+          <span>${Number(real.processes_crossed || 3)} servers</span>
+        `;
+      }
+    }
 
     $("laneAkasicCard").classList.toggle("winner", verdict.winner === "Akasic-Hybrid");
     $("laneConvCard").classList.toggle("conv-winner", verdict.winner !== "Akasic-Hybrid");
@@ -296,7 +325,14 @@
       $("studioProjectionLine").textContent = "Local loopback RTT = 0.0 ms (pure measured LIVE timings). Slide right to project network RTT delay.";
     }
 
-    $("verdictText").textContent = verdict.honest_note || "";
+    let vTxt = verdict.honest_note || "";
+    if (isThreeWay && Number(real.median_ms) > 0 && Number(aka.median_ms) > 0) {
+      const akaVsReal = Number(real.median_ms) / Math.max(Number(aka.median_ms), 0.001);
+      vTxt += akaVsReal >= 1.0
+        ? ` | Akasic beat real PG+Neo4j+Qdrant (${Number(real.median_ms).toFixed(1)} ms) by ${akaVsReal.toFixed(1)}x.`
+        : ` | Real PG+Neo4j+Qdrant finished in ${Number(real.median_ms).toFixed(1)} ms.`;
+    }
+    $("verdictText").textContent = vTxt;
     const mb = $("matchBadge");
     mb.textContent = match.matched ? `MATCH · ${match.summary}` : `CHECK · ${match.summary}`;
     mb.className = `prov-badge ${match.matched ? "prov-live" : "prov-projection"}`;
@@ -328,17 +364,25 @@
       }
       box.innerHTML = state.crashHistory
         .map(
-          (e) => `
-          <div class="card" style="margin-bottom:8px;padding:8px 10px;">
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-              <strong>Run #${e.run_id} (entity ${e.entity_id}) · ${esc(e.timestamp)}</strong>
-              <span class="prov-badge prov-live">LIVE SUBPROCESS KILL</span>
-            </div>
-            <div class="grid-2" style="gap:8px;font-size:11.5px;">
-              <div><strong style="color:var(--green)">Akasic WAL Recovery:</strong> exit=${e.akasic.exit_code}, orphans=${e.akasic.orphans_found}, discarded=${e.akasic.uncommitted_wal_records_discarded} (${esc(e.akasic.status)})</div>
-              <div><strong style="color:var(--red)">Conventional Crash:</strong> exit=${e.conventional.exit_code}, sqlite_rows=${e.conventional.sqlite_rows_committed}, graph_edges=${e.conventional.graph_edges_found}, orphans=${e.conventional.orphans_found} (${esc(e.conventional.status)})</div>
-            </div>
-          </div>`
+          (e) => {
+            const convDetail = e.stack === "real"
+              ? `pg_rows=${e.conventional.postgres_rows_committed}, neo4j_nodes=${e.conventional.neo4j_nodes_found}, qdrant_vecs=${e.conventional.qdrant_vectors_found}, orphans=${e.conventional.orphans_found}`
+              : `sqlite_rows=${e.conventional.sqlite_rows_committed}, graph_edges=${e.conventional.graph_edges_found}, orphans=${e.conventional.orphans_found}`;
+            const akaDetail = e.akasic.uncommitted_wal_records_discarded != null
+              ? `exit=${e.akasic.exit_code}, orphans=${e.akasic.orphans_found}, discarded=${e.akasic.uncommitted_wal_records_discarded}`
+              : `exit=${e.akasic.exit_code}, orphans=${e.akasic.orphans_found}`;
+            return `
+              <div class="card" style="margin-bottom:8px;padding:8px 10px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <strong>Run #${e.run_id} [${esc((e.stack || "simulated").toUpperCase())}] (entity ${e.entity_id}) · ${esc(e.timestamp)}</strong>
+                  <span class="prov-badge prov-live">LIVE SUBPROCESS KILL</span>
+                </div>
+                <div class="grid-2" style="gap:8px;font-size:11.5px;">
+                  <div><strong style="color:var(--green)">Akasic WAL Recovery:</strong> ${akaDetail} (${esc(e.akasic.status)})</div>
+                  <div><strong style="color:var(--red)">Conventional Crash:</strong> ${convDetail} (${esc(e.conventional.status)})</div>
+                </div>
+              </div>`;
+          }
         )
         .join("");
       return;
@@ -387,15 +431,22 @@
 
   async function triggerCrashTest() {
     const btn = $("btnTriggerCrash");
+    const mode = $("crashModeSelect") ? $("crashModeSelect").value : "simulated";
     if (btn) btn.disabled = true;
-    showToast("Spawning real OS crash processes (os._exit(1))...");
+    showToast(`Spawning real OS crash processes (${mode}, os._exit(1))...`);
     try {
-      const data = await apiJson("/api/demo/crash", { method: "POST" });
+      const data = await apiJson("/api/demo/crash", {
+        method: "POST",
+        body: JSON.stringify({ mode }),
+      });
       state.crashHistory = data.history || [];
       const e = data.entry;
+      const convText = e.stack === "real"
+        ? `PG committed ${e.conventional.postgres_rows_committed} row, 0 Neo4j/Qdrant`
+        : `SQLite committed ${e.conventional.sqlite_rows_committed} row, 0 graph/vector`;
       $("crashSummaryMini").innerHTML = `
         <strong style="color:var(--green)">Akasic orphans: ${e.akasic.orphans_found}</strong> (exit ${e.akasic.exit_code}) &nbsp;|&nbsp;
-        <strong style="color:var(--red)">Conventional orphans: ${e.conventional.orphans_found}</strong> (SQLite committed ${e.conventional.sqlite_rows_committed} row, 0 graph/vector)
+        <strong style="color:var(--red)">Conventional orphans: ${e.conventional.orphans_found}</strong> (${convText})
       `;
       renderStudioTab("crashlog");
       showToast("Crash recovery test complete (see Crash History tab)");
@@ -746,12 +797,19 @@
   async function loadSchema() {
     const box = $("schemaContent");
     if (!box) return;
-    const data = await apiJson("/schema");
-    const tbls = data.tables || {};
-    const vIdx = data.vector_indexes || {};
+    const isWs = state.mode === "workspace";
+    const data = isWs ? await apiJson("/api/workspace/schema") : await apiJson("/schema");
+    const cat = isWs ? (data.catalog || {}) : data;
+    const tbls = cat.tables || {};
+    const vIdx = cat.vector_indexes || {};
     const names = Object.keys(tbls);
+    const titleTag = isWs ? "Workspace Catalog" : "Demo Catalog";
     box.innerHTML = `
-      <div class="card-header"><div class="card-title">Unified Schema Catalog (${names.length} Tables, ${Object.keys(vIdx).length} Vector Indexes) <span class="prov-badge prov-live">LIVE</span></div></div>
+      <div class="card-header">
+        <div class="card-title">${titleTag} (${names.length} Tables, ${Object.keys(vIdx).length} Vector Indexes) <span class="prov-badge prov-live">LIVE</span></div>
+        ${isWs ? `<span class="mono" style="font-size:11px;color:var(--text-muted);">WAL LSN: ${esc(data.wal_lsn)} · Isolated Workspace DB</span>` : ""}
+      </div>
+      ${!names.length ? `<div style="color:var(--text-muted);font-size:12.5px;">No tables imported into Workspace DB yet. Go to <strong>Sources &amp; Import</strong> to import from PostgreSQL, Neo4j, or Qdrant.</div>` : ""}
       <div class="grid-3">
         ${names.map((nm) => {
           const t = tbls[nm];
@@ -768,6 +826,273 @@
             </div>`;
         }).join("")}
       </div>`;
+  }
+
+  function _getWorkspaceSelections(kind) {
+    const boxes = Array.from(document.querySelectorAll(".ws-sel-item:checked"));
+    if (kind === "postgres") {
+      return { tables: boxes.map((b) => b.value) };
+    }
+    if (kind === "neo4j") {
+      return {
+        labels: boxes.filter((b) => b.getAttribute("data-grp") === "label").map((b) => b.value),
+        relationship_types: boxes.filter((b) => b.getAttribute("data-grp") === "rel").map((b) => b.value),
+      };
+    }
+    return { collections: boxes.map((b) => b.value) };
+  }
+
+  async function loadWorkspaceView() {
+    const box = $("workspaceContent");
+    if (!box) return;
+    box.innerHTML = `<div class="card-header"><div class="card-title">Workspace Sources &amp; Unified Import <span class="prov-badge prov-live">LIVE</span></div></div><div style="color:var(--text-muted);">Loading configured database profiles...</div>`;
+    let cData;
+    let wsSchema;
+    try {
+      [cData, wsSchema] = await Promise.all([apiJson("/api/connectors"), apiJson("/api/workspace/schema")]);
+    } catch (e) {
+      box.innerHTML = `<div style="color:var(--red);">Failed to load Workspace connectors: ${esc(e.message)}</div>`;
+      return;
+    }
+    state.connectorsData = cData;
+    const profiles = cData.profiles || [];
+    if (!profiles.some((p) => p.id === state.selectedConnId) && profiles.length) {
+      state.selectedConnId = profiles[0].id;
+    }
+    const wsTblCount = (wsSchema.tables || []).length;
+
+    box.innerHTML = `
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <div class="card-title">External Connectors &amp; Import Wizard <span class="prov-badge prov-live">LIVE</span></div>
+          <div style="font-size:11.5px;color:var(--text-secondary);">Import from external PostgreSQL, Neo4j, and Qdrant servers into isolated <code>data/workspace_db/</code> (Demo DB untouched).</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="prov-badge ${cData.real_stack_ready ? "prov-live" : "prov-cached"}">Local Real Stack: ${cData.real_stack_ready ? "READY (15432/17687/16333)" : "OFFLINE"}</span>
+          <span class="prov-badge prov-cached" id="wsTableCountBadge">${wsTblCount} Workspace Tables</span>
+          <button id="btnWsReset" class="btn btn-sm btn-danger" type="button">Reset Workspace DB</button>
+        </div>
+      </div>
+
+      <div class="ws-grid">
+        <!-- Col 1: Saved Connections + Add Form -->
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card" style="background:var(--bg-canvas);padding:10px;">
+            <div style="font-weight:700;font-size:12px;margin-bottom:8px;">Configured Data Sources (${profiles.length})</div>
+            <div id="wsProfileList" style="display:grid;gap:6px;">
+              ${profiles.map((p) => `
+                <div class="cmd-btn ${p.id === state.selectedConnId ? "active" : ""}" style="cursor:default;margin:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span class="cmd-btn-title">${esc(p.name)}</span>
+                    <span class="prov-badge prov-cached">${esc(p.kind.toUpperCase())}</span>
+                  </div>
+                  <div class="cmd-btn-sub mono" style="margin:3px 0;">${esc(p.config.host || p.config.uri || "")}:${esc(p.config.port || "")} ${p.has_secret ? "&middot; secret: ********" : ""}</div>
+                  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+                    <button class="btn btn-sm ws-btn-test" data-cid="${esc(p.id)}" type="button">Test</button>
+                    <button class="btn btn-sm btn-primary ws-btn-intro" data-cid="${esc(p.id)}" type="button">Introspect</button>
+                    ${p.id.startsWith("local-") ? "" : `<button class="btn btn-sm btn-danger ws-btn-del" data-cid="${esc(p.id)}" type="button">Del</button>`}
+                    <span id="wsTestStat-${esc(p.id)}" class="mono" style="font-size:10.5px;align-self:center;color:var(--text-secondary);"></span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card" style="background:var(--bg-canvas);padding:10px;">
+            <div style="font-weight:700;font-size:12px;margin-bottom:8px;">Add Custom Connection</div>
+            <div class="form-grid" style="margin-bottom:8px;">
+              <select id="wsNewKind" class="form-input">
+                <option value="postgres">PostgreSQL</option>
+                <option value="neo4j">Neo4j Bolt</option>
+                <option value="qdrant">Qdrant Vector DB</option>
+              </select>
+              <input id="wsNewName" class="form-input" placeholder="Profile name (e.g. Prod PG)" />
+              <input id="wsNewHost" class="form-input" value="127.0.0.1" placeholder="Host or bolt://URI" />
+              <input id="wsNewPort" class="form-input" value="15432" placeholder="Port" />
+              <input id="wsNewDb" class="form-input" value="akasic_demo" placeholder="Database" />
+              <input id="wsNewUser" class="form-input" value="postgres" placeholder="User (optional)" />
+            </div>
+            <input id="wsNewSecret" type="password" class="form-input" placeholder="Password / API key (masked on read)" style="margin-bottom:8px;" />
+            <button id="btnWsSaveConn" class="btn btn-sm btn-primary" type="button">Save Profile (git-ignored JSON)</button>
+          </div>
+        </div>
+
+        <!-- Col 2: Introspection Tree -->
+        <div class="card" style="background:var(--bg-canvas);padding:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:12px;">Schema Introspection Tree</strong>
+            <span class="prov-badge prov-live">LIVE</span>
+          </div>
+          <div id="wsIntroBox" style="font-size:12px;color:var(--text-secondary);">
+            Click <strong>Introspect</strong> on any source to list tables, graph labels, edge types, or vector collections.
+          </div>
+        </div>
+
+        <!-- Col 3: Dry-Run Plan + Execute + Verification -->
+        <div class="card" style="background:var(--bg-canvas);padding:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:12px;">WAL-Logged Import Wizard</strong>
+            <span class="prov-badge prov-live">VERIFIED</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+            <label style="font-size:11.5px;">Batch: <input id="wsBatchInput" class="form-input" type="number" value="250" min="10" max="5000" style="width:74px;display:inline-block;" /></label>
+            <button id="btnWsPlan" class="btn btn-sm" type="button">1. Dry-Run Plan</button>
+            <button id="btnWsExecute" class="btn btn-sm btn-primary" type="button">2. Execute Import</button>
+          </div>
+          <div id="wsWizardOut" style="font-size:12px;color:var(--text-secondary);">
+            ${cData.last_import_job ? `<div class="sys-row"><span>Last Job <code>${esc(cData.last_import_job.job_id)}</code></span><span class="prov-badge prov-live">${cData.last_import_job.all_verified ? "VERIFIED" : "CHECK"}</span></div>` : "Select objects in the introspection tree, run Dry-Run Plan, then Execute Import."}
+          </div>
+          <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnWsGoQuery" class="btn btn-sm" type="button">Query Workspace DB &rarr;</button>
+            <button id="btnWsGoSchema" class="btn btn-sm" type="button">View Workspace Catalog &rarr;</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const doIntrospect = async (cid) => {
+      state.selectedConnId = cid;
+      $("wsIntroBox").textContent = `Introspecting ${cid}...`;
+      try {
+        const res = await apiJson(`/api/connectors/${encodeURIComponent(cid)}/introspect`);
+        state.introspectCache[cid] = res;
+        let itemsHtml = "";
+        if (res.kind === "postgres") {
+          itemsHtml = (res.tables || []).map((t) => `
+            <label class="sys-row" style="cursor:pointer;gap:8px;">
+              <span><input type="checkbox" class="ws-sel-item" value="${esc(t.name)}" checked /> <strong>${esc(t.name)}</strong></span>
+              <span class="mono" style="font-size:10.5px;">${t.row_count} rows · ${t.columns.length} cols</span>
+            </label>`).join("");
+        } else if (res.kind === "neo4j") {
+          const lHtml = (res.labels || []).map((l) => `
+            <label class="sys-row" style="cursor:pointer;gap:8px;">
+              <span><input type="checkbox" class="ws-sel-item" data-grp="label" value="${esc(l.name)}" checked /> :<strong>${esc(l.name)}</strong></span>
+              <span class="mono" style="font-size:10.5px;">${l.count} nodes</span>
+            </label>`).join("");
+          const rHtml = (res.relationship_types || []).map((r) => `
+            <label class="sys-row" style="cursor:pointer;gap:8px;">
+              <span><input type="checkbox" class="ws-sel-item" data-grp="rel" value="${esc(r.name)}" checked /> [:<strong>${esc(r.name)}</strong>]</span>
+              <span class="mono" style="font-size:10.5px;">${r.count} edges (CSR)</span>
+            </label>`).join("");
+          itemsHtml = lHtml + rHtml;
+        } else if (res.kind === "qdrant") {
+          itemsHtml = (res.collections || []).map((c) => `
+            <label class="sys-row" style="cursor:pointer;gap:8px;">
+              <span><input type="checkbox" class="ws-sel-item" value="${esc(c.name)}" checked /> <strong>${esc(c.name)}</strong></span>
+              <span class="mono" style="font-size:10.5px;">${c.points_count} pts · dim=${c.dim}</span>
+            </label>`).join("");
+        }
+        $("wsIntroBox").innerHTML = `
+          <div style="margin-bottom:6px;font-size:11px;color:var(--text-muted);">Source: <strong>${esc(cid)}</strong> (${esc(res.kind)}) — toggle checkboxes for import:</div>
+          <div style="max-height:320px;overflow-y:auto;">${itemsHtml || "No objects found."}</div>
+        `;
+      } catch (e) {
+        $("wsIntroBox").innerHTML = `<div style="color:var(--red);">Introspect error: ${esc(e.message)}</div>`;
+      }
+    };
+
+    box.querySelectorAll(".ws-btn-test").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const cid = b.getAttribute("data-cid");
+        const stEl = $(`wsTestStat-${cid}`);
+        if (stEl) stEl.textContent = "Testing...";
+        try {
+          const r = await apiJson(`/api/connectors/${encodeURIComponent(cid)}/test`, { method: "POST" });
+          if (stEl) {
+            stEl.style.color = r.connected ? "var(--green)" : "var(--red)";
+            stEl.textContent = r.connected ? `OK v${r.version || r.kind} (${r.ping_ms}ms)` : `ERR: ${r.error}`;
+          }
+        } catch (e) {
+          if (stEl) { stEl.style.color = "var(--red)"; stEl.textContent = e.message; }
+        }
+      });
+    });
+
+    box.querySelectorAll(".ws-btn-intro").forEach((b) => {
+      b.addEventListener("click", () => doIntrospect(b.getAttribute("data-cid")));
+    });
+
+    box.querySelectorAll(".ws-btn-del").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const cid = b.getAttribute("data-cid");
+        await apiJson(`/api/connectors/${encodeURIComponent(cid)}`, { method: "DELETE" });
+        showToast(`Deleted profile ${cid}`);
+        loadWorkspaceView();
+      });
+    });
+
+    $("btnWsSaveConn").addEventListener("click", async () => {
+      const kind = $("wsNewKind").value;
+      const name = ($("wsNewName").value || "").trim() || `Custom ${kind}`;
+      const host = ($("wsNewHost").value || "").trim();
+      const port = Number($("wsNewPort").value || 0);
+      const db = ($("wsNewDb").value || "").trim();
+      const user = ($("wsNewUser").value || "").trim();
+      const sec = $("wsNewSecret").value || "";
+      const cfg = kind === "neo4j"
+        ? { uri: host.startsWith("bolt://") ? host : `bolt://${host}:${port || 17687}`, user, password: sec, database: db || "neo4j" }
+        : kind === "qdrant"
+        ? { host, port: port || 16333, api_key: sec }
+        : { host, port: port || 15432, dbname: db || "akasic_demo", user: user || "postgres", password: sec };
+      await apiJson("/api/connectors", { method: "POST", body: JSON.stringify({ kind, name, config: cfg }) });
+      showToast(`Saved connection "${name}"`);
+      loadWorkspaceView();
+    });
+
+    $("btnWsPlan").addEventListener("click", async () => {
+      const cid = state.selectedConnId;
+      const intro = state.introspectCache[cid];
+      if (!intro) { showToast("Introspect a source first"); return; }
+      const plan = await apiJson("/api/import/plan", {
+        method: "POST",
+        body: JSON.stringify({ connector_id: cid, selections: _getWorkspaceSelections(intro.kind), batch_size: Number($("wsBatchInput").value || 250) }),
+      });
+      $("wsWizardOut").innerHTML = `
+        <div style="margin-bottom:6px;"><strong>Dry-Run Plan:</strong> ${plan.total_objects} objects &middot; collisions=${plan.has_collisions} <span class="prov-badge prov-cached">DRY RUN</span></div>
+        <div class="data-table-wrap"><table class="data-table">
+          <thead><tr><th>Source</th><th>Target</th><th>Kind</th><th>Est.</th><th>Collision</th></tr></thead>
+          <tbody>${(plan.items || []).map((i) => `<tr><td>${esc(i.source)}</td><td>${esc(i.target)}</td><td>${esc(i.kind)}</td><td>${i.estimated_rows}</td><td>${i.collision ? "YES" : "NO"}</td></tr>`).join("")}</tbody>
+        </table></div>`;
+    });
+
+    $("btnWsExecute").addEventListener("click", async () => {
+      const cid = state.selectedConnId;
+      const intro = state.introspectCache[cid];
+      if (!intro) { showToast("Introspect a source first"); return; }
+      $("btnWsExecute").disabled = true;
+      $("wsWizardOut").textContent = "Streaming batches into Akasic WAL & stores...";
+      try {
+        const res = await apiJson("/api/import/execute", {
+          method: "POST",
+          body: JSON.stringify({ connector_id: cid, selections: _getWorkspaceSelections(intro.kind), batch_size: Number($("wsBatchInput").value || 250) }),
+        });
+        const wsS = await apiJson("/api/workspace/schema");
+        if ($("wsTableCountBadge")) $("wsTableCountBadge").textContent = `${(wsS.tables || []).length} Workspace Tables`;
+        $("wsWizardOut").innerHTML = `
+          <div style="margin-bottom:6px;"><strong>Job ${esc(res.job_id)}:</strong> completed in <span class="mono">${res.duration_ms} ms</span> <span class="prov-badge ${res.all_verified ? "prov-live" : "prov-projection"}">${res.all_verified ? "ALL VERIFIED" : "CHECK"}</span></div>
+          <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Source</th><th>Target</th><th>Expected</th><th>Imported</th><th>Status</th></tr></thead>
+            <tbody>${(res.items || []).map((i) => `<tr><td>${esc(i.source)}</td><td>${esc(i.target)}</td><td>${i.expected}</td><td>${i.imported}</td><td><span class="prov-badge ${i.verified ? "prov-live" : "prov-projection"}">${i.verified ? "MATCH" : "MISMATCH"}</span></td></tr>`).join("")}</tbody>
+          </table></div>`;
+        showToast(`Imported ${res.items.length} objects (${res.duration_ms}ms)`);
+      } catch (e) {
+        $("wsWizardOut").innerHTML = `<div style="color:var(--red);">Import failed: ${esc(e.message)}</div>`;
+      } finally {
+        $("btnWsExecute").disabled = false;
+      }
+    });
+
+    $("btnWsReset").addEventListener("click", async () => {
+      await apiJson("/api/workspace/reset", { method: "POST" });
+      showToast("Workspace DB reset cleanly");
+      loadWorkspaceView();
+    });
+    $("btnWsGoQuery").addEventListener("click", () => switchView("query"));
+    $("btnWsGoSchema").addEventListener("click", () => switchView("schema"));
+
+    if (cData.real_stack_ready && profiles.some((p) => p.id === state.selectedConnId)) {
+      doIntrospect(state.selectedConnId);
+    }
   }
 
   function openPalette() {
@@ -876,6 +1201,7 @@
     $("btnFlagshipQuick").addEventListener("click", () => selectCatalogCommand("hybrid_predictive_safety", true));
 
     $("btnStudioRun").addEventListener("click", executeStudioCommand);
+    $("studioBaselineSelect").addEventListener("change", executeStudioCommand);
     $("btnStudioReplay").addEventListener("click", () => {
       if (state.lastRun) renderRunResult(state.lastRun, $("studioSlowMoToggle").checked);
     });
@@ -900,19 +1226,24 @@
       const sql = $("qcSqlInput").value.trim();
       if (!sql) return;
       if (!qcHistory.includes(sql)) { qcHistory.unshift(sql); if (qcHistory.length > 8) qcHistory.pop(); renderQcHistory(); }
+      const isWs = state.mode === "workspace";
+      const targetTag = isWs ? "Workspace DB" : "Demo DB";
       try {
         if (explainOnly) {
-          const res = await apiJson("/explain", { method: "POST", body: JSON.stringify({ sql }) });
-          $("qcResultsBox").innerHTML = `<pre class="code-box">${esc(res.explain_text || JSON.stringify(res.plan_record, null, 2))}</pre>`;
+          const res = isWs
+            ? await apiJson("/api/workspace/query", { method: "POST", body: JSON.stringify({ sql: /^EXPLAIN/i.test(sql) ? sql : `EXPLAIN ANALYZE ${sql}` }) })
+            : await apiJson("/explain", { method: "POST", body: JSON.stringify({ sql }) });
+          $("qcResultsBox").innerHTML = `<pre class="code-box">${esc(res.explain_text || res.explain_output || JSON.stringify(res.plan_record || res, null, 2))}</pre>`;
         } else {
-          const res = await apiJson("/query", { method: "POST", body: JSON.stringify({ sql }) });
+          const endpoint = isWs ? "/api/workspace/query" : "/query";
+          const res = await apiJson(endpoint, { method: "POST", body: JSON.stringify({ sql }) });
           const rows = res.rows || [];
           const cols = res.columns || (rows[0] ? Object.keys(rows[0]) : []);
           if (!rows.length) {
-            $("qcResultsBox").innerHTML = `<div style="font-size:12px;color:var(--text-secondary);">0 rows returned in ${Number(res.execution_time_ms).toFixed(2)} ms.</div>`;
+            $("qcResultsBox").innerHTML = `<div style="font-size:12px;color:var(--text-secondary);">[${targetTag}] 0 rows returned in ${Number(res.execution_time_ms).toFixed(2)} ms.</div>`;
           } else {
             $("qcResultsBox").innerHTML = `
-              <div style="margin-bottom:6px;font-size:11.5px;">Returned <strong>${res.total_count}</strong> rows in <strong class="mono">${Number(res.execution_time_ms).toFixed(2)} ms</strong> <span class="prov-badge prov-live">LIVE</span></div>
+              <div style="margin-bottom:6px;font-size:11.5px;">[${targetTag}] Returned <strong>${res.total_count}</strong> rows in <strong class="mono">${Number(res.execution_time_ms).toFixed(2)} ms</strong> <span class="prov-badge prov-live">LIVE</span></div>
               <div class="data-table-wrap"><table class="data-table"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 50).map((r) => `<tr>${cols.map((c) => `<td>${esc(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
           }
         }
@@ -952,12 +1283,27 @@
   async function init() {
     bindEvents();
     try {
-      const [pf, cat, st] = await Promise.all([
+      const [pf, cat, st, conns] = await Promise.all([
         apiJson("/api/demo/preflight"),
         apiJson("/api/demo/catalog"),
         apiJson("/api/demo/state"),
+        apiJson("/api/connectors").catch(() => ({ profiles: [], real_stack_ready: false })),
       ]);
       state.catalog = cat;
+      state.connectorsData = conns;
+      const realReady = Boolean(conns && conns.real_stack_ready);
+      if ($("studioBaselineSelect")) {
+        Array.from($("studioBaselineSelect").options).forEach((opt) => {
+          if (opt.value === "real" || opt.value === "three_way") {
+            opt.disabled = !realReady;
+          }
+        });
+      }
+      if ($("crashModeSelect")) {
+        Array.from($("crashModeSelect").options).forEach((opt) => {
+          if (opt.value === "real") opt.disabled = !realReady;
+        });
+      }
       updateHudAndHealth(st, pf);
       renderCatalog();
       selectCatalogCommand("hybrid_predictive_safety", false);

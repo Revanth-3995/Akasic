@@ -197,6 +197,13 @@
                     <button id="btnStudioReplay" class="btn">Replay Packet Flow</button>
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;">
+                    <label>Baseline:
+                      <select id="studioBaselineSelect" class="btn btn-sm" style="padding:3px 6px;">
+                        <option value="simulated" selected>Simulated (SQLite+TCP)</option>
+                        <option value="real">Real (PG+Neo4j+Qdrant)</option>
+                        <option value="three_way">3-Way Head-to-Head</option>
+                      </select>
+                    </label>
                     <label>Reps:
                       <select id="studioRepsSelect" class="btn btn-sm" style="padding:3px 6px;">
                         <option value="1">1x</option>
@@ -213,9 +220,15 @@
                 </div>
 
                 <div style="border-top:1px solid var(--border);padding-top:8px;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
                     <span style="font-size:11.5px;font-weight:700;">Live OS Crash Durability Test <span class="prov-badge prov-live">LIVE</span></span>
-                    <button id="btnTriggerCrash" class="btn btn-sm btn-danger">Kill Both Mid-Write (os._exit(1))</button>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <select id="crashModeSelect" class="btn btn-sm" style="padding:3px 6px;">
+                        <option value="simulated" selected>Crash Simulated Stack</option>
+                        <option value="real">Crash Real PG+Neo4j+Qdrant</option>
+                      </select>
+                      <button id="btnTriggerCrash" class="btn btn-sm btn-danger">Kill Both Mid-Write (os._exit(1))</button>
+                    </div>
                   </div>
                   <div id="crashSummaryMini" style="font-size:11.5px;color:var(--text-secondary);">Click to spawn two child processes (`os._exit(1)` mid-transaction) and verify WAL atomicity vs decoupled orphan rows.</div>
                 </div>
@@ -224,7 +237,7 @@
 
             <!-- Right Column: Stopwatches, Packet Flow, Waterfall, Verdict, Results/How It Ran/Code -->
             <div class="studio-col scroll-y">
-              <div class="lanes-grid">
+              <div id="lanesGrid" class="lanes-grid">
                 <div id="laneAkasicCard" class="lane-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
                     <span style="font-size:11px;font-weight:700;color:var(--green);">AKASIC-HYBRID (1 ENGINE)</span>
@@ -241,6 +254,15 @@
                   </div>
                   <div id="convLatencyMs" class="lane-ms tabular">-- ms</div>
                   <div id="convLaneMetrics" class="lane-metrics tabular">SQLite + Graph TCP + Vector TCP</div>
+                </div>
+
+                <div id="laneRealCard" class="lane-card" style="display:none;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:11px;font-weight:700;color:#c084fc;">REAL PG + NEO4J + QDRANT</span>
+                    <span class="prov-badge prov-live">LIVE</span>
+                  </div>
+                  <div id="realLatencyMs" class="lane-ms tabular">-- ms</div>
+                  <div id="realLaneMetrics" class="lane-metrics tabular">PostgreSQL 17.4 + Neo4j 5.26 + Qdrant</div>
                 </div>
               </div>
 

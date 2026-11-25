@@ -1,1308 +1,376 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Akasic-Hybrid Console & Live Demo Studio</title>
-  <link rel="stylesheet" href="design-system.css?v=1.2.6">
-  <link rel="stylesheet" href="styles.css?v=1.2.6">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akasic-Hybrid · Engine Console</title>
+  <link rel="stylesheet" href="/design-system.css" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside id="navRail" class="nav-rail">
+      <div class="brand-header">
+        <div class="brand-badge">AK</div>
+        <div class="brand-text">
+          <div class="brand-title">Akasic-Hybrid</div>
+          <div class="brand-sub">Unified Engine Console</div>
+        </div>
+        <button id="btnCollapseRail" class="btn btn-sm icon-btn" title="Collapse navigation" style="margin-left:auto;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
 
-  <!-- Full App Shell Layout -->
-  <div id="appLayout">
-
-    <!-- 1. Left Navigation Rail (width: 240px) -->
-    <aside id="navRail">
-      <div class="nav-brand">
-        <div class="nav-brand-logo">AK</div>
-        <div class="nav-brand-info">
-          <span class="nav-brand-title">Akasic-Hybrid</span>
-          <span class="nav-brand-subtitle">Engine Console v1.2</span>
+      <div class="mode-switch-wrap">
+        <div class="mode-segmented" role="tablist" aria-label="Console Mode">
+          <button id="modeBtnDemo" class="mode-btn active" type="button">Demo Mode</button>
+          <button id="modeBtnWorkspace" class="mode-btn" type="button">Workspace</button>
         </div>
       </div>
 
-      <div class="nav-scrollable">
-        <!-- Group 1: PRESENT -->
-        <div class="nav-group">
-          <div class="nav-group-label">Present</div>
-          <a class="nav-item active" data-tab="demo" href="#/demo">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
-            <span>Demo Studio</span>
-            <span class="nav-item-shortcut">1</span>
-          </a>
-          <a class="nav-item" data-tab="overview" href="#/overview">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm-.75 3v4.25h3v-1.5h-1.5V5.5h-1.5z"/></svg>
-            <span>Overview & Arch</span>
-            <span class="nav-item-shortcut">2</span>
-          </a>
+      <nav class="nav-scroll" aria-label="Primary Navigation">
+        <div id="demoNavGroup">
+          <div class="nav-section-title">Studio</div>
+          <button class="nav-item active" data-view="studio">
+            <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span class="nav-label">Command Studio</span>
+          </button>
+          <button class="nav-item" data-view="overview">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span class="nav-label">Overview &amp; Arch</span>
+          </button>
+
+          <div class="nav-section-title">Explore</div>
+          <button class="nav-item" data-view="query">
+            <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span class="nav-label">Query Console</span>
+          </button>
+          <button class="nav-item" data-view="planner">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="nav-label">ALQP Planner Lab</span>
+          </button>
+          <button class="nav-item" data-view="storage">
+            <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span class="nav-label">Storage &amp; Crash</span>
+          </button>
+          <button class="nav-item" data-view="map">
+            <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+            <span class="nav-label">EV Fleet Map</span>
+          </button>
+
+          <div class="nav-section-title">Evidence</div>
+          <button class="nav-item" data-view="benchmarks">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span class="nav-label">Benchmarks</span>
+          </button>
+          <button class="nav-item" data-view="verification">
+            <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nav-label">Verification Gates</span>
+          </button>
+          <button class="nav-item" data-view="schema">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <span class="nav-label">Schema &amp; 3NF</span>
+          </button>
         </div>
 
-        <!-- Group 2: EXPLORE -->
-        <div class="nav-group">
-          <div class="nav-group-label">Explore</div>
-          <a class="nav-item" data-tab="query-console" href="#/query">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h11A1.5 1.5 0 0 1 15 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5v-11zm2.5.5a.5.5 0 0 0-.354.854L5.793 6.5 3.146 9.146a.5.5 0 1 0 .708.708l3-3a.5.5 0 0 0 0-.708l-3-3A.5.5 0 0 0 3.5 3z"/></svg>
-            <span>Query Console</span>
-            <span class="nav-item-shortcut">3</span>
-          </a>
-          <a class="nav-item" data-tab="planner-lab" href="#/planner">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M9.405 1.05c-.413-1.4-2.397-1.4-2.81 0l-.1.34a1.464 1.464 0 0 1-2.105.872l-.31-.17c-1.283-.698-2.686.705-1.987 1.987l.169.311c.446.82.023 1.841-.872 2.105l-.34.1c-1.4.413-1.4 2.397 0 2.81l.34.1a1.464 1.464 0 0 1 .872 2.105l-.17.31c-.698 1.283.705 2.686 1.987 1.987l.311-.169a1.464 1.464 0 0 1 2.105.872l.1.34c.413 1.4 2.397 1.4 2.81 0l.1-.34a1.464 1.464 0 0 1 2.105-.872l.31.17c1.283.698 2.686-.705 1.987-1.987l-.169-.311a1.464 1.464 0 0 1 .872-2.105l.34-.1c1.4-.413 1.4-2.397 0-2.81l-.34-.1a1.464 1.464 0 0 1-.872-2.105l.17-.31c.698-1.283-.705-2.686-1.987-1.987l-.311.169a1.464 1.464 0 0 1-2.105-.872l-.1-.34zM8 10.93a2.929 2.929 0 1 1 0-5.86 2.929 2.929 0 0 1 0 5.858z"/></svg>
-            <span>Planner Lab</span>
-            <span class="nav-item-shortcut">4</span>
-          </a>
-          <a class="nav-item" data-tab="storage-lab" href="#/storage">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 11a1 1 0 1 1 2 0v1a1 1 0 1 1-2 0v-1zm6-4a1 1 0 1 1 2 0v5a1 1 0 1 1-2 0V7zM7 9a1 1 0 0 1 2 0v3a1 1 0 1 1-2 0V9z"/><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2z"/></svg>
-            <span>Storage & Buffer</span>
-            <span class="nav-item-shortcut">5</span>
-          </a>
-          <a class="nav-item" data-tab="fleet-map" href="#/fleet">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
-            <span>EV Fleet Map</span>
-            <span class="nav-item-shortcut">6</span>
-          </a>
+        <div id="workspaceNavGroup" style="display:none;">
+          <div class="nav-section-title">Workspace</div>
+          <button class="nav-item" data-view="workspace">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span class="nav-label">Sources &amp; Import</span>
+          </button>
+          <button class="nav-item" data-view="query">
+            <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span class="nav-label">Query Console</span>
+          </button>
+          <button class="nav-item" data-view="schema">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            <span class="nav-label">Catalog &amp; Schema</span>
+          </button>
         </div>
+      </nav>
 
-        <!-- Group 3: EVIDENCE -->
-        <div class="nav-group">
-          <div class="nav-group-label">Evidence</div>
-          <a class="nav-item" data-tab="benchmarks" href="#/benchmarks">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M10 3a1 1 0 0 1 1 1v8a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1zm4 3a1 1 0 0 1 1 1v5a1 1 0 1 1-2 0V7a1 1 0 0 1 1-1zM6 7a1 1 0 0 1 1 1v4a1 1 0 1 1-2 0V8a1 1 0 0 1 1-1zm-4 2a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1z"/></svg>
-            <span>Benchmarks (RQ1-5)</span>
-            <span class="nav-item-shortcut">7</span>
-          </a>
-          <a class="nav-item" data-tab="verification" href="#/verification">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
-            <span>Verification & Gates</span>
-            <span class="nav-item-shortcut">8</span>
-          </a>
-        </div>
-
-        <!-- Group 4: REFERENCE -->
-        <div class="nav-group">
-          <div class="nav-group-label">Reference</div>
-          <a class="nav-item" data-tab="schema" href="#/schema">
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3.5a.5.5 0 0 0 .5-.5V12zm-5 3v-3H6v3h4zm-5 0v-3H1v2.5a.5.5 0 0 0 .5.5H5zM1 11h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z"/></svg>
-            <span>Schema & 3NF</span>
-            <span class="nav-item-shortcut">9</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="nav-footer">
-        <div><strong>RVCE Dept. of CSE</strong> • CD252IA</div>
-        <div>Team: 1RV24CS227 • 208 • 226</div>
+      <div class="rail-footer">
+        <span class="rail-footer-text">Vector · Graph · SQL Engine</span>
+        <span class="prov-badge prov-design">1 PROC</span>
       </div>
     </aside>
 
-    <!-- 2. Main Content Area -->
-    <div id="mainArea">
-
-      <!-- Persistent Top Status Bar -->
-      <header id="topBar">
+    <!-- Main Column -->
+    <div class="main-column">
+      <!-- Top Bar -->
+      <header class="topbar">
         <div class="topbar-left">
-          <div class="breadcrumb-path">
-            <span>Akasic</span>
-            <span class="breadcrumb-sep">/</span>
-            <span id="currentViewBreadcrumb">Demo Studio</span>
+          <div class="breadcrumb">
+            <span class="muted">Akasic</span>
+            <span class="muted">/</span>
+            <span id="activeViewTitle">Command Studio</span>
           </div>
-
-          <button id="btnOpenCommandPalette" class="command-bar-btn" title="Open Command Palette (Ctrl+K)">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
-            <span>Quick Jump</span>
-            <kbd>Ctrl+K</kbd>
-          </button>
+          <div class="status-pill tabular" title="Engine preflight & WAL sequence number">
+            <span id="healthDot" class="health-dot"></span>
+            <span id="healthText">Checking...</span>
+            <span class="prov-badge prov-live">LIVE</span>
+          </div>
+          <div class="status-pill tabular" title="Unified buffer pool hit rate">
+            <span id="topHitText">Hit: --%</span>
+          </div>
         </div>
 
         <div class="topbar-right">
-          <!-- Engine Status Pill & LSN -->
-          <div class="telemetry-pill" title="Shared LSN across Relational, CSR and HNSW MemTables (Polled Live)">
-            <span class="status-dot pulse" id="engineStatusDot"></span>
-            <span>ENGINE LIVE</span>
-            <span id="topWalLsn" style="color:var(--color-info);font-family:var(--font-mono);font-weight:700;">-</span>
-            <span class="badge badge-prov badge-prov-live">LIVE</span>
-          </div>
-
-          <!-- Presentation Mode Button -->
-          <button id="btnTogglePresentation" class="btn btn-primary" style="font-size:0.75rem;padding:0.3rem 0.65rem;" title="Toggle Presentation Full Screen (P)">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1h-4zm9 0a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5zm5 9a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5zm-14 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5z"/></svg>
-            <span id="presentBtnText">Present (P)</span>
+          <button id="btnQuickJump" class="btn btn-sm" title="Command Palette (Ctrl+K)">
+            <span>Quick Jump</span>
+            <span class="mono" style="opacity:.7">Ctrl+K</span>
           </button>
-
-          <!-- Theme Toggle Button -->
-          <button id="btnToggleTheme" class="btn-icon" title="Toggle Light/Dark Theme">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8zm10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0zm-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zm9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707zM4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708z"/></svg>
-          </button>
+          <button id="btnTourMenu" class="btn btn-sm" title="Launch Guided Demo Tour">Guided Tour</button>
+          <button id="btnNotesToggle" class="btn btn-sm" title="Toggle Presenter Notes (N)">Notes (N)</button>
+          <button id="btnPresentToggle" class="btn btn-sm" title="Toggle Presentation Mode >=18px (P)">Present (P)</button>
+          <button id="btnResetDemo" class="btn btn-sm btn-danger" title="Reset database to pristine state in <10s (R)">Reset (R)</button>
+          <button id="btnThemeToggle" class="btn btn-sm icon-btn" title="Toggle Dark/Light Theme">Theme</button>
         </div>
       </header>
 
-      <!-- Scrollable Viewport Content -->
-      <main id="viewportContent">
-
-        <!-- ==================================================================
-             TAB 1: DEMO STUDIO (The 9 Live Interactive Scenes)
-             ================================================================== -->
-        <section id="tab-demo" class="tab-pane active">
-
-          <!-- Presentation Scene Selector Stepper Bar -->
-          <div class="card" style="margin-bottom:1rem;padding:0.65rem 1rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;">
-              <div class="scene-stepper-bar" id="sceneStepperBar">
-                <button class="scene-stepper-pill active" data-scene="1" title="Scene 1: Tripartite Storage Substrate"><span class="step-num">1</span><span>Tripartite Substrate</span></button>
-                <button class="scene-stepper-pill" data-scene="2" title="Scene 2: Two Worlds Architecture & Live Race"><span class="step-num">2</span><span>Two Worlds Race</span></button>
-                <button class="scene-stepper-pill" data-scene="3" title="Scene 3: The Unhappy Middle & ALQP Routing"><span class="step-num">3</span><span>Unhappy Middle</span></button>
-                <button class="scene-stepper-pill" data-scene="4" title="Scene 4: Declarative Recall (WITH RECALL r*)"><span class="step-num">4</span><span>Declarative Recall</span></button>
-                <button class="scene-stepper-pill" data-scene="5" title="Scene 5: Ingestion & Geometric LSM Compaction"><span class="step-num">5</span><span>LSM Compaction</span></button>
-                <button class="scene-stepper-pill" data-scene="6" title="Scene 6: Crash & Atomic WAL Recovery"><span class="step-num">6</span><span>Crash &amp; WAL</span></button>
-                <button class="scene-stepper-pill" data-scene="7" title="Scene 7: Predictive Safety Real-Time Mission"><span class="step-num">7</span><span>EV Safety Mission</span></button>
-                <button class="scene-stepper-pill" data-scene="8" title="Scene 8: Correctness, Soundness & Formal Audits"><span class="step-num">8</span><span>Formal Audits</span></button>
-                <button class="scene-stepper-pill" data-scene="9" title="Scene 9: Interactive Command Bench (REPL)"><span class="step-num">9</span><span>Command Bench</span></button>
-              </div>
-
-              <!-- Hidden select for synchronization -->
-              <select id="demoSceneSelect" style="display:none;">
-                <option value="1">Scene 1</option>
-                <option value="2">Scene 2</option>
-                <option value="3">Scene 3</option>
-                <option value="4">Scene 4</option>
-                <option value="5">Scene 5</option>
-                <option value="6">Scene 6</option>
-                <option value="7">Scene 7</option>
-                <option value="8">Scene 8</option>
-                <option value="9">Scene 9</option>
-              </select>
-
-              <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
-                <button id="btnPrevScene" class="btn btn-secondary" title="Previous Scene (Left Arrow)">◀ Prev</button>
-                <span id="sceneStepIndicator" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--text-secondary);">1 / 9</span>
-                <button id="btnNextScene" class="btn btn-secondary" title="Next Scene (Right Arrow)">Next ▶</button>
-                <button id="btnAutoPlayTour" class="btn btn-outline" style="margin-left:0.25rem;" title="Auto-Play Guided Tour">
-                  <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
-                  <span>Auto-Play</span>
-                </button>
-              </div>
+      <!-- Main View Viewport -->
+      <main class="view-viewport">
+        <!-- View 1: Command Studio (Demo Mode Primary) -->
+        <section id="view-studio" class="view-section active">
+          <div id="tourBanner" class="tour-bar">
+            <div>
+              <strong id="tourTitle">Guided Tour</strong>
+              <span id="tourStepCounter" class="mono" style="margin:0 8px;"></span>
+              <span id="tourCueText"></span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="btnTourPrev" class="btn btn-sm">Prev</button>
+              <button id="btnTourNext" class="btn btn-sm btn-primary">Next Step</button>
+              <button id="btnTourStop" class="btn btn-sm">End Tour</button>
             </div>
           </div>
 
-          <!-- Scene 1: One Engine, 3 Data Models -->
-          <div id="sceneContainer-1" class="demo-scene">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 1: Unified Tripartite Storage Substrate</span>
-                  <span class="badge badge-cyan">Zero IPC • Shared 64-bit ID</span>
+          <div class="studio-grid">
+            <!-- Left Column: Systems + Catalog -->
+            <div class="studio-col">
+              <div class="card">
+                <div class="card-header" style="margin-bottom:6px;">
+                  <div class="card-title">Connected Systems <span class="prov-badge prov-live">LIVE</span></div>
                 </div>
-                <button id="btnExecuteScene1" class="btn btn-primary">Execute Hybrid Pipeline</button>
+                <div id="connectedSystemsBox">Loading preflight...</div>
               </div>
-              <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1rem;">
-                Evaluating Relational Predicates, Graph Adjacency, and Vector Top-K in ONE engine. Single WAL, single buffer pool, and direct 64-bit entity pointers <code>(table_id:16 | offset:48)</code> with zero IPC serialization.
-              </p>
-
-              <!-- Interactive Operator Pipeline DAG -->
-              <div id="pipelineDagContainer" style="display:flex;gap:0.75rem;overflow-x:auto;padding:0.75rem 0;margin-bottom:1rem;">
-                <div class="pipeline-step-card" id="pipeStep-ast" style="flex:1;background:var(--bg-surface-raised);border:1px solid var(--border-default);border-radius:6px;padding:0.75rem;">
-                  <div style="font-size:0.70rem;text-transform:uppercase;color:var(--text-muted);font-weight:700;">1. Parser & AST</div>
-                  <div style="font-size:0.80rem;font-weight:600;margin-top:0.2rem;">SQL/Cypher AST</div>
-                  <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-ast">0.12 ms</div>
+              <div class="card scroll-y" style="flex:1;">
+                <div class="card-header" style="margin-bottom:6px;">
+                  <div class="card-title">Verified Demo Catalog</div>
+                  <span id="catalogCountPill" class="prov-badge prov-cached">17</span>
                 </div>
-                <div class="pipeline-step-card" id="pipeStep-alqp" style="flex:1;background:var(--bg-surface-raised);border:1px solid var(--border-default);border-radius:6px;padding:0.75rem;">
-                  <div style="font-size:0.70rem;text-transform:uppercase;color:var(--text-muted);font-weight:700;">2. ALQP Optimizer</div>
-                  <div style="font-size:0.80rem;font-weight:600;margin-top:0.2rem;">ECQO Probe + GBDT</div>
-                  <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-alqp">0.28 ms</div>
-                </div>
-                <div class="pipeline-step-card" id="pipeStep-rel" style="flex:1;background:var(--bg-surface-raised);border:1px solid var(--border-default);border-radius:6px;padding:0.75rem;">
-                  <div style="font-size:0.70rem;text-transform:uppercase;color:var(--text-muted);font-weight:700;">3. Columnar Store</div>
-                  <div style="font-size:0.80rem;font-weight:600;margin-top:0.2rem;">Zone-Map Filter</div>
-                  <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-rel">0.07 ms</div>
-                </div>
-                <div class="pipeline-step-card" id="pipeStep-csr" style="flex:1;background:var(--bg-surface-raised);border:1px solid var(--border-default);border-radius:6px;padding:0.75rem;">
-                  <div style="font-size:0.70rem;text-transform:uppercase;color:var(--text-muted);font-weight:700;">4. CSR Graph</div>
-                  <div style="font-size:0.80rem;font-weight:600;margin-top:0.2rem;">3-Hop Traversal-Join</div>
-                  <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-csr">0.06 ms</div>
-                </div>
-                <div class="pipeline-step-card" id="pipeStep-vec" style="flex:1;background:var(--bg-surface-raised);border:1px solid var(--border-default);border-radius:6px;padding:0.75rem;">
-                  <div style="font-size:0.70rem;text-transform:uppercase;color:var(--text-muted);font-weight:700;">5. HNSW-LSM</div>
-                  <div style="font-size:0.80rem;font-weight:600;margin-top:0.2rem;">Zero-Copy Top-K</div>
-                  <div style="font-size:0.72rem;color:var(--color-info);margin-top:0.3rem;" id="pipeTime-vec">0.19 ms</div>
-                </div>
+                <div id="catalogListBox">Loading catalog...</div>
               </div>
+            </div>
 
-              <!-- Output & Telemetry Details -->
-              <div class="grid-2">
-                <div>
-                  <div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:0.4rem;">INPUT HYBRID QUERY</div>
-                  <pre class="json-view" style="color:#38bdf8;max-height:160px;">SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim
-FROM vehicles v
-JOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)
-JOIN incident_reports i ON i.vehicle_id = v.id
-WHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'
-ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
-                </div>
-                <div>
-                  <div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:0.4rem;">EXECUTION TELEMETRY</div>
-                  <div id="scene1Telemetry" style="padding:0.75rem;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:6px;font-size:0.78rem;">
-                    <div>● Candidate IDs Transferred Over Loopback IPC: <strong style="color:var(--color-success);">0 Bytes</strong></div>
-                    <div style="margin-top:0.25rem;">● Cross-Engine Serialization Latency: <strong style="color:var(--color-success);">0.00 ms (Zero-Copy)</strong></div>
-                    <div style="margin-top:0.25rem;">● Active Entity Addressing: <strong>64-bit Packed Pointers</strong></div>
-                    <div style="margin-top:0.25rem;">● End-to-End Query Latency: <strong style="color:var(--color-info);" id="scene1Latency">0.74 ms</strong></div>
+            <!-- Center Column: Command Editor + Run Controls + Crash/Maintenance -->
+            <div class="studio-col">
+              <div class="card" style="display:flex;flex-direction:column;gap:8px;flex:1;">
+                <div class="card-header" style="margin-bottom:2px;">
+                  <div>
+                    <div id="studioCmdTitle" class="card-title">Select a catalog command</div>
+                    <div id="studioCmdSub" style="font-size:11.5px;color:var(--text-muted);"></div>
                   </div>
+                  <span id="studioCmdCat" class="prov-badge prov-cached">HYBRID</span>
+                </div>
+
+                <textarea id="studioSqlEditor" class="code-editor" rows="8" spellcheck="false" aria-label="Command Studio SQL Editor"></textarea>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <button id="btnStudioRun" class="btn btn-primary">Execute Head-to-Head</button>
+                    <button id="btnStudioReplay" class="btn">Replay Packet Flow</button>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:11.5px;">
+                    <label>Reps:
+                      <select id="studioRepsSelect" class="btn btn-sm" style="padding:3px 6px;">
+                        <option value="1">1x</option>
+                        <option value="3">3x</option>
+                        <option value="5" selected>5x</option>
+                        <option value="10">10x</option>
+                      </select>
+                    </label>
+                    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                      <input type="checkbox" id="studioSlowMoToggle" />
+                      Slow-Mo
+                    </label>
+                  </div>
+                </div>
+
+                <div style="border-top:1px solid var(--border);padding-top:8px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                    <span style="font-size:11.5px;font-weight:700;">Live OS Crash Durability Test <span class="prov-badge prov-live">LIVE</span></span>
+                    <button id="btnTriggerCrash" class="btn btn-sm btn-danger">Kill Both Mid-Write (os._exit(1))</button>
+                  </div>
+                  <div id="crashSummaryMini" style="font-size:11.5px;color:var(--text-secondary);">Click to spawn two child processes (`os._exit(1)` mid-transaction) and verify WAL atomicity vs decoupled orphan rows.</div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Scene 2: Unified vs Decoupled Live Race ("Two Worlds") -->
-          <div id="sceneContainer-2" class="demo-scene" style="display:none;">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 2: "Two Worlds" Architecture Comparison &amp; Live Race</span>
-                  <span class="badge badge-cached" title="Empirical benchmark from results/rq4_unified_vs_decoupled.json">CACHED: RQ4 Crossover</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
-                  <span style="font-size:0.75rem;color:var(--text-secondary);">Candidate Scale:</span>
-                  <select id="raceDatasetSize" class="btn btn-secondary" style="padding:0.25rem 0.5rem;font-size:0.75rem;">
-                    <option value="500">N = 500 Entities (Decoupled wins slightly)</option>
-                    <option value="1000">N = 1,000 Entities</option>
-                    <option value="2000">N = 2,000 Entities</option>
-                    <option value="3000" selected>N = 3,000 Entities (Akasic Crossover)</option>
-                  </select>
-                  <button id="btnRunLiveRace" class="btn btn-primary" style="font-size:0.78rem;">Run Live Race</button>
-                  <button id="btnTestAtomicity" class="btn btn-secondary" style="font-size:0.78rem;">Simulate Multi-Store Crash</button>
-                </div>
-              </div>
-
-              <p style="font-size:0.80rem;color:var(--text-muted);margin-bottom:1rem;">
-                Baseline Specification: <em>Decoupled baseline (local simulation: SQLite + separate graph process + hnswlib)</em>.
-              </p>
-
-              <!-- "Two Worlds" Side-by-Side Comparison -->
-              <div class="grid-2">
-                <!-- Decoupled World -->
-                <div style="background:var(--bg-surface-raised);border:1px solid rgba(244,63,94,0.35);border-radius:8px;padding:1rem;position:relative;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-                    <div>
-                      <span style="font-weight:700;color:var(--color-danger);font-size:0.88rem;">Decoupled 3-System Baseline</span>
-                      <div style="font-size:0.68rem;color:var(--text-muted);">local simulation: SQLite + separate graph process + hnswlib</div>
-                    </div>
-                    <span class="badge badge-design">3 Processes</span>
-                  </div>
-
-                  <!-- Decoupled Architecture Flow Diagram -->
-                  <div style="background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:6px;padding:0.55rem;margin-bottom:0.75rem;font-size:0.70rem;font-family:var(--font-mono);line-height:1.5;">
-                    <div style="color:var(--text-secondary);">App &rarr; <span style="color:#f43f5e;">[JSON/IPC #1]</span> &rarr; SQLite Process</div>
-                    <div style="color:var(--text-secondary);">&rarr; <span style="color:#f43f5e;">[Socket IPC #2]</span> &rarr; Graph Process (BFS)</div>
-                    <div style="color:var(--text-secondary);">&rarr; <span style="color:#f43f5e;">[Socket IPC #3]</span> &rarr; hnswlib Process (Top-K)</div>
-                  </div>
-
-                  <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                    <div>
-                      <div style="font-size:1.8rem;font-weight:800;font-family:var(--font-mono);color:var(--color-danger);" id="raceDecoupledLatency">26.81 ms</div>
-                      <span class="badge badge-simulation">SIMULATION</span>
-                    </div>
-                    <div style="text-align:right;">
-                      <div style="font-size:0.85rem;font-family:var(--font-mono);font-weight:700;" id="raceDecoupledQps">37.3 QPS</div>
-                      <span class="badge badge-cached" title="results/rq4_unified_vs_decoupled.json">CACHED</span>
-                    </div>
-                  </div>
-
-                  <div style="margin-top:0.75rem;font-size:0.74rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.3rem;">
-                    <div>● Loopback IPC Transferred: <strong style="color:var(--color-danger);" id="raceDecoupledBytes">7,631 Bytes</strong> <span class="badge badge-cached" title="results/rq4_unified_vs_decoupled.json">CACHED</span></div>
-                    <div>● In-Memory Data Copies: <strong>4 copies</strong> <span class="badge badge-design">DESIGN</span></div>
-                    <div>● Cross-Store ACID: <strong style="color:var(--color-danger);">None (Orphan risk on crash)</strong> <span class="badge badge-design">DESIGN</span></div>
-                  </div>
-                </div>
-
-                <!-- Unified World -->
-                <div style="background:var(--bg-surface-raised);border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:1rem;position:relative;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-                    <div>
-                      <span style="font-weight:700;color:var(--color-success);font-size:0.88rem;">Akasic-Hybrid (Native Unified)</span>
-                      <div style="font-size:0.68rem;color:var(--text-muted);">Relational + CSR Graph + HNSW in ONE Engine</div>
-                    </div>
-                    <span class="badge badge-emerald">Single Binary</span>
-                  </div>
-
-                  <!-- Unified Architecture Flow Diagram -->
-                  <div style="background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:6px;padding:0.55rem;margin-bottom:0.75rem;font-size:0.70rem;font-family:var(--font-mono);line-height:1.5;">
-                    <div style="color:var(--color-success);">Single Process Shared Address Space:</div>
-                    <div style="color:var(--text-secondary);">Column Chunks &harr; CSR Adjacency &harr; HNSW Nodes</div>
-                    <div style="color:var(--color-info);">Zero IPC &bull; 64-bit Packed Pointers &bull; Shared WAL</div>
-                  </div>
-
-                  <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                    <div>
-                      <div style="font-size:1.8rem;font-weight:800;font-family:var(--font-mono);color:var(--color-success);" id="raceUnifiedLatency">25.50 ms</div>
-                      <span class="badge badge-live">LIVE / ENGINE</span>
-                    </div>
-                    <div style="text-align:right;">
-                      <div style="font-size:0.85rem;font-family:var(--font-mono);font-weight:700;" id="raceUnifiedQps">39.2 QPS</div>
-                      <span class="badge badge-cached" title="results/rq4_unified_vs_decoupled.json">CACHED</span>
-                    </div>
-                  </div>
-
-                  <div style="margin-top:0.75rem;font-size:0.74rem;color:var(--text-secondary);display:flex;flex-direction:column;gap:0.3rem;">
-                    <div>● Loopback IPC Transferred: <strong style="color:var(--color-success);">0 Bytes (Zero-Copy)</strong> <span class="badge badge-design">DESIGN</span></div>
-                    <div>● In-Memory Data Copies: <strong>0 copies (Direct views)</strong> <span class="badge badge-design">DESIGN</span></div>
-                    <div>● Cross-Store ACID: <strong style="color:var(--color-success);">Single-WAL MVCC Group Commit</strong> <span class="badge badge-design">DESIGN</span></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 5 Scoreboard Comparison Meters -->
-              <div style="margin-top:1rem;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:6px;padding:0.85rem;">
-                <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.6rem;letter-spacing:0.05em;">
-                  5-Point Engine Comparison Scoreboard
-                </div>
-                <div class="grid-3" style="gap:0.75rem;">
-                  <div style="background:var(--bg-surface-raised);padding:0.6rem;border-radius:4px;border:1px solid var(--border-subtle);">
-                    <div style="font-size:0.70rem;color:var(--text-muted);">1. Speedup Factor (RQ4)</div>
-                    <div style="font-weight:700;font-size:0.85rem;color:var(--color-success);" id="scoreSpeedup">1.05x (Crossover at N=3,000)</div>
-                    <div style="font-size:0.65rem;color:var(--text-muted);margin-top:0.2rem;" id="scoreSpeedupCaveat">Decoupled baseline wins at N=500 (0.88x) due to raw C loop efficiency.</div>
-                  </div>
-                  <div style="background:var(--bg-surface-raised);padding:0.6rem;border-radius:4px;border:1px solid var(--border-subtle);">
-                    <div style="font-size:0.70rem;color:var(--text-muted);">2. Loopback IPC Data Moved</div>
-                    <div style="font-weight:700;font-size:0.85rem;color:var(--color-success);">0 Bytes vs 7,631 Bytes</div>
-                    <div style="font-size:0.65rem;color:var(--text-muted);margin-top:0.2rem;">Akasic uses direct 64-bit pointers; zero candidate serialization.</div>
-                  </div>
-                  <div style="background:var(--bg-surface-raised);padding:0.6rem;border-radius:4px;border:1px solid var(--border-subtle);">
-                    <div style="font-size:0.70rem;color:var(--text-muted);">3. Crash Safety &amp; Durability</div>
-                    <div style="font-weight:700;font-size:0.85rem;color:var(--color-success);">Atomic WAL Redo</div>
-                    <div style="font-size:0.65rem;color:var(--text-muted);margin-top:0.2rem;">Single WAL sequence prevents orphaned multi-model records.</div>
-                  </div>
-                </div>
-
-                <div class="grid-2" style="gap:0.75rem;margin-top:0.75rem;">
-                  <div style="background:var(--bg-surface-raised);padding:0.6rem;border-radius:4px;border:1px solid var(--border-subtle);">
-                    <div style="font-size:0.70rem;color:var(--text-muted);">4. Filtered-Search Quality (ALQP)</div>
-                    <div style="font-weight:700;font-size:0.85rem;color:var(--color-success);">98.4% Recall Met</div>
-                    <div style="font-size:0.65rem;color:var(--text-muted);margin-top:0.2rem;">ALQP adapts to local density; decoupled static ef causes recall cliff.</div>
-                  </div>
-                  <div style="background:var(--bg-surface-raised);padding:0.6rem;border-radius:4px;border:1px solid var(--border-subtle);">
-                    <div style="font-size:0.70rem;color:var(--text-muted);">5. Moving Parts &amp; Maintenance</div>
-                    <div style="font-weight:700;font-size:0.85rem;color:var(--color-success);">1 Binary vs 3 Services</div>
-                    <div style="font-size:0.65rem;color:var(--text-muted);margin-top:0.2rem;">Eliminates loopback socket glue, schema synchronizers, and 2PC.</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Mid-Transaction Crash Simulation Output -->
-              <div id="atomicityResultBox" style="display:none;margin-top:1rem;background:var(--bg-surface-raised);border:1px solid var(--border-default);border-radius:6px;padding:0.85rem;">
-                <div style="font-size:0.78rem;font-weight:700;margin-bottom:0.4rem;" id="atomicityResultTitle">Mid-Transaction Crash Simulation</div>
-                <div id="atomicityResultText" style="font-size:0.75rem;line-height:1.5;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Scene 3: The Unhappy Middle -->
-          <div id="sceneContainer-3" class="demo-scene" style="display:none;">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 3: The "Unhappy Middle" & ALQP Strategy Routing</span>
-                  <span id="scene3OptimalBadge" class="badge badge-strategy-b">Optimal: Strategy B</span>
-                </div>
-                <div style="display:flex;gap:0.5rem;">
-                  <button id="btnSetPresetUnhappy" class="btn btn-secondary" style="font-size:0.75rem;">Preset: Unhappy Middle (&sigma;=5%, GLS=+1.5)</button>
-                  <button id="btnSetPresetSparse" class="btn btn-secondary" style="font-size:0.75rem;">Preset: Permissive (&sigma;=20%, GLS=0)</button>
-                </div>
-              </div>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">
-                Static rules (e.g. <code>&sigma;_g &lt; 5%</code>) fail when global selectivity does not predict local selectivity near the query vector (GLS &ne; 0). ALQP micro-probes local cluster density and routes with minimal regret.
-              </p>
-
-              <div class="grid-2">
-                <div>
-                  <div class="slider-group">
-                    <div class="slider-header">
-                      <span>Global Selectivity (σ<sub>g</sub>)</span>
-                      <span id="scene3ValSigmaG" style="color:var(--color-info);">5.0%</span>
-                    </div>
-                    <input type="range" id="scene3SliderSigmaG" min="0.001" max="0.50" step="0.001" value="0.05">
-                  </div>
-
-                  <div class="slider-group">
-                    <div class="slider-header">
-                      <span>Global-Local Divergence (GLS)</span>
-                      <span id="scene3ValGLS" style="color:var(--strategy-c);">+1.50</span>
-                    </div>
-                    <input type="range" id="scene3SliderGLS" min="-2.5" max="2.5" step="0.1" value="1.5">
-                  </div>
-
-                  <div style="padding:0.75rem;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:6px;margin-top:0.75rem;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;">
-                      <span style="font-size:0.78rem;font-weight:600;">Static 5% Cutoff Decision:</span>
-                      <span id="scene3StaticBadge" class="badge badge-rose">Strategy A (3.81x Regret)</span>
-                    </div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.4rem;">
-                      <span style="font-size:0.78rem;font-weight:600;">ALQP Learned Decision:</span>
-                      <span id="scene3AlqpBadge" class="badge badge-emerald">Strategy B (1.00x Optimal)</span>
-                    </div>
-                    <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.5rem;" id="scene3LocalSelInfo">
-                      Local selectivity σ<sub>l</sub>: 1.76% (valid vectors sparse near query). Static rule forced pre-filter which scans 10,000 items; ALQP inline navigation saves 3.8x CPU cycles.
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:0.4rem;">EMPIRICAL REGRET &amp; LATENCY COMPARISON</div>
-                  <div id="scene3BarContainer" style="min-height:160px;"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Scene 4: Declarative Recall -->
-          <div id="sceneContainer-4" class="demo-scene" style="display:none;">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 4: Declarative Recall (<code>WITH RECALL r*</code>)</span>
-                  <span class="badge badge-cyan">Dynamic Early Termination</span>
-                </div>
-                <div style="font-size:0.75rem;color:var(--text-muted);">Empirical Benchmark RQ5</div>
-              </div>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">
-                Eliminates trial-and-error <code>efSearch</code> tuning. The engine dynamically sets beam width and early-termination distance threshold &tau; to guarantee user-requested recall while minimizing distance calculations.
-              </p>
-
-              <div class="grid-2">
-                <div>
-                  <div class="slider-group">
-                    <div class="slider-header">
-                      <span>Target Recall (r*)</span>
-                      <span id="scene4ValRecall" style="color:var(--color-success);font-size:1.1rem;">0.95</span>
-                    </div>
-                    <input type="range" id="scene4SliderRecall" min="0.70" max="0.99" step="0.01" value="0.95">
-                  </div>
-
-                  <div style="display:flex;gap:1rem;margin-top:1rem;">
-                    <div class="stat-tile" style="flex:1;">
-                      <div class="stat-tile-label">Predicted efSearch</div>
-                      <div class="stat-tile-val" id="scene4PredictedEf">42</div>
-                      <div class="stat-tile-footer">Dynamic threshold</div>
-                    </div>
-                    <div class="stat-tile" style="flex:1;">
-                      <div class="stat-tile-label">Distance Comps Saved</div>
-                      <div class="stat-tile-val" style="color:var(--color-success);" id="scene4SavedPct">43.7%</div>
-                      <div class="stat-tile-footer">vs fixed efSearch=50</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div style="font-size:0.75rem;font-weight:600;color:var(--text-muted);margin-bottom:0.4rem;">EMPIRICAL ACCURACY &amp; DISTANCE COMPUTATIONS</div>
-                  <div id="scene4CompareContainer"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Scene 5: Ingestion & Geometric LSM Compaction -->
-          <div id="sceneContainer-5" class="demo-scene" style="display:none;">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 5: Continuous Ingestion & Geometric LSM Compaction</span>
-                  <span class="badge badge-indigo">HNSW-LSM Substrate</span>
-                </div>
-                <div style="display:flex;gap:0.5rem;">
-                  <button id="btnScene5Ingest" class="btn btn-secondary" style="font-size:0.75rem;">+ Ingest 100 Vectors</button>
-                  <button id="btnScene5Compact" class="btn btn-primary" style="font-size:0.75rem;">Trigger Compaction</button>
-                </div>
-              </div>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">
-                Demonstrates high-throughput vector ingestion into Level 0 MemTable with out-of-place tombstone updates, followed by geometric segment consolidation and physical tombstone reclamation.
-              </p>
-
-              <div id="scene5SegmentsView"></div>
-            </div>
-          </div>
-
-          <!-- Scene 6: Crash & Atomic WAL Recovery -->
-          <div id="sceneContainer-6" class="demo-scene" style="display:none;">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 6: Crash & Atomic WAL Recovery</span>
-                  <span class="badge badge-rose">Durability & CRC32</span>
-                </div>
-                <button id="btnScene6Crash" class="btn btn-danger" style="font-size:0.75rem;">Simulate Hard Crash (SIGKILL)</button>
-              </div>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">
-                Single WAL sequence numbers transactions across Relational, Graph CSR, and Vector MemTables. Upon recovery, the redo pass verifies CRC32 checksums and idempotently re-applies mutations up to LSN without data divergence.
-              </p>
-
-              <div id="scene6RecoveryBox" style="background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:6px;padding:1rem;">
-                <div style="display:flex;justify-content:space-between;font-size:0.80rem;margin-bottom:0.5rem;">
-                  <span style="font-weight:600;">Engine Operational State:</span>
-                  <span id="scene6StatusBadge" class="badge badge-emerald">NORMAL (DURABLE)</span>
-                </div>
-                <div id="scene6ProgressWrapper" style="display:none;margin-top:0.75rem;">
-                  <div style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:0.25rem;">Replaying WAL transactions from checkpoint LSN 1450...</div>
-                  <div style="height:8px;background:var(--bg-surface-raised);border-radius:4px;overflow:hidden;">
-                    <div id="scene6ProgressBar" style="width:0%;height:100%;background:var(--color-brand);transition:width 0.2s;"></div>
-                  </div>
-                </div>
-                <div id="scene6LogOutput" style="margin-top:0.75rem;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);max-height:120px;overflow-y:auto;">
-                  Durable checkpoint confirmed at LSN 1450. Zero uncommitted dirty frames.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Scene 7: Predictive Safety Real-Time Mission -->
-          <div id="sceneContainer-7" class="demo-scene" style="display:none;">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 7: Mission-Critical Predictive Safety (Bengaluru EV Fleet)</span>
-                  <span class="badge badge-cyan">Full Hybrid RAG Query</span>
-                </div>
-                <button id="btnScene7Trigger" class="btn btn-primary" style="font-size:0.75rem;">Trigger Low-SoC Alert (#112)</button>
-              </div>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">
-                EV #112 drops to 14% SoC with a thermal cell divergence alert. Akasic-Hybrid executes the multi-modal query: filters candidate vehicles in relational store, traverses the 3-hop road network in CSR, scores historical fault embeddings in HNSW, and delivers rerouting in <strong>0.74 ms</strong>.
-              </p>
-
-              <div class="grid-2">
-                <div class="card" style="padding:0.75rem;">
-                  <div class="card-title" style="margin-bottom:0.5rem;">Real-Time Operational Map</div>
-                  <canvas id="scene7MapCanvas" width="450" height="260" style="width:100%;background:#090d14;border-radius:6px;display:block;"></canvas>
-                </div>
-                <div class="card" style="padding:0.75rem;">
-                  <div class="card-title" style="margin-bottom:0.5rem;">Query Execution Latency Waterfall</div>
-                  <div id="scene7WaterfallContainer"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Scene 8: Why It Is Correct -->
-          <div id="sceneContainer-8" class="demo-scene" style="display:none;">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 8: Correctness, Soundness &amp; Formal Verification</span>
-                  <span class="badge badge-emerald">All 10 Gates Green</span>
-                </div>
-                <button id="btnRunAuditChecks" class="btn btn-secondary" style="font-size:0.75rem;">Re-verify Soundness Proofs</button>
-              </div>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:1rem;">
-                Live evaluation of core mathematical invariants: Worst-Case-Optimal join equivalence, MVCC snapshot isolation, and 3NF/BCNF relational integrity.
-              </p>
-
-              <div class="grid-3">
-                <div style="background:var(--bg-surface-raised);padding:0.85rem;border-radius:6px;border:1px solid var(--border-subtle);">
+            <!-- Right Column: Stopwatches, Packet Flow, Waterfall, Verdict, Results/How It Ran/Code -->
+            <div class="studio-col scroll-y">
+              <div class="lanes-grid">
+                <div id="laneAkasicCard" class="lane-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-weight:700;font-size:0.82rem;">1. WCO Join Soundness</span>
-                    <span class="badge badge-emerald">PASS</span>
+                    <span style="font-size:11px;font-weight:700;color:var(--green);">AKASIC-HYBRID (1 ENGINE)</span>
+                    <span class="prov-badge prov-live">LIVE</span>
                   </div>
-                  <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem;">
-                    Leapfrog Triejoin produces identical tuple sets to Cartesian join. Triangle count: 18, AGM bound respected.
-                  </div>
+                  <div id="akaLatencyMs" class="lane-ms tabular">-- ms</div>
+                  <div id="akaLaneMetrics" class="lane-metrics tabular">Ready to execute</div>
                 </div>
 
-                <div style="background:var(--bg-surface-raised);padding:0.85rem;border-radius:6px;border:1px solid var(--border-subtle);">
+                <div id="laneConvCard" class="lane-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-weight:700;font-size:0.82rem;">2. MVCC Snapshot Read</span>
-                    <span class="badge badge-emerald">PASS</span>
+                    <span id="convLaneLabel" style="font-size:11px;font-weight:700;color:var(--amber);">CONVENTIONAL STACK</span>
+                    <span class="prov-badge prov-live">LIVE</span>
                   </div>
-                  <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem;">
-                    Concurrent readers never see uncommitted writes. Snapshot reads strictly isolated at commit timestamp.
-                  </div>
+                  <div id="convLatencyMs" class="lane-ms tabular">-- ms</div>
+                  <div id="convLaneMetrics" class="lane-metrics tabular">SQLite + Graph TCP + Vector TCP</div>
                 </div>
+              </div>
 
-                <div style="background:var(--bg-surface-raised);padding:0.85rem;border-radius:6px;border:1px solid var(--border-subtle);">
-                  <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-weight:700;font-size:0.82rem;">3. 3NF / BCNF Audit</span>
-                    <span class="badge badge-emerald">PASS</span>
-                  </div>
-                  <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem;">
-                    23 table schemas verified against 54 functional dependencies. Zero transitive dependencies, zero anomaly risk.
+              <div class="card" style="padding:10px 12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                  <span style="font-size:11.5px;font-weight:700;">Network RTT Projection <span class="prov-badge prov-projection">PROJECTION</span></span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <input id="studioRttSlider" type="range" min="0" max="20" step="0.5" value="0" />
+                    <span id="studioRttVal" class="mono tabular" style="font-size:11.5px;min-width:54px;">0.0 ms</span>
                   </div>
                 </div>
+                <div id="studioProjectionLine" style="font-size:11.5px;color:var(--text-secondary);">Local loopback RTT = 0.0 ms (measured timings only). Slide right to project cross-AZ / multi-hop IPC tax (`hops * RTT`).</div>
+              </div>
+
+              <div id="verdictStrip" class="verdict-strip">
+                <span id="verdictText">Execute a command to inspect latency, wire bytes, and result parity.</span>
+                <span id="matchBadge" class="prov-badge prov-cached">READY</span>
+              </div>
+
+              <div class="card" style="padding:10px 12px;">
+                <div id="packetFlowBox"></div>
+                <div id="waterfallBox" style="margin-top:6px;"></div>
+              </div>
+
+              <div class="card" style="flex:1;min-height:220px;display:flex;flex-direction:column;">
+                <div class="tabs-bar">
+                  <button class="tab-btn active" data-studio-tab="results">Results Table</button>
+                  <button class="tab-btn" data-studio-tab="howitran">How It Ran (ALQP &amp; EXPLAIN)</button>
+                  <button class="tab-btn" data-studio-tab="codediff">Code Comparison</button>
+                  <button class="tab-btn" data-studio-tab="crashlog">Crash History</button>
+                </div>
+                <div id="studioTabContent" class="scroll-y" style="flex:1;font-size:12px;">Run any catalog command to view live rows, query plans, code comparison, or crash audit logs.</div>
               </div>
             </div>
           </div>
-
-          <!-- Scene 9: Free Command Bench -->
-          <div id="sceneContainer-9" class="demo-scene" style="display:none;">
-            <div class="card" style="margin-bottom:1rem;">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>Scene 9: Interactive Command Bench</span>
-                  <span class="badge badge-cyan">CLI Emulator</span>
-                </div>
-                <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
-                  <button class="btn btn-secondary demo-preset-cmd" data-cmd="SHOW TABLES;" style="font-size:0.72rem;">SHOW TABLES</button>
-                  <button class="btn btn-secondary demo-preset-cmd" data-cmd="EXPLAIN SELECT * FROM vehicles WHERE battery_soc < 0.20;" style="font-size:0.72rem;">EXPLAIN PRE-FILTER</button>
-                  <button class="btn btn-secondary demo-preset-cmd" data-cmd="CHECKPOINT;" style="font-size:0.72rem;">CHECKPOINT</button>
-                  <button class="btn btn-secondary demo-preset-cmd" data-cmd="COMPACT;" style="font-size:0.72rem;">COMPACT</button>
-                </div>
-              </div>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.75rem;">
-                Type any Akasic-Hybrid command or select a preset to evaluate live on the running engine instance:
-              </p>
-
-              <div style="display:flex;gap:0.5rem;margin-bottom:0.75rem;">
-                <input type="text" id="demoBenchInput" class="code-editor" style="height:38px;padding:0.4rem 0.75rem;" placeholder="e.g. SELECT * FROM vehicles LIMIT 5;">
-                <button id="btnRunBenchCmd" class="btn btn-primary">Run</button>
-              </div>
-
-              <pre id="demoBenchOutput" class="terminal-output" style="min-height:160px;">Akasic-Hybrid Interactive REPL. Type a query or press a preset above to begin.</pre>
-            </div>
-          </div>
-
         </section>
 
-        <!-- ==================================================================
-             TAB 2: OVERVIEW & ARCHITECTURE
-             ================================================================== -->
-        <section id="tab-overview" class="tab-pane">
-          <div class="grid-4">
-            <div class="stat-tile">
-              <div class="stat-tile-label">Storage Substrate</div>
-              <div class="stat-tile-val">3 in 1</div>
-              <div class="stat-tile-footer">Relational, CSR Graph, HNSW-LSM</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-tile-label">Shared Addressing</div>
-              <div class="stat-tile-val">64-bit</div>
-              <div class="stat-tile-footer">Packed Pointer Zero-Copy View</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-tile-label">ALQP Inference</div>
-              <div class="stat-tile-val" style="color:var(--color-info);">&lt; 1.5 ms</div>
-              <div class="stat-tile-footer">ECQO Prober + GBDT Router</div>
-            </div>
-            <div class="stat-tile">
-              <div class="stat-tile-label">Cross-Store IPC</div>
-              <div class="stat-tile-val" style="color:var(--color-success);">0 Bytes</div>
-              <div class="stat-tile-footer">Zero Network Serialization</div>
-            </div>
-          </div>
+        <!-- Secondary Views (expanded cleanly in Step 4) -->
+        <section id="view-overview" class="view-section">
+          <div id="overviewContent" class="card">Loading unified engine overview...</div>
+        </section>
 
-          <div class="grid-2">
-            <div class="card">
-              <h2 class="card-title">Problem Statement & Motivation</h2>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.75rem;line-height:1.6;">
-                Retrieval-Augmented Generation (RAG) and Agentic AI require evaluating <strong>semantic similarity</strong> (vectors), <strong>structural reachability</strong> (graphs), and <strong>deterministic filters</strong> (relational predicates) in a <em>single atomic statement</em>.
-              </p>
-              <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:0.75rem;line-height:1.6;">
-                Decoupled multi-database architectures (e.g. PostgreSQL + Neo4j + Milvus) suffer from severe architectural taxes:
-              </p>
-              <ul style="font-size:0.80rem;color:var(--text-secondary);padding-left:1.25rem;line-height:1.6;">
-                <li>Shipping massive candidate ID lists over loopback TCP (hundreds of KB per query)</li>
-                <li>Serialization / deserialization tax at every process boundary</li>
-                <li>No unified cross-model optimizer (unhappy middle of filtered vector search)</li>
-                <li>Distributed 2-phase commit limiting mutation throughput</li>
-              </ul>
-            </div>
-
-            <div class="card">
-              <h2 class="card-title">Core Technical Contributions</h2>
-              <ol style="font-size:0.80rem;color:var(--text-secondary);padding-left:1.25rem;line-height:1.6;">
-                <li><strong>Tripartite LSM Substrate:</strong> Columnar relational + CSR graph + HNSW-LSM vector store sharing ONE entity ID space, ONE WAL, and ONE buffer pool.</li>
-                <li><strong>Factorized Traversal-Join:</strong> Worst-Case-Optimal (WCO) Leapfrog Triejoin with Sideways Information Passing (SIP) and zero-copy distance views.</li>
-                <li><strong>Adaptive Learned Query Planner (ALQP):</strong> Analytical cost model + ECQO online micro-prober + GBDT router eliminating fragile static rules.</li>
-                <li><strong>Declarative Recall Enforcement:</strong> Dynamic early termination predicting achieved recall at runtime (<code>WITH RECALL r*</code>).</li>
-                <li><strong>Unified Hybrid SQL/Cypher Language:</strong> Clean single-statement syntax for relational, graph, and vector operations.</li>
-              </ol>
-            </div>
-          </div>
-
+        <section id="view-query" class="view-section">
           <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Tripartite Engine Architecture</h2>
-              <span class="badge badge-live" title="Dynamic counts populated from /stats">LIVE: Engine Substrate</span>
+            <div class="card-header"><div class="card-title">Direct SQL/Cypher Query Console <span class="prov-badge prov-live">LIVE</span></div></div>
+            <textarea id="qcSqlInput" class="code-editor" rows="5">SELECT v.id, v.model, v.battery_soc, v.status FROM vehicles v WHERE v.battery_soc &lt; 0.20 AND v.status = 'available';</textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button id="btnQcRun" class="btn btn-primary">Run Query</button>
+              <button id="btnQcExplain" class="btn">EXPLAIN ANALYZE</button>
             </div>
-            <p style="font-size:0.80rem;color:var(--text-secondary);margin-bottom:0.75rem;">
-              Single operating system process coordinating Relational, Graph, and Vector models across a shared buffer pool and write-ahead log.
-            </p>
-            <div style="background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:8px;padding:1rem;overflow-x:auto;">
-              <svg viewBox="0 0 900 380" width="100%" height="380" style="display:block;min-width:650px;" font-family="var(--font-sans)">
-                <!-- Defs: Gradients and Markers -->
-                <defs>
-                  <linearGradient id="g-front" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#1e293b" />
-                    <stop offset="100%" stop-color="#0f172a" />
-                  </linearGradient>
-                  <linearGradient id="g-rel" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#0d9488" stop-opacity="0.25" />
-                    <stop offset="100%" stop-color="#115e59" stop-opacity="0.05" />
-                  </linearGradient>
-                  <linearGradient id="g-csr" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.25" />
-                    <stop offset="100%" stop-color="#3730a3" stop-opacity="0.05" />
-                  </linearGradient>
-                  <linearGradient id="g-hnsw" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#0284c7" stop-opacity="0.25" />
-                    <stop offset="100%" stop-color="#0369a1" stop-opacity="0.05" />
-                  </linearGradient>
-                  <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748b" />
-                  </marker>
-                </defs>
-
-                <!-- 1. Front-End Parser & Planner Layer -->
-                <rect x="50" y="20" width="800" height="60" rx="8" fill="url(#g-front)" stroke="#334155" stroke-width="1.5" />
-                <text x="70" y="45" fill="#f8fafc" font-size="14" font-weight="700">Client Hybrid SQL / Cypher Front-End</text>
-                <text x="70" y="65" fill="#94a3b8" font-size="11">Single-statement parser &bull; Relational filters + MATCH graph patterns + Vector distance top-k with WITH RECALL</text>
-                <rect x="680" y="32" width="150" height="36" rx="6" fill="#1e293b" stroke="#3b82f6" stroke-width="1.2" />
-                <text x="755" y="55" fill="#60a5fa" font-size="11" font-weight="700" text-anchor="middle">Single Binary Process</text>
-
-                <!-- Downward Connector -->
-                <line x1="450" y1="80" x2="450" y2="105" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
-
-                <!-- 2. ALQP Optimizer Layer -->
-                <rect x="150" y="105" width="600" height="52" rx="8" fill="#131b26" stroke="#475569" stroke-width="1.5" />
-                <text x="450" y="128" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle">Adaptive Learned Query Planner (ALQP)</text>
-                <text x="450" y="146" fill="#94a3b8" font-size="10.5" text-anchor="middle">Online ECQO Micro-Prober (&lt;1.5 ms) &bull; Hardware Cost Model &bull; GBDT Strategy Router &bull; Declarative Recall Predictor</text>
-
-                <!-- Downward Connectors to Substrates -->
-                <line x1="230" y1="157" x2="180" y2="190" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
-                <line x1="450" y1="157" x2="450" y2="190" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
-                <line x1="670" y1="157" x2="720" y2="190" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)" />
-
-                <!-- 3. Tripartite Storage Substrates (Side-by-Side) -->
-                <!-- Relational Substrate -->
-                <rect x="50" y="190" width="250" height="95" rx="8" fill="url(#g-rel)" stroke="#0d9488" stroke-width="1.5" />
-                <text x="70" y="215" fill="#2dd4bf" font-size="12.5" font-weight="700">Relational Columnar Store</text>
-                <text x="70" y="235" fill="#cbd5e1" font-size="10.5">● Packed Arrow-like Column Chunks</text>
-                <text x="70" y="252" fill="#cbd5e1" font-size="10.5">● SIMD Predicate Scans &amp; Zone-Maps</text>
-                <text x="70" y="270" fill="#94a3b8" font-size="10" font-family="var(--font-mono)">Live: <tspan id="archVehiclesCount" fill="#2dd4bf">300</tspan> vehicles, <tspan id="archStationsCount" fill="#2dd4bf">15</tspan> stations</text>
-
-                <!-- CSR Graph Substrate -->
-                <rect x="325" y="190" width="250" height="95" rx="8" fill="url(#g-csr)" stroke="#6366f1" stroke-width="1.5" />
-                <text x="345" y="215" fill="#818cf8" font-size="12.5" font-weight="700">Compressed Sparse Row (CSR)</text>
-                <text x="345" y="235" fill="#cbd5e1" font-size="10.5">● Immutable static topology + edge delta</text>
-                <text x="345" y="252" fill="#cbd5e1" font-size="10.5">● Factorized Traversal-Join (WCO)</text>
-                <text x="345" y="270" fill="#94a3b8" font-size="10" font-family="var(--font-mono)">Live: <tspan id="archGraphNodesCount" fill="#818cf8">80</tspan> nodes, CAN_REACH edges</text>
-
-                <!-- HNSW-LSM Vector Substrate -->
-                <rect x="600" y="190" width="250" height="95" rx="8" fill="url(#g-hnsw)" stroke="#0ea5e9" stroke-width="1.5" />
-                <text x="620" y="215" fill="#38bdf8" font-size="12.5" font-weight="700">HNSW-LSM Vector Store</text>
-                <text x="620" y="235" fill="#cbd5e1" font-size="10.5">● L0 MemTable + Geometric Segments</text>
-                <text x="620" y="252" fill="#cbd5e1" font-size="10.5">● Dynamic early stop (WITH RECALL)</text>
-                <text x="620" y="270" fill="#94a3b8" font-size="10" font-family="var(--font-mono)">Live: <tspan id="archVectorsCount" fill="#38bdf8">300</tspan> vectors (64-dim)</text>
-
-                <!-- Connecting Lines Down to Unified Foundation -->
-                <line x1="175" y1="285" x2="175" y2="310" stroke="#475569" stroke-width="1.5" />
-                <line x1="450" y1="285" x2="450" y2="310" stroke="#475569" stroke-width="1.5" />
-                <line x1="725" y1="285" x2="725" y2="310" stroke="#475569" stroke-width="1.5" />
-
-                <!-- 4. Unified Foundation: Buffer Pool + Single WAL + 64-bit Addressing -->
-                <rect x="50" y="310" width="800" height="55" rx="8" fill="#0b111a" stroke="#10b981" stroke-width="1.5" />
-                <text x="75" y="333" fill="#10b981" font-size="12.5" font-weight="700">Unified Substrate Foundation (Zero-Copy 64-bit Packed Pointers: table_id:16 | offset:48)</text>
-                <text x="75" y="352" fill="#94a3b8" font-size="10.5">
-                  Single 256-Frame 8KB Buffer Pool (Hit Rate: <tspan id="archBufferHitRate" fill="#34d399">95.6%</tspan>) &bull; 
-                  Single Group-Commit WAL (Current LSN: <tspan id="archWalLsn" fill="#34d399">1482</tspan>) with CRC32 Durability &bull; 
-                  MVCC Snapshot Isolation
-                </text>
-              </svg>
-            </div>
+            <div id="qcResultsBox" style="margin-top:10px;"></div>
           </div>
         </section>
 
-        <!-- ==================================================================
-             TAB 3: QUERY CONSOLE
-             ================================================================== -->
-        <section id="tab-query-console" class="tab-pane">
-          <div class="card" style="margin-bottom:1rem;">
-            <div class="card-header">
-              <div class="card-title">
-                <span>Hybrid Query Console</span>
-                <span id="queryLatencyBadge" class="badge badge-cyan">Ready</span>
-              </div>
-              <div style="display:flex;gap:0.5rem;">
-                <button id="btnExportResultsCsv" class="btn btn-secondary" style="font-size:0.75rem;">Export CSV</button>
-                <button id="btnExplainQuery" class="btn btn-secondary" style="font-size:0.75rem;">EXPLAIN Plan</button>
-                <button id="btnRunQuery" class="btn btn-primary" style="font-size:0.75rem;">Execute Query</button>
-              </div>
-            </div>
-
-            <div id="presetQueries" style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.75rem;"></div>
-            <textarea id="queryInput" class="code-editor" rows="6" spellcheck="false"></textarea>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-title">Structured Results Table</div>
-              <div id="queryResultLoading" style="display:none;padding:1rem;">
-                <div class="skeleton-line" style="width:80%;"></div>
-                <div class="skeleton-line" style="width:65%;"></div>
-                <div class="skeleton-line" style="width:90%;"></div>
-              </div>
-              <div id="queryResultTable" class="data-table-wrapper" style="max-height:320px;overflow:auto;margin-top:0.5rem;">
-                <div class="empty-state">
-                  <div class="empty-state-title">No Query Executed Yet</div>
-                  <div class="empty-state-desc">Select a preset above and click Execute Query to run the hybrid engine.</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-title">Plan Telemetry &amp; Optimizer Inspector</div>
-              <pre id="queryOutputJson" class="json-view">{ "status": "idle", "engine": "Akasic-Hybrid v1.2" }</pre>
-            </div>
-          </div>
+        <section id="view-planner" class="view-section">
+          <div id="plannerLabContent" class="card">Loading ALQP 48-regime heatmap and simulator...</div>
         </section>
 
-        <!-- ==================================================================
-             TAB 4: PLANNER LAB (The Unhappy Middle Simulator & Empirical Heatmap)
-             ================================================================== -->
-        <section id="tab-planner-lab" class="tab-pane">
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>The "Unhappy Middle" Cost Simulator</span>
-                  <span id="predictedStrategyBadge" class="badge badge-emerald">Optimal: Strategy B</span>
-                </div>
-              </div>
-              <p style="font-size:0.80rem;color:var(--text-secondary);margin-bottom:1rem;">
-                Adjust Global Selectivity (σ<sub>g</sub>), Global-Local Divergence (GLS), and Hardware Cache Pressure to observe cost curve intersections.
-              </p>
-
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>Global Selectivity (σ<sub>g</sub>)</span>
-                  <span id="valSigmaG" style="color:var(--color-info);">5.0%</span>
-                </div>
-                <input type="range" id="sliderSigmaG" min="0.001" max="0.50" step="0.001" value="0.05">
-              </div>
-
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>Global-Local Divergence (GLS)</span>
-                  <span id="valGLS" style="color:var(--strategy-c);">+1.50</span>
-                </div>
-                <input type="range" id="sliderGLS" min="-2.5" max="2.5" step="0.1" value="1.5">
-              </div>
-
-              <div class="slider-group">
-                <div class="slider-header">
-                  <span>Hardware Cache Saturation</span>
-                  <span id="valCacheSat" style="color:var(--color-danger);">35%</span>
-                </div>
-                <input type="range" id="sliderCacheSat" min="0.0" max="1.0" step="0.05" value="0.35">
-              </div>
-
-              <div style="display:flex;gap:0.75rem;margin-top:1rem;flex-wrap:wrap;">
-                <span id="staticChoiceBadge" class="badge badge-amber">Static 5%: Strategy A (2.4x Regret)</span>
-                <span id="localSelectivityText" style="font-size:0.78rem;color:var(--text-secondary);align-self:center;"></span>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-title">Live Strategy Cost Curves</div>
-              <canvas id="plannerCostCanvas" width="550" height="260" style="width:100%;display:block;"></canvas>
-              <div style="display:flex;justify-content:center;gap:1.5rem;margin-top:0.5rem;font-size:0.75rem;">
-                <span style="color:#ef4444;">● Strategy A (Pre-filter)</span>
-                <span style="color:#3b82f6;">● Strategy B (Inline HNSW)</span>
-                <span style="color:#10b981;">● Strategy C (Adaptive Nav)</span>
-                <span style="color:#f59e0b;">| Current Query</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Empirical Regret Heatmap from RQ1 Data -->
-          <div class="card" style="margin-top:1rem;">
-            <div class="card-header">
-              <div class="card-title">
-                <span>Empirical Regret Matrix (σ<sub>g</sub> &times; GLS) from Benchmark RQ1</span>
-                <span class="badge badge-cyan">48 Empirical Grid Points</span>
-              </div>
-            </div>
-            <p style="font-size:0.80rem;color:var(--text-secondary);margin-bottom:0.75rem;">
-              Red cells indicate severe static threshold failure (&gt;2.0x regret); Green cells indicate near-zero regret with ALQP.
-            </p>
-            <div id="plannerHeatmapContainer"></div>
-          </div>
+        <section id="view-storage" class="view-section">
+          <div id="storageLabContent" class="card">Loading WAL, buffer pool, and LSM segments...</div>
         </section>
 
-        <!-- ==================================================================
-             TAB 5: STORAGE & BUFFER LAB (Unified)
-             ================================================================== -->
-        <section id="tab-storage-lab" class="tab-pane">
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>HNSW-LSM Geometric Segments</span>
-                  <span class="badge badge-live" title="Live stats from /api/stats/vector">LIVE</span>
-                </div>
-                <div style="display:flex;gap:0.4rem;">
-                  <button id="btnTriggerCompact" class="btn btn-primary" style="font-size:0.75rem;padding:0.3rem 0.6rem;">Trigger Compaction</button>
-                  <button id="btnTriggerCheckpoint" class="btn btn-secondary" style="font-size:0.75rem;padding:0.3rem 0.6rem;">Flush Checkpoint</button>
-                </div>
-              </div>
-              <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem;">
-                Continuous streaming vector ingestion with tombstone reclamation and geometric level merge.
-              </p>
-              <div id="lsmSegmentsContainer"></div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">
-                  <span>WAL Stream &amp; Crash Recovery</span>
-                  <span id="walLsnBadge" class="badge badge-live">Current LSN: 1482</span>
-                </div>
-              </div>
-              <p style="font-size:0.80rem;color:var(--text-secondary);margin-bottom:0.75rem;">
-                Unified WAL sequence coordinates atomic transactions across Relational, Graph, and Vector MemTables with CRC32 integrity verification.
-              </p>
-              <button id="btnSimulateCrash" class="btn btn-secondary" style="margin-bottom:0.75rem;">Simulate Crash &amp; Recover</button>
-              <div id="crashStatusText" style="font-size:0.80rem;color:var(--text-secondary);padding:0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);">
-                Durable checkpoint confirmed at LSN 1450. Engine operating in atomic snapshot mode.
-              </div>
-            </div>
-          </div>
-
-          <!-- Unified Buffer Pool Section -->
-          <div class="card" style="margin-top:1rem;">
-            <div class="card-header">
-              <div class="card-title">
-                <span>Unified 8KB Page Buffer Pool (Clock-Sweep Eviction)</span>
-                <div>
-                  <span id="bufferHitRateBadge" class="badge badge-live" style="margin-right:0.5rem;">Hit Rate: 95.6%</span>
-                  <button id="btnBufferSweep" class="btn btn-secondary" style="font-size:0.75rem;padding:0.3rem 0.6rem;">Advance Clock Hand</button>
-                </div>
-              </div>
-            </div>
-            <p style="font-size:0.80rem;color:var(--text-secondary);margin-bottom:0.75rem;">
-              Single page pool allocates 8KB frames directly to Column Chunks, Graph CSR pages, and HNSW node pages with zero-copy <code>np.frombuffer</code> views.
-            </p>
-            <div id="bufferFrameGrid" class="frame-grid"></div>
-            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:0.75rem;font-size:0.75rem;color:var(--text-secondary);">
-              <span><span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:2px;"></span> Pinned (<span id="countPinnedFrames">12</span>)</span>
-              <span><span style="display:inline-block;width:10px;height:10px;background:#10b981;border-radius:2px;"></span> Second-Chance Ref (<span id="countRefFrames">184</span>)</span>
-              <span><span style="display:inline-block;width:10px;height:10px;background:#f59e0b;border-radius:2px;"></span> Dirty Pending Flush (<span id="countDirtyFrames">8</span>)</span>
-              <span><span style="display:inline-block;width:10px;height:10px;background:#1e293b;border-radius:2px;"></span> Free / Evictable (<span id="countFreeFrames">52</span>)</span>
-              <span style="color:#f59e0b;">[ ] Yellow Outline = Clock Hand</span>
-            </div>
-          </div>
+        <section id="view-map" class="view-section">
+          <div id="mapViewContent" class="card">Loading EV Fleet Spatial Road Graph...</div>
         </section>
 
-        <!-- ==================================================================
-             TAB 6: EV FLEET MAP
-             ================================================================== -->
-        <section id="tab-fleet-map" class="tab-pane">
-          <div class="card" style="margin-bottom:1rem;">
-            <div class="card-header">
-              <div class="card-title">
-                <span>Bengaluru Urban Operational Area (Road Network CSR &amp; 50 Connected EVs)</span>
-                <span class="badge badge-live">LIVE: Road Graph CSR</span>
-              </div>
-              <div style="display:flex;gap:0.75rem;font-size:0.72rem;color:var(--text-muted);align-items:center;">
-                <span>◼ Charging Hubs</span>
-                <span>● Green: SoC &ge; 20%</span>
-                <span>● Amber: Low Battery</span>
-                <span><span style="color:#f43f5e;font-weight:700;">● Red (Pulsing): Alert #112</span></span>
-              </div>
-            </div>
-            <div style="background:#090d14;border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle);position:relative;">
-              <canvas id="fleetCanvas" style="display:block;width:100%;height:450px;"></canvas>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.5rem;font-size:0.72rem;color:var(--text-muted);">
-              <span>Click on EV #112 or any vehicle dot to trigger predictive safety rerouting over the CSR road graph.</span>
-              <span class="badge badge-cached" title="Evaluated in Scene 7">0.74 ms Multi-Modal Latency</span>
-            </div>
-          </div>
-          <div id="fleetEventLog"></div>
+        <section id="view-benchmarks" class="view-section">
+          <div id="benchmarksContent" class="card">Loading empirical RQ1-RQ5 dark SVG benchmark charts...</div>
         </section>
 
-        <!-- ==================================================================
-             TAB 7: EMPIRICAL BENCHMARKS (RQ1 - RQ5)
-             ================================================================== -->
-        <section id="tab-benchmarks" class="tab-pane">
-          <div class="card" style="margin-bottom:1rem;padding:0.75rem 1rem;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div>
-                <h3 style="font-size:0.90rem;font-weight:700;">Research Questions & Empirical Benchmarks</h3>
-                <p style="font-size:0.75rem;color:var(--text-secondary);">Direct empirical evidence backed by raw CSV and JSON files in <code>results/</code>.</p>
-              </div>
-              <div class="telemetry-pill">
-                <span>Hardware: 8-Core Host • NVMe SSD</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <!-- RQ1 Card -->
-            <div class="card">
-              <div class="card-header">
-                <h3 class="card-title">RQ1: ALQP Strategy Selection &amp; Regret</h3>
-                <span class="badge badge-cached" title="results/gap_alqp_ablation.json">CACHED: gap_alqp_ablation.json</span>
-              </div>
-              <div id="chart-rq1" style="min-height:220px;"></div>
-              <div style="font-size:0.73rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.45;">
-                <div>● <strong>Takeaway:</strong> Full ALQP eliminates catastrophic static cutoff regret (&gt;3.8x) in divergent regimes with median regret 1.34x.</div>
-                <div style="color:var(--text-muted);margin-top:0.2rem;">● <strong>Caveat:</strong> Mean regret (3.68x) is elevated by probe overhead (~1.16-1.5 ms) where simpler cost-model-only or static rules suffice.</div>
-              </div>
-            </div>
-
-            <!-- RQ2 Card -->
-            <div class="card">
-              <div class="card-header">
-                <h3 class="card-title">RQ2: ECQO Micro-Probe Overhead &amp; Accuracy</h3>
-                <span class="badge badge-cached" title="results/rq2_ecqo_microprobe.json">CACHED: rq2_ecqo_microprobe.json</span>
-              </div>
-              <div id="chart-rq2" style="min-height:220px;"></div>
-              <div style="font-size:0.73rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.45;">
-                <div>● <strong>Takeaway:</strong> Online micro-probe overhead remains bounded under 1.5 ms across diverse cluster densities.</div>
-                <div style="color:var(--text-muted);margin-top:0.2rem;">● <strong>Caveat:</strong> Probing overhead is non-negligible for sub-5 ms queries where uniform scanning is faster.</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <!-- RQ3 Card -->
-            <div class="card">
-              <div class="card-header">
-                <h3 class="card-title">RQ3: HNSW-LSM Streaming Read/Write Ingestion</h3>
-                <span class="badge badge-cached" title="results/rq3_hnsw_lsm_streaming.json">CACHED: rq3_hnsw_lsm_streaming.json</span>
-              </div>
-              <div id="chart-rq3" style="min-height:220px;"></div>
-              <div style="font-size:0.73rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.45;">
-                <div>● <strong>Takeaway:</strong> Sustained write throughput (300-450 VPS) during concurrent readers with zero lock pauses.</div>
-                <div style="color:var(--text-muted);margin-top:0.2rem;">● <strong>Caveat:</strong> Geometric background compaction temporarily spikes disk I/O bandwidth during segment merge.</div>
-              </div>
-            </div>
-
-            <!-- RQ4 Card -->
-            <div class="card">
-              <div class="card-header">
-                <h3 class="card-title">RQ4: Unified Engine vs. Decoupled 3-System Baseline</h3>
-                <span class="badge badge-cached" title="results/rq4_unified_vs_decoupled.json">CACHED: rq4_unified_vs_decoupled.json</span>
-              </div>
-              <div id="chart-rq4" style="min-height:220px;"></div>
-              <div style="font-size:0.73rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.45;">
-                <div>● <strong>Takeaway:</strong> Zero loopback IPC transfer; Akasic reaches crossover at N=3,000 (25.5 ms vs 26.8 ms) saving 7,631 bytes.</div>
-                <div style="color:var(--text-muted);margin-top:0.2rem;">● <strong>Caveat:</strong> At small candidate scales (N &lt; 1,000), decoupled SQLite baseline is 12% faster (5.07 ms vs 5.77 ms) due to raw C loop efficiency.</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <!-- RQ5 Card -->
-            <div class="card">
-              <div class="card-header">
-                <h3 class="card-title">RQ5: Declarative Recall (<code>WITH RECALL r*</code>)</h3>
-                <span class="badge badge-cached" title="results/rq5_declarative_recall.json">CACHED: rq5_declarative_recall.json</span>
-              </div>
-              <div id="chart-rq5" style="min-height:220px;"></div>
-              <div style="font-size:0.73rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.45;">
-                <div>● <strong>Takeaway:</strong> Runtime predictor eliminates manual efSearch tuning, saving up to 61.6% distance evaluations.</div>
-                <div style="color:var(--text-muted);margin-top:0.2rem;">● <strong>Caveat:</strong> High achieved recall (0.94+) on low target recall (r*=0.70) indicates conservative predictor stopping.</div>
-              </div>
-            </div>
-
-            <!-- WCO Ablation Card -->
-            <div class="card">
-              <div class="card-header">
-                <h3 class="card-title">Ablation: WCO Leapfrog Triejoin vs. Naive Join</h3>
-                <span class="badge badge-cached" title="results/ablation_wco_triangles.json">CACHED: ablation_wco_triangles.json</span>
-              </div>
-              <div id="chart-wco" style="min-height:220px;"></div>
-              <div style="font-size:0.73rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.45;">
-                <div>● <strong>Takeaway:</strong> Leapfrog Triejoin provably eliminates Cartesian intermediate explosion on cyclic triangle queries.</div>
-                <div style="color:var(--text-muted);margin-top:0.2rem;">● <strong>Caveat:</strong> Python interpreter loop overhead makes Leapfrog Triejoin slower on small synthetic graphs than direct set intersection.</div>
-              </div>
-            </div>
-          </div>
+        <section id="view-verification" class="view-section">
+          <div id="verificationContent" class="card">Loading verification gates &amp; evidence logs...</div>
         </section>
 
-        <!-- ==================================================================
-             TAB 8: VERIFICATION & GATES
-             ================================================================== -->
-        <section id="tab-verification" class="tab-pane">
-          <div class="card" style="margin-bottom:1rem;">
-            <div class="card-header">
-              <div class="card-title">
-                <span>Definition-of-Done Verification Board</span>
-                <span class="badge badge-emerald">9 / 9 GATES GREEN</span>
-              </div>
-              <span class="badge badge-cached" title="docs/evidence/final_verify.log">CACHED: docs/evidence/final_verify.log</span>
-            </div>
-            <p style="font-size:0.80rem;color:var(--text-secondary);margin-bottom:1rem;">
-              Engine invariants and subsystem benchmarks verified against 70 automated tests (<code>pytest tests/</code>) and 9 definition-of-done verification phases on local host:
-            </p>
-
-            <div class="data-table-wrapper">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Gate ID</th>
-                    <th>Subsystem / Invariant</th>
-                    <th>Measured Verification Result</th>
-                    <th>Status</th>
-                    <th>Source</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><code>GATE-01</code></td>
-                    <td>Phase 1: Catalog &amp; Relational Columnar Store</td>
-                    <td>7.03s &bull; Arrow-like packed columns, SIMD zone-map scans verified</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                  <tr>
-                    <td><code>GATE-02</code></td>
-                    <td>Phase 2: HNSW-LSM Vector Storage &amp; Compactor</td>
-                    <td>6.46s &bull; Level 0 MemTable, geometric segment compaction verified</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                  <tr>
-                    <td><code>GATE-03</code></td>
-                    <td>Phase 3: Graph CSR, Traversal, WAL &amp; MVCC</td>
-                    <td>5.47s &bull; Single-WAL CRC32 integrity, snapshot isolation verified</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                  <tr>
-                    <td><code>GATE-04</code></td>
-                    <td>Phase 4: Execution Operators &amp; WCO Leapfrog</td>
-                    <td>6.96s &bull; Factorized joins, 100% tuple match with naive join verified</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                  <tr>
-                    <td><code>GATE-05</code></td>
-                    <td>Phase 5: ALQP Optimizer, GBDT &amp; Recall Predictor</td>
-                    <td>6.19s &bull; Sub-1.5 ms routing, dynamic efSearch recall target verified</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                  <tr>
-                    <td><code>GATE-06</code></td>
-                    <td>Phase 6: Unified Query Language &amp; APIs</td>
-                    <td>7.29s &bull; Hybrid SQL/Cypher parsing, REST query endpoints verified</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                  <tr>
-                    <td><code>GATE-07</code></td>
-                    <td>Phase 7: Schema Constraints &amp; 3NF/BCNF Normalization</td>
-                    <td>6.83s &bull; 23 relations verified against 54 functional dependencies</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                  <tr>
-                    <td><code>GATE-08</code></td>
-                    <td>Phase 8: Empirical Benchmarks &amp; Publication Figures</td>
-                    <td>RQ1-RQ5 benchmark data generated and verified in results/</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                  <tr>
-                    <td><code>GATE-09</code></td>
-                    <td>Phase 9: Interactive Web Dashboard Console</td>
-                    <td>Static asset integrity, zero-CDN compliance verified</td>
-                    <td><span class="badge badge-emerald">PASSED</span></td>
-                    <td><span class="badge badge-cached">final_verify.log</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+        <section id="view-schema" class="view-section">
+          <div id="schemaContent" class="card">Loading catalog schema &amp; 3NF constraints...</div>
         </section>
 
-        <!-- ==================================================================
-             TAB 9: SCHEMA & NORMALIZATION (3NF/BCNF)
-             ================================================================== -->
-        <section id="tab-schema" class="tab-pane">
-          <div class="card" style="margin-bottom:1rem;">
-            <div class="card-header">
-              <div class="card-title">
-                <span>Relational-Graph Entity-Relationship Architecture</span>
-                <span class="badge badge-cyan">23 Relations • 54 FDs</span>
-              </div>
-            </div>
-            <div style="text-align:center;padding:0.75rem 0;">
-              <img src="/docs/figures/er_diagram.png" alt="ER Diagram" style="max-width:100%;border-radius:8px;border:1px solid var(--border-color);">
-            </div>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">3NF / BCNF Normalization Formal Audit</h2>
-            <p style="font-size:0.80rem;color:var(--text-secondary);margin-bottom:0.75rem;">
-              All 23 relation schemas have been mathematically verified against 54 functional dependencies:
-            </p>
-            <ul style="font-size:0.80rem;color:var(--text-secondary);padding-left:1.25rem;line-height:1.6;">
-              <li><strong>1NF Verified:</strong> All column domains contain atomic, non-repeating values.</li>
-              <li><strong>2NF Verified:</strong> Every non-prime attribute is fully functionally dependent on the entire primary key with zero partial dependencies.</li>
-              <li><strong>3NF Verified:</strong> Zero transitive functional dependencies X &rarr; Y &rarr; Z where Y is not a superkey.</li>
-              <li><strong>BCNF Verified:</strong> For every functional dependency X &rarr; Y, the determinant X is a superkey of relation R.</li>
-            </ul>
+        <section id="view-workspace" class="view-section">
+          <div id="workspaceContent" class="card">
+            <div class="card-header"><div class="card-title">External Connectors &amp; Import Wizard <span class="prov-badge prov-design">PART 2 READY</span></div></div>
+            <p style="color:var(--text-secondary);">Real external database connectors (PostgreSQL, Neo4j, and Vector DB server + import wizard) integrate here cleanly in Part 2 without modifying Demo Mode.</p>
           </div>
         </section>
-
       </main>
+
+      <!-- Bottom Engine HUD -->
+      <footer class="engine-hud tabular">
+        <div class="hud-group">
+          <span class="hud-item">WAL LSN: <strong id="hudLsn" class="mono">--</strong></span>
+          <span class="hud-item">Buffer: <strong id="hudBuffer" class="mono">--</strong></span>
+          <span class="hud-item">Rows: <strong id="hudRows" class="mono">--</strong></span>
+          <span class="hud-item">Edges: <strong id="hudEdges" class="mono">--</strong></span>
+          <span class="hud-item">Vectors: <strong id="hudVectors" class="mono">--</strong></span>
+        </div>
+        <div class="hud-group">
+          <span id="hudWorkers" class="hud-item mono">Workers: checking...</span>
+          <span id="hudHardware" class="hud-item mono">--</span>
+        </div>
+      </footer>
     </div>
   </div>
 
-  <!-- ====================================================================
-       PRESENTER NOTES & VIVA Q&A DRAWER (Hotkey: N)
-       ==================================================================== -->
-  <aside id="presenterDrawer">
-    <div class="drawer-header">
-      <span style="font-weight:700;font-size:0.88rem;">Presenter Script & Viva Q&A</span>
-      <button id="btnCloseNotes" class="btn-icon" title="Close Drawer (N)">✕</button>
+  <!-- Quick Jump Command Palette (Ctrl+K) -->
+  <div id="paletteBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Quick Jump Palette">
+    <div class="palette-box">
+      <input id="paletteInput" class="palette-input" type="text" placeholder="Jump to view or run demo command... (Esc to close)" />
+      <div id="paletteList" class="palette-list"></div>
     </div>
-    <div class="drawer-body">
-      <div style="margin-bottom:1.25rem;">
-        <h4 style="font-size:0.80rem;font-weight:700;text-transform:uppercase;color:var(--color-info);letter-spacing:0.05em;margin-bottom:0.35rem;">Live Scene Script</h4>
-        <div id="presenterSceneScript" style="font-size:0.80rem;color:var(--text-secondary);line-height:1.5;">
-          <strong>Scene 1:</strong> Begin by presenting the problem: 3 separate systems (Postgres, Neo4j, Milvus) mean high IPC and serialization tax. Click "Execute Hybrid Pipeline" to show Akasic doing all three in 0.74 ms on a single 64-bit entity ID space.
-        </div>
-      </div>
+  </div>
 
-      <div style="border-top:1px solid var(--border-subtle);padding-top:1rem;">
-        <h4 style="font-size:0.80rem;font-weight:700;text-transform:uppercase;color:var(--color-brand);letter-spacing:0.05em;margin-bottom:0.5rem;">Anticipated Viva Questions & Answers</h4>
-        
-        <div style="margin-bottom:0.85rem;background:var(--bg-canvas);padding:0.75rem;border-radius:6px;border:1px solid var(--border-subtle);">
-          <div style="font-weight:600;font-size:0.78rem;color:var(--text-primary);margin-bottom:0.25rem;">Q1: Why not just use PostgreSQL with pgvector and Apache AGE?</div>
-          <div style="font-size:0.72rem;color:var(--text-secondary);line-height:1.45;">
-            PostgreSQL is a page-oriented row store. Apache AGE stores graph edges as relational tuples, which requires expensive B-tree or hash lookups for every hop rather than $O(1)$ memory-mapped CSR pointer dereferences. Furthermore, pgvector and AGE have disconnected optimizers and cannot coordinate sideways information passing (SIP) or factorized traversal-joins.
-          </div>
-        </div>
-
-        <div style="margin-bottom:0.85rem;background:var(--bg-canvas);padding:0.75rem;border-radius:6px;border:1px solid var(--border-subtle);">
-          <div style="font-weight:600;font-size:0.78rem;color:var(--text-primary);margin-bottom:0.25rem;">Q2: What is the "Unhappy Middle" in filtered vector search?</div>
-          <div style="font-size:0.72rem;color:var(--text-secondary);line-height:1.45;">
-            When global selectivity σ<sub>g</sub> &approx; 5%, traditional engines make a static choice: either pre-filter or post-filter. But if valid nodes are clustered away from the query vector (high GLS), pre-filtering wastes time evaluating useless points while post-filtering explores disconnected subgraphs. ALQP's ECQO micro-prober detects local cluster density in &lt;1.5 ms and routes correctly.
-          </div>
-        </div>
-
-        <div style="margin-bottom:0.85rem;background:var(--bg-canvas);padding:0.75rem;border-radius:6px;border:1px solid var(--border-subtle);">
-          <div style="font-weight:600;font-size:0.78rem;color:var(--text-primary);margin-bottom:0.25rem;">Q3: How do you guarantee durability across 3 distinct data models without 2PC?</div>
-          <div style="font-size:0.72rem;color:var(--text-secondary);line-height:1.45;">
-            Because all 3 models run in the same process and write to a SINGLE Write-Ahead Log (WAL). A transaction commit record is written to disk with a single LSN. Upon crash recovery, the redo pass verifies CRC32 checksums and idempotently re-applies changes in exact LSN sequence across Columnar chunks, CSR deltas, and HNSW MemTables.
-          </div>
-        </div>
-      </div>
+  <!-- Presenter Notes Drawer (N) -->
+  <aside id="notesDrawer" class="drawer-panel" aria-label="Presenter Notes">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <strong>Presenter Notes &amp; Talking Points</strong>
+      <button id="btnCloseNotes" class="btn btn-sm">Close</button>
     </div>
+    <div id="notesDrawerBody" style="font-size:12.5px;line-height:1.55;color:var(--text-secondary);"></div>
   </aside>
 
-  <!-- ====================================================================
-       COMMAND PALETTE MODAL (Hotkey: Ctrl+K)
-       ==================================================================== -->
-  <div id="commandPaletteModal" class="modal-backdrop">
-    <div class="command-modal">
-      <input type="text" id="commandSearchInput" class="command-search-input" placeholder="Type a command or jump to view..." autofocus spellcheck="false">
-      <div id="commandList" class="command-list">
-        <!-- Dynamically populated -->
+  <!-- Guided Tour Chooser Modal -->
+  <div id="tourModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Choose Guided Tour">
+    <div class="palette-box" style="padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Start Guided Walkthrough</strong>
+        <button id="btnCloseTourModal" class="btn btn-sm">Close</button>
+      </div>
+      <div style="display:grid;gap:10px;">
+        <button id="btnStartTour8" class="cmd-btn">
+          <div class="cmd-btn-title">8-Minute Full Technical Walkthrough (8 Steps)</div>
+          <div class="cmd-btn-sub">Catalog -> Honest SQLite Baseline -> Dijkstra TCP IPC -> 3-Model Flagship -> Unhappy Middle -> Declarative Recall -> MVCC Time Travel &amp; Crash -> Compaction.</div>
+        </button>
+        <button id="btnStartTour3" class="cmd-btn">
+          <div class="cmd-btn-title">3-Minute Executive Lightning Tour (4 Steps)</div>
+          <div class="cmd-btn-sub">Focused rapid tour: Pure SQLite Baseline -> 3-Model Predictive Safety -> Unhappy Middle -> Time Travel &amp; Crash Recovery.</div>
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Scripts -->
-  <script src="charts.js?v=1.2.6"></script>
-  <script src="app.js?v=1.2.6"></script>
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <script src="/charts.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>

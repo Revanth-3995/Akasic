@@ -926,6 +926,77 @@ def demo_reset():
         }
 
 
+@app.get("/api/demo/map_data")
+def demo_map_data():
+    with _demo_lock:
+        conn = get_conn()
+        coord = conn.coordinator
+        nodes_store = coord.relational_stores.get("road_nodes")
+        st_store = coord.relational_stores.get("charging_stations")
+        veh_store = coord.relational_stores.get("vehicles")
+        w_store = coord.relational_stores.get("weather_events")
+        csr = coord.graph_csrs.get("road_edges")
+
+        def _dump_rows(st):
+            if not st:
+                return []
+            out = []
+            for off in range(st.total_rows):
+                r = st.get_row_by_offset(off)
+                if r is not None:
+                    out.append({k: (v.item() if hasattr(v, "item") else v) for k, v in r.items()})
+            return out
+
+        edges = []
+        if csr:
+            seen_e = set()
+            for u in range(csr.num_nodes):
+                for v in csr.out_neighbors(u):
+                    vi = int(v)
+                    pair = (min(u, vi), max(u, vi))
+                    if pair not in seen_e:
+                        seen_e.add(pair)
+                        edges.append([pair[0], pair[1]])
+
+        return {
+            "road_nodes": _dump_rows(nodes_store),
+            "road_edges": edges,
+            "charging_stations": _dump_rows(st_store),
+            "vehicles": _dump_rows(veh_store),
+            "weather_events": _dump_rows(w_store),
+            "provenance": "LIVE",
+        }
+
+
+@app.get("/api/evidence/summary")
+def evidence_summary():
+    ev_dir = ROOT_DIR / "docs" / "evidence"
+    files = []
+    if ev_dir.exists():
+        for p in sorted(ev_dir.iterdir()):
+            if p.is_file():
+                try:
+                    preview = "\n".join(p.read_text(encoding="utf-8", errors="ignore").splitlines()[:40])
+                except Exception:
+                    preview = ""
+                files.append({
+                    "name": p.name,
+                    "size_bytes": p.stat().st_size,
+                    "preview": preview,
+                })
+    res_dir = ROOT_DIR / "results"
+    results_files = sorted([p.name for p in res_dir.iterdir() if p.is_file()]) if res_dir.exists() else []
+    return {
+        "evidence_files": files,
+        "results_files": results_files,
+        "provenance": "CACHED",
+    }
+
+
+WEB_LEGACY_DIR = ROOT_DIR / "web_legacy"
+if WEB_LEGACY_DIR.exists():
+    app.mount("/legacy", StaticFiles(directory=str(WEB_LEGACY_DIR), html=True), name="legacy")
+
 DOCS_DIR = ROOT_DIR / "docs"
 if DOCS_DIR.exists():
     app.mount("/docs", StaticFiles(directory=str(DOCS_DIR)), name="docs")

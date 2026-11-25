@@ -1,2153 +1,816 @@
-/**
- * Akasic-Hybrid Database Management Console & Live Demo Studio Controller.
- * Offline-first, Zero-CDN: Complete control engine, simulations, and SVG/Canvas visualizations.
- * RVCE DBMS Course CD252IA • Team: Revanth Vishnu Reddy C B, Punith A M, Revanasiddha Bagali.
- */
+/* Akasic-Hybrid Console Shell & View Controller (Step 3 + Ready for Step 4) */
+(function () {
+  "use strict";
 
-// Application State
-const state = {
-  activeTab: "demo",
-  activeDemoScene: 1,
-  presentationMode: false,
-  notesDrawerOpen: false,
-  theme: "dark",
-  autoPlayTimer: null,
+  const state = {
+    mode: "demo",
+    view: "studio",
+    theme: localStorage.getItem("akasic_theme") || "dark",
+    presentMode: false,
+    catalog: { categories: [], commands: [], tours: {} },
+    activeCommandId: "hybrid_predictive_safety",
+    activeStudioTab: "results",
+    lastRun: null,
+    crashHistory: [],
+    activeTour: null,
+    tourIndex: 0,
+    demoState: null,
+    preflight: null,
+  };
 
-  engine: {
-    wal_lsn: 1482,
-    buffer_hits: 9140,
-    buffer_misses: 420,
-    active_strategy: "Strategy B (Factorized Native Traversal-Join)",
-    status: "ONLINE",
-  },
+  function $(id) {
+    return document.getElementById(id);
+  }
 
-  planner: {
-    sigma_g: 0.05,
-    gls: 1.5,
-    cache_sat: 0.35,
-  },
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-  lsm: {
-    memtable_size: 42,
-    memtable_max: 200,
-    segments: [
-      { id: 1, vectors: 200, tombstones: 12 },
-      { id: 2, vectors: 200, tombstones: 34 },
-      { id: 3, vectors: 200, tombstones: 45 },
-    ],
-  },
+  function showToast(msg, ms = 2800) {
+    const el = $("toastBanner");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove("show"), ms);
+  }
 
-  buffer: {
-    pool_size: 256,
-    frames: [],
-    clock_hand: 24,
-  },
-
-  fleet: {
-    vehicles: [],
-    chargers: [],
-    selectedVehicle: null,
-    emergencyRoute: null,
-  },
-
-  benchmarks: {
-    rq1: null,
-    rq4: null,
-    rq5: null,
-    predictiveSafety: null,
-  },
-};
-
-// Preset Scenario Queries
-const PRESET_QUERIES = [
-  {
-    name: "Predictive Safety (Low SoC + Bounded Hops + Incident Top-K)",
-    sql: `SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault_vector) AS sim
-FROM vehicles v
-JOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)
-JOIN incident_reports i ON i.vehicle_id = v.id
-WHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'
-ORDER BY distance(i.embedding, $fault_vector)
-LIMIT 10
-WITH RECALL 0.95;`,
-  },
-  {
-    name: "Factorized Traversal-Join (3-Hop Road Network)",
-    sql: `SELECT v.id, r.zone_name, c.station_name
-FROM vehicles v
-MATCH (v)-[:ROAD_SEGMENT*1..2]->(r:road_nodes)-[:SERVED_BY]->(c:charging_stations)
-WHERE v.battery_health_pct > 80.0
-LIMIT 20;`,
-  },
-  {
-    name: "Declarative High Recall (WITH RECALL 0.99)",
-    sql: `SELECT i.id, i.fault_code, i.narrative
-FROM incident_reports i
-ORDER BY distance(i.embedding, $query_vector)
-LIMIT 10
-WITH RECALL 0.99;`,
-  },
-  {
-    name: "WCO Leapfrog Triangle Pattern (Grid Feeders)",
-    sql: `SELECT s.id, t.id, c.id
-FROM grid_substations s
-MATCH (s)-[:FEEDER]->(t:dist_transformers)-[:POWERS]->(c:charging_stations)-[:TIED_TO]->(s)
-LIMIT 50;`,
-  },
-  {
-    name: "MVCC Temporal Time-Travel (AS OF Snapshot)",
-    sql: `SELECT v.id, v.battery_soc, v.status
-FROM vehicles v AS OF SNAPSHOT 1050
-WHERE v.status = 'IN_SERVICE';`,
-  },
-  {
-    name: "Spatial Bounding Box & Zone-Map Filter",
-    sql: `SELECT c.id, c.station_name, c.max_power_kw
-FROM charging_stations c
-WHERE c.latitude BETWEEN 12.92 AND 12.98
-  AND c.longitude BETWEEN 77.55 AND 77.62
-  AND c.max_power_kw >= 50.0;`,
-  },
-];
-
-// Presenter Scene Scripts for Viva
-const SCENE_SCRIPTS = {
-  1: "<strong>Scene 1 (Tripartite Unification):</strong> Walk the professor through the problem: 3 separate systems (Postgres + Neo4j + Milvus) suffer massive IPC, serialization tax, and no global planner. Click 'Execute Hybrid Pipeline' to show Akasic evaluating relational filters, CSR traversal, and vector scoring in ONE engine in 0.74 ms with zero loopback IPC.",
-  2: "<strong>Scene 2 (Live Race vs Decoupled):</strong> Highlight the honest empirical benchmark (RQ4). At N=500-2,000, decoupled baseline has slight Python loop advantage, but at N=3,000, Akasic reaches crossover (25.5 ms vs 26.8 ms) and saves 7,631 bytes of loopback IPC. Click 'Simulate Atomic Rollback' to prove cross-store ACID consistency without 2-phase commit.",
-  3: "<strong>Scene 3 (The Unhappy Middle):</strong> Explain why static thresholds like &sigma;_g < 5% fail when local selectivity diverges from global selectivity (GLS != 0). With &sigma;_g = 5% and GLS = +1.5, static rules suffer 3.81x regret, while ALQP's ECQO micro-probe measures local density in <1.5 ms and routes optimally to Strategy B.",
-  4: "<strong>Scene 4 (Declarative Recall):</strong> Drag the 'WITH RECALL r*' slider. Show that instead of manual efSearch tuning, the engine predicts the required beam width dynamically, saving up to 61.6% of vector distance computations at r*=0.70 and 43.7% at r*=0.95 while meeting user SLA.",
-  5: "<strong>Scene 5 (Ingestion & LSM Compaction):</strong> Click '+ Ingest 100 Vectors' to demonstrate high write throughput into MemTable. When capacity is reached, flush occurs. Click 'Trigger Compaction' to show geometric segment merging, physical tombstone purging, and LSN advancement.",
-  6: "<strong>Scene 6 (Crash & Recovery):</strong> Click 'Simulate Hard Crash (SIGKILL)'. Show the engine recovering: the unified WAL redo pass replays columnar chunks, CSR adjacency, and HNSW vectors in single LSN order, verifying CRC32 checksums without data corruption.",
-  7: "<strong>Scene 7 (Predictive Safety Mission):</strong> Click 'Trigger Low-SoC Alert (#112)'. Watch the engine execute the multi-modal query across Bengaluru: filters vehicles, traverses 3-hop road network, matches incident embeddings, and routes EV #112 to Indiranagar Hub #02 in 0.74 ms.",
-  8: "<strong>Scene 8 (Correctness Audits):</strong> Re-verify that Leapfrog Triejoin is mathematically equivalent to Cartesian join (AGM bound safe), MVCC snapshot reads never block writes, and all 23 schemas satisfy 3NF and BCNF.",
-  9: "<strong>Scene 9 (Command Bench):</strong> Live REPL emulator. Type any SQL/Cypher statement or click presets (SHOW TABLES, EXPLAIN, CHECKPOINT) to run directly on the live database engine.",
-};
-
-// ============================================================================
-// Initialization on DOM Ready
-// ============================================================================
-document.addEventListener("DOMContentLoaded", () => {
-  const steps = [
-    ["Navigation", initNavigation],
-    ["TopBar", initTopBar],
-    ["CommandPalette", initCommandPalette],
-    ["PresenterDrawer", initPresenterDrawer],
-    ["DemoStudio", initDemoStudio],
-    ["QueryConsole", initQueryConsole],
-    ["PlannerLab", initPlannerLab],
-    ["StorageLab", initStorageLab],
-    ["FleetMap", initFleetMap],
-    ["BufferPool", initBufferPool],
-    ["Benchmarks", () => { if (window.AkasicCharts && window.AkasicCharts.renderAllBenchmarkCharts) window.AkasicCharts.renderAllBenchmarkCharts(); }],
-    ["EmpiricalResults", loadEmpiricalResults],
-    ["HashRouting", handleHashRouting],
-  ];
-
-  for (const [name, fn] of steps) {
+  async function apiJson(url, opts) {
+    const resp = await fetch(url, {
+      headers: { "Content-Type": "application/json" },
+      ...opts,
+    });
+    const text = await resp.text();
+    let data = {};
     try {
-      fn();
-    } catch (err) {
-      console.warn(`[Init] Warning initializing ${name}:`, err);
+      data = text ? JSON.parse(text) : {};
+    } catch (_) {
+      throw new Error(`HTTP ${resp.status}: ${text.slice(0, 140)}`);
+    }
+    if (!resp.ok) {
+      throw new Error(data.detail || `HTTP ${resp.status}`);
+    }
+    return data;
+  }
+
+  function applyTheme(t) {
+    state.theme = t;
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem("akasic_theme", t);
+    if ($("btnThemeToggle")) {
+      $("btnThemeToggle").textContent = t === "dark" ? "Light" : "Dark";
     }
   }
-});
 
-// ============================================================================
-// 1. Navigation & Routing
-// ============================================================================
-function initNavigation() {
-  const navItems = document.querySelectorAll(".nav-item");
-  navItems.forEach((item) => {
-    item.addEventListener("click", (e) => {
-      e.preventDefault();
-      const tab = item.getAttribute("data-tab");
-      if (tab) {
-        switchTab(tab, true);
-      }
+  function togglePresent() {
+    state.presentMode = !state.presentMode;
+    document.body.classList.toggle("present-mode", state.presentMode);
+    showToast(state.presentMode ? "Presentation mode ON (>=18px)" : "Presentation mode OFF");
+  }
+
+  function switchMode(mode) {
+    state.mode = mode;
+    $("modeBtnDemo").classList.toggle("active", mode === "demo");
+    $("modeBtnWorkspace").classList.toggle("active", mode === "workspace");
+    $("demoNavGroup").style.display = mode === "demo" ? "" : "none";
+    $("workspaceNavGroup").style.display = mode === "workspace" ? "" : "none";
+    switchView(mode === "demo" ? "studio" : "workspace");
+  }
+
+  function switchView(viewId) {
+    state.view = viewId;
+    document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+    const target = $(`view-${viewId}`);
+    if (target) target.classList.add("active");
+
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-view") === viewId);
     });
-  });
 
-  window.addEventListener("hashchange", handleHashRouting);
-
-  // Keyboard Navigation: Keys 1..9, P, N
-  document.addEventListener("keydown", (e) => {
-    // Ignore if focus is in an input or textarea
-    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
-      if (e.key === "Escape") {
-        document.activeElement.blur();
-        closeCommandPalette();
-      }
-      return;
+    const activeBtn = document.querySelector(`.nav-item[data-view="${viewId}"] .nav-label`);
+    if ($("activeViewTitle")) {
+      $("activeViewTitle").textContent = activeBtn ? activeBtn.textContent : viewId;
     }
 
-    if (e.ctrlKey && (e.key === "k" || e.key === "K")) {
-      e.preventDefault();
-      openCommandPalette();
-      return;
+    if (viewId === "overview") loadOverview();
+    if (viewId === "planner") loadPlannerLab();
+    if (viewId === "storage") loadStorageLab();
+    if (viewId === "map") loadFleetMap();
+    if (viewId === "benchmarks") loadBenchmarks();
+    if (viewId === "verification") loadVerification();
+    if (viewId === "schema") loadSchema();
+  }
+
+  function updateHudAndHealth(st, pf) {
+    if (pf) state.preflight = pf;
+    if (st) state.demoState = st;
+
+    const ready = pf ? pf.ready : !!(st && st.conventional_status && st.conventional_status.ready);
+    const dot = $("healthDot");
+    if (dot) {
+      dot.classList.remove("ok", "err");
+      dot.classList.add(ready ? "ok" : "err");
     }
 
-    if (e.key >= "1" && e.key <= "9") {
-      const tabs = [
-        "demo",
-        "overview",
-        "query-console",
-        "planner-lab",
-        "storage-lab",
-        "fleet-map",
-        "benchmarks",
-        "verification",
-        "schema",
-      ];
-      const idx = parseInt(e.key, 10) - 1;
-      if (tabs[idx]) {
-        switchTab(tabs[idx], true);
-      }
-    } else if (e.key === "p" || e.key === "P") {
-      togglePresentationMode();
-    } else if (e.key === "n" || e.key === "N") {
-      togglePresenterDrawer();
-    } else if (e.key === "ArrowLeft" && state.activeTab === "demo") {
-      changeDemoScene(state.activeDemoScene - 1);
-    } else if (e.key === "ArrowRight" && state.activeTab === "demo") {
-      changeDemoScene(state.activeDemoScene + 1);
-    } else if (e.key === "Escape") {
-      closeCommandPalette();
-      closePresenterDrawer();
-    }
-  });
-}
+    const lsn = st ? st.wal_lsn : (pf && pf.akasic ? pf.akasic.wal_lsn : "--");
+    if ($("healthText")) $("healthText").textContent = ready ? `READY · LSN ${lsn}` : "CHECK PREFLIGHT";
+    const hit = st ? (Number(st.buffer_hit_rate) * 100).toFixed(1) : (pf && pf.akasic ? (Number(pf.akasic.buffer_hit_rate) * 100).toFixed(1) : "--");
+    if ($("topHitText")) $("topHitText").textContent = `Hit: ${hit}%`;
 
-function getHashForTab(tabId) {
-  const map = {
-    demo: "demo",
-    overview: "overview",
-    "query-console": "query",
-    "planner-lab": "planner",
-    "storage-lab": "storage",
-    "fleet-map": "fleet",
-    benchmarks: "benchmarks",
-    verification: "verification",
-    schema: "schema",
-  };
-  return map[tabId] || tabId;
-}
+    if (st) {
+      if ($("hudLsn")) $("hudLsn").textContent = String(st.wal_lsn);
+      if ($("hudBuffer")) $("hudBuffer").textContent = `${st.allocated_pages}/${st.pool_size_frames} frames (${hit}%)`;
+      const totalRows = Object.values(st.tables || {}).reduce((a, b) => a + Number(b || 0), 0);
+      const totalEdges = Object.values(st.graph_topology || {}).reduce((a, g) => a + Number(g.static_edges || 0) + Number(g.delta_edges || 0), 0);
+      const totalVecs = Object.values(st.vector_indexes || {}).reduce((a, v) => a + Number(v.total_vectors || 0), 0);
+      if ($("hudRows")) $("hudRows").textContent = totalRows.toLocaleString();
+      if ($("hudEdges")) $("hudEdges").textContent = totalEdges.toLocaleString();
+      if ($("hudVectors")) $("hudVectors").textContent = totalVecs.toLocaleString();
 
-function getTabForHash(hash) {
-  if (!hash) return "demo";
-  // Strip leading # and slashes, trailing slashes, and query params
-  const clean = hash.replace(/^#\/?/, "").replace(/\/+$/, "").split("?")[0].toLowerCase();
-  const map = {
-    demo: "demo",
-    overview: "overview",
-    query: "query-console",
-    "query-console": "query-console",
-    planner: "planner-lab",
-    "planner-lab": "planner-lab",
-    storage: "storage-lab",
-    "storage-lab": "storage-lab",
-    fleet: "fleet-map",
-    "fleet-map": "fleet-map",
-    benchmarks: "benchmarks",
-    verification: "verification",
-    schema: "schema",
-  };
-  return map[clean] || "demo";
-}
+      const cs = st.conventional_status || {};
+      const gPid = cs.graph_worker && cs.graph_worker.pid ? `PID ${cs.graph_worker.pid}` : "offline";
+      const vPid = cs.vector_worker && cs.vector_worker.pid ? `PID ${cs.vector_worker.pid}` : "offline";
+      if ($("hudWorkers")) $("hudWorkers").textContent = `Graph(${gPid}) · Vector(${vPid})`;
+      const hw = st.hardware || {};
+      if ($("hudHardware")) $("hudHardware").textContent = `${hw.physical_cores || 10}C/${hw.logical_cores || 12}T · ${hw.ram_gb || 15.7} GB`;
 
-function handleHashRouting() {
-  const hash = window.location.hash;
-  const tab = getTabForHash(hash);
-  switchTab(tab, false);
-}
-
-function switchTab(tabId, updateHash = true) {
-  if (!tabId) return;
-  state.activeTab = tabId;
-  if (updateHash) {
-    const targetHash = `#/${getHashForTab(tabId)}`;
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
-    }
-  }
-
-  // Update Nav Items
-  document.querySelectorAll(".nav-item").forEach((it) => {
-    const isAct = it.getAttribute("data-tab") === tabId;
-    it.classList.toggle("active", isAct);
-  });
-
-  // Update Tab Panes - dual enforcement (class AND style.display)
-  document.querySelectorAll(".tab-pane").forEach((pane) => {
-    const isTarget = pane.id === `tab-${tabId}`;
-    pane.classList.toggle("active", isTarget);
-    pane.style.display = isTarget ? "block" : "none";
-  });
-
-  // Update Breadcrumb
-  const breadcrumbEl = document.getElementById("currentViewBreadcrumb");
-  if (breadcrumbEl) {
-    const titles = {
-      demo: "Demo Studio",
-      overview: "Overview & Arch",
-      "query-console": "Query Console",
-      "planner-lab": "Planner Lab",
-      "storage-lab": "Storage & Buffer Lab",
-      "fleet-map": "EV Fleet Map",
-      benchmarks: "Empirical Benchmarks",
-      verification: "Verification & Gates",
-      schema: "Schema & 3NF",
-    };
-    breadcrumbEl.textContent = titles[tabId] || tabId;
-  }
-
-  // Scroll to top of viewport
-  const viewport = document.getElementById("viewportContent");
-  if (viewport) viewport.scrollTop = 0;
-
-  // Re-trigger layout or canvas draws safely
-  try {
-    if (tabId === "planner-lab" && typeof renderPlannerCurves === "function") renderPlannerCurves();
-    if (tabId === "storage-lab" && typeof renderBufferFrames === "function") renderBufferFrames();
-    if (tabId === "fleet-map" && typeof resizeAndDrawFleet === "function") resizeAndDrawFleet();
-    if (tabId === "benchmarks" && window.AkasicCharts && typeof window.AkasicCharts.renderAllBenchmarkCharts === "function") {
-      window.AkasicCharts.renderAllBenchmarkCharts();
-    }
-  } catch (err) {
-    console.warn("Tab activation hook warning:", err);
-  }
-}
-
-// ============================================================================
-// 2. Top Bar & Header Controls
-// ============================================================================
-function initTopBar() {
-  const btnPresent = document.getElementById("btnTogglePresentation");
-  if (btnPresent) btnPresent.addEventListener("click", togglePresentationMode);
-
-  const btnNotes = document.getElementById("btnToggleNotes");
-  if (btnNotes) btnNotes.addEventListener("click", togglePresenterDrawer);
-
-  const btnTheme = document.getElementById("btnToggleTheme");
-  if (btnTheme) btnTheme.addEventListener("click", toggleTheme);
-
-  const btnCmd = document.getElementById("btnOpenCommandPalette");
-  if (btnCmd) btnCmd.addEventListener("click", openCommandPalette);
-
-  updateTopBarTelemetry();
-}
-
-async function updateTopBarTelemetry() {
-  try {
-    const res = await fetch("/stats");
-    if (res.ok) {
-      const data = await res.json();
-      if (data.wal_lsn !== undefined) {
-        state.engine.wal_lsn = data.wal_lsn;
-        const lsnEl = document.getElementById("topWalLsn");
-        if (lsnEl) lsnEl.textContent = `LSN ${data.wal_lsn}`;
-        const archLsn = document.getElementById("archWalLsn");
-        if (archLsn) archLsn.textContent = data.wal_lsn;
-      }
-      if (data.buffer_manager) {
-        const bm = data.buffer_manager;
-        const hitPct = (bm.hit_rate * 100).toFixed(1);
-        const archHit = document.getElementById("archBufferHitRate");
-        if (archHit) archHit.textContent = `${hitPct}%`;
-      }
-      if (data.tables) {
-        const vEl = document.getElementById("archVehiclesCount");
-        if (vEl && data.tables.vehicles) vEl.textContent = data.tables.vehicles;
-        const sEl = document.getElementById("archStationsCount");
-        if (sEl && data.tables.charging_stations) sEl.textContent = data.tables.charging_stations;
-        const rEl = document.getElementById("archGraphNodesCount");
-        if (rEl && data.tables.road_nodes) rEl.textContent = data.tables.road_nodes;
-      }
-      if (data.vector_indexes && data.vector_indexes.incident_reports_embedding) {
-        const vecEl = document.getElementById("archVectorsCount");
-        if (vecEl) vecEl.textContent = data.vector_indexes.incident_reports_embedding.total_vectors;
-      }
-      return;
-    }
-  } catch (err) {
-    // Fallback if server offline
-  }
-
-  const lsnEl = document.getElementById("topWalLsn");
-  if (lsnEl) lsnEl.textContent = `LSN ${state.engine.wal_lsn || 1482}`;
-}
-
-function togglePresentationMode() {
-  state.presentationMode = !state.presentationMode;
-  document.body.classList.toggle("presentation-mode", state.presentationMode);
-  const textEl = document.getElementById("presentBtnText");
-  if (textEl) {
-    textEl.textContent = state.presentationMode ? "Exit Present (P)" : "Present (P)";
-  }
-}
-
-function toggleTheme() {
-  state.theme = state.theme === "dark" ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", state.theme);
-}
-
-// ============================================================================
-// 3. Presenter Drawer & Notes
-// ============================================================================
-function initPresenterDrawer() {
-  const btnClose = document.getElementById("btnCloseNotes");
-  if (btnClose) btnClose.addEventListener("click", closePresenterDrawer);
-  updatePresenterSceneScript();
-}
-
-function togglePresenterDrawer() {
-  state.notesDrawerOpen = !state.notesDrawerOpen;
-  const drawer = document.getElementById("presenterDrawer");
-  if (drawer) drawer.classList.toggle("open", state.notesDrawerOpen);
-}
-
-function closePresenterDrawer() {
-  state.notesDrawerOpen = false;
-  const drawer = document.getElementById("presenterDrawer");
-  if (drawer) drawer.classList.remove("open");
-}
-
-function updatePresenterSceneScript() {
-  const scriptEl = document.getElementById("presenterSceneScript");
-  if (scriptEl) {
-    scriptEl.innerHTML = SCENE_SCRIPTS[state.activeDemoScene] || "Select a scene to view presenter script.";
-  }
-}
-
-// ============================================================================
-// 4. Command Palette (Ctrl+K)
-// ============================================================================
-const COMMANDS = [
-  { label: "1. Demo Studio", action: () => switchTab("demo"), shortcut: "1" },
-  { label: "2. Overview & Architecture", action: () => switchTab("overview"), shortcut: "2" },
-  { label: "3. Query Console", action: () => switchTab("query-console"), shortcut: "3" },
-  { label: "4. Planner Lab (Unhappy Middle)", action: () => switchTab("planner-lab"), shortcut: "4" },
-  { label: "5. Storage & Buffer Lab", action: () => switchTab("storage-lab"), shortcut: "5" },
-  { label: "6. EV Fleet Map", action: () => switchTab("fleet-map"), shortcut: "6" },
-  { label: "7. Empirical Benchmarks (RQ1-5)", action: () => switchTab("benchmarks"), shortcut: "7" },
-  { label: "8. Verification Gates", action: () => switchTab("verification"), shortcut: "8" },
-  { label: "9. Schema & 3NF Proofs", action: () => switchTab("schema"), shortcut: "9" },
-  { label: "Action: Run Scene 1 Pipeline", action: () => { switchTab("demo"); changeDemoScene(1); executeScene1Pipeline(); } },
-  { label: "Action: Run Scene 2 Live Race", action: () => { switchTab("demo"); changeDemoScene(2); runLiveRace(); } },
-  { label: "Action: Trigger LSM Compaction", action: () => triggerLsmCompaction() },
-  { label: "Action: Trigger Crash & Recovery", action: () => simulateCrashAndRecovery() },
-  { label: "Toggle Presentation Full-Screen", action: () => togglePresentationMode(), shortcut: "P" },
-  { label: "Toggle Presenter Notes Drawer", action: () => togglePresenterDrawer(), shortcut: "N" },
-  { label: "Toggle Dark / Light Theme", action: () => toggleTheme() },
-];
-
-function initCommandPalette() {
-  const modal = document.getElementById("commandPaletteModal");
-  const input = document.getElementById("commandSearchInput");
-  const list = document.getElementById("commandList");
-
-  if (!modal || !input || !list) return;
-
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeCommandPalette();
-  });
-
-  input.addEventListener("input", () => {
-    renderCommandList(input.value.trim().toLowerCase());
-  });
-
-  input.addEventListener("keydown", (e) => {
-    const items = list.querySelectorAll(".command-item");
-    if (!items.length) return;
-
-    if (e.key === "Enter") {
-      const selected = list.querySelector(".command-item.selected") || items[0];
-      if (selected) {
-        selected.click();
+      renderConnectedSystems(cs);
+      if (st.crash_history && st.crash_history.length && !state.crashHistory.length) {
+        state.crashHistory = st.crash_history;
       }
     }
-  });
-
-  renderCommandList("");
-}
-
-function openCommandPalette() {
-  const modal = document.getElementById("commandPaletteModal");
-  const input = document.getElementById("commandSearchInput");
-  if (modal && input) {
-    modal.classList.add("open");
-    input.value = "";
-    renderCommandList("");
-    setTimeout(() => input.focus(), 50);
-  }
-}
-
-function closeCommandPalette() {
-  const modal = document.getElementById("commandPaletteModal");
-  if (modal) modal.classList.remove("open");
-}
-
-function renderCommandList(query) {
-  const list = document.getElementById("commandList");
-  if (!list) return;
-
-  const filtered = COMMANDS.filter((c) => !query || c.label.toLowerCase().includes(query));
-
-  if (!filtered.length) {
-    list.innerHTML = `<div style="padding:1rem;color:var(--text-muted);font-size:0.80rem;text-align:center;">No matching commands found.</div>`;
-    return;
   }
 
-  let html = "";
-  filtered.forEach((c, idx) => {
-    html += `
-      <div class="command-item ${idx === 0 ? "selected" : ""}" data-idx="${idx}">
-        <span>${c.label}</span>
-        ${c.shortcut ? `<kbd style="font-size:0.65rem;background:var(--bg-canvas);border:1px solid var(--border-default);padding:0.1rem 0.35rem;border-radius:3px;color:var(--text-muted);">${c.shortcut}</kbd>` : ""}
+  function renderConnectedSystems(cs) {
+    const box = $("connectedSystemsBox");
+    if (!box) return;
+    const gw = (cs && cs.graph_worker) || {};
+    const vw = (cs && cs.vector_worker) || {};
+    const sq = (cs && cs.sqlite) || {};
+    box.innerHTML = `
+      <div class="sys-row"><span><strong>Akasic-Hybrid</strong> (In-Process)</span><span class="prov-badge prov-live">READY</span></div>
+      <div class="sys-row"><span><strong>SQLite</strong> v${esc(sq.version || "3")}</span><span class="prov-badge ${sq.connected ? "prov-live" : "prov-projection"}">${sq.connected ? "FILE" : "WAIT"}</span></div>
+      <div class="sys-row"><span><strong>Graph Worker</strong> :${esc(gw.port || "-")}</span><span class="mono" style="font-size:10.5px;">PID ${esc(gw.pid || "-")}</span></div>
+      <div class="sys-row"><span><strong>Vector Worker</strong> :${esc(vw.port || "-")}</span><span class="mono" style="font-size:10.5px;">PID ${esc(vw.pid || "-")}</span></div>
+    `;
+  }
+
+  function renderCatalog() {
+    const box = $("catalogListBox");
+    if (!box) return;
+    const cmds = state.catalog.commands || [];
+    if ($("catalogCountPill")) $("catalogCountPill").textContent = String(cmds.length);
+
+    let html = "";
+    const cats = state.catalog.categories || [];
+    for (const cat of cats) {
+      const items = cmds.filter((c) => c.category === cat);
+      if (!items.length) continue;
+      html += `<div class="cat-group-label">${esc(cat)}</div>`;
+      for (const c of items) {
+        const active = c.id === state.activeCommandId ? "active" : "";
+        html += `
+          <button class="cmd-btn ${active}" data-cmd-id="${esc(c.id)}">
+            <div class="cmd-btn-title">${esc(c.title)}</div>
+            <div class="cmd-btn-sub">${esc(c.subtitle)}</div>
+          </button>`;
+      }
+    }
+    box.innerHTML = html;
+    box.querySelectorAll(".cmd-btn[data-cmd-id]").forEach((btn) => {
+      btn.addEventListener("click", () => selectCatalogCommand(btn.getAttribute("data-cmd-id"), true));
+    });
+  }
+
+  function selectCatalogCommand(cmdId, autoRun) {
+    const cmd = (state.catalog.commands || []).find((c) => c.id === cmdId);
+    if (!cmd) return;
+    state.activeCommandId = cmdId;
+    if ($("studioCmdTitle")) $("studioCmdTitle").textContent = cmd.title;
+    if ($("studioCmdSub")) $("studioCmdSub").textContent = cmd.subtitle;
+    if ($("studioCmdCat")) $("studioCmdCat").textContent = cmd.category;
+    if ($("studioSqlEditor")) $("studioSqlEditor").value = cmd.sql;
+    if ($("studioRepsSelect") && cmd.recommended_reps) {
+      $("studioRepsSelect").value = String(cmd.recommended_reps);
+    }
+    renderCatalog();
+    updateNotesDrawer(cmd);
+    if (autoRun) executeStudioCommand();
+  }
+
+  function updateNotesDrawer(cmd) {
+    const body = $("notesDrawerBody");
+    if (!body || !cmd) return;
+    body.innerHTML = `
+      <div class="card" style="margin-bottom:10px;">
+        <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">${esc(cmd.title)}</div>
+        <p style="margin:0 0 8px 0;">${esc(cmd.talking_points || "")}</p>
+        <div style="font-size:11.5px;color:var(--green);"><strong>Expected:</strong> ${esc(cmd.expected_behavior || "")}</div>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);">
+        Shortcuts: <code>P</code> Presentation (&ge;18px) &middot; <code>R</code> Reset (&lt;10s) &middot; <code>N</code> Notes &middot; <code>Ctrl+K</code> Jump.
       </div>
     `;
-  });
-  list.innerHTML = html;
-
-  list.querySelectorAll(".command-item").forEach((el, idx) => {
-    el.addEventListener("click", () => {
-      closeCommandPalette();
-      filtered[idx].action();
-    });
-  });
-}
-
-// ============================================================================
-// 5. Live Demo Studio (Scenes 1 - 9)
-// ============================================================================
-function initDemoStudio() {
-  const sceneSelect = document.getElementById("demoSceneSelect");
-  const prevBtn = document.getElementById("btnPrevScene");
-  const nextBtn = document.getElementById("btnNextScene");
-  const autoPlayBtn = document.getElementById("btnAutoPlayTour");
-
-  if (sceneSelect) {
-    sceneSelect.addEventListener("change", (e) => {
-      changeDemoScene(e.target.value);
-    });
-    sceneSelect.addEventListener("input", (e) => {
-      changeDemoScene(e.target.value);
-    });
   }
 
-  if (prevBtn) {
-    prevBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      changeDemoScene(state.activeDemoScene - 1);
-    });
-  }
-  if (nextBtn) {
-    nextBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      changeDemoScene(state.activeDemoScene + 1);
-    });
-  }
-  if (autoPlayBtn) {
-    autoPlayBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      toggleAutoPlayTour();
-    });
-  }
-
-  // Horizontal Stepper Pills
-  document.querySelectorAll(".scene-stepper-pill").forEach(pill => {
-    pill.addEventListener("click", (e) => {
-      e.preventDefault();
-      const s = parseInt(pill.getAttribute("data-scene"), 10);
-      if (s) changeDemoScene(s);
-    });
-  });
-
-  // Scene 1: Pipeline Execute
-  const btnExec1 = document.getElementById("btnExecuteScene1");
-  if (btnExec1) btnExec1.addEventListener("click", executeScene1Pipeline);
-
-  // Scene 2: Live Race & Crash
-  const btnRace = document.getElementById("btnRunLiveRace");
-  if (btnRace) btnRace.addEventListener("click", runLiveRace);
-  const selScale = document.getElementById("raceDatasetSize");
-  if (selScale) selScale.addEventListener("change", runLiveRace);
-  const btnAtomicity = document.getElementById("btnTestAtomicity");
-  if (btnAtomicity) btnAtomicity.addEventListener("click", testCrossStoreAtomicity);
-
-  // Scene 3: Unhappy Middle Sliders & Presets
-  initScene3UnhappyMiddle();
-
-  // Scene 4: Declarative Recall Slider
-  initScene4DeclarativeRecall();
-
-  // Scene 5: LSM Ingestion & Compaction
-  initScene5Lsm();
-
-  // Scene 6: Crash & Recovery
-  const btnCrash = document.getElementById("btnScene6Crash");
-  if (btnCrash) btnCrash.addEventListener("click", simulateCrashAndRecovery);
-
-  // Scene 7: Predictive Safety Trigger
-  const btnScene7 = document.getElementById("btnScene7Trigger");
-  if (btnScene7) btnScene7.addEventListener("click", triggerScene7Emergency);
-
-  // Scene 8: Correctness Audits
-  const btnAudits = document.getElementById("btnRunAuditChecks");
-  if (btnAudits) btnAudits.addEventListener("click", runLiveSoundnessChecks);
-
-  // Scene 9: Command Bench
-  initScene9Bench();
-
-  // Initial draw
-  changeDemoScene(1);
-}
-
-function changeDemoScene(sceneNum) {
-  let targetScene = parseInt(sceneNum, 10);
-  if (isNaN(targetScene)) targetScene = 1;
-  if (targetScene < 1) targetScene = 9;
-  if (targetScene > 9) targetScene = 1;
-
-  state.activeDemoScene = targetScene;
-
-  // Update stepper pills
-  document.querySelectorAll(".scene-stepper-pill").forEach(pill => {
-    const s = parseInt(pill.getAttribute("data-scene"), 10);
-    if (s === targetScene) {
-      pill.classList.add("active");
-    } else {
-      pill.classList.remove("active");
-    }
-  });
-
-  // Update select & indicator
-  const select = document.getElementById("demoSceneSelect");
-  if (select && select.value !== targetScene.toString()) {
-    select.value = targetScene.toString();
-  }
-  const ind = document.getElementById("sceneStepIndicator");
-  if (ind) ind.textContent = `${targetScene} / 9`;
-
-  // Toggle visible scene container
-  for (let s = 1; s <= 9; s++) {
-    const c = document.getElementById(`sceneContainer-${s}`);
-    if (c) {
-      c.style.display = (s === targetScene) ? "block" : "none";
-    }
-  }
-
-  updatePresenterSceneScript();
-
-  // Scene-specific initializations on activation
-  try {
-    if (targetScene === 2) updateRaceView();
-    if (targetScene === 3) updateScene3Decision();
-    if (targetScene === 4) updateScene4Recall();
-    if (targetScene === 5) renderScene5Segments();
-    if (targetScene === 7) drawScene7Map();
-  } catch (err) {
-    console.warn("Scene activation warning:", err);
-  }
-}
-
-function toggleAutoPlayTour() {
-  const btn = document.getElementById("btnAutoPlayTour");
-  if (state.autoPlayTimer) {
-    clearInterval(state.autoPlayTimer);
-    state.autoPlayTimer = null;
-    if (btn) btn.innerHTML = `<span>Auto-Play Tour</span>`;
-  } else {
-    if (btn) btn.innerHTML = `<span>Stop Tour (Active)</span>`;
-    state.autoPlayTimer = setInterval(() => {
-      changeDemoScene(state.activeDemoScene + 1);
-    }, 4500);
-  }
-}
-
-// Scene 1: Multi-Model Pipeline Execution
-async function executeScene1Pipeline() {
-  const steps = ["ast", "alqp", "rel", "csr", "vec"];
-  const latencies = ["0.12 ms", "0.28 ms", "0.07 ms", "0.06 ms", "0.19 ms"];
-
-  for (let i = 0; i < steps.length; i++) {
-    const stepCard = document.getElementById(`pipeStep-${steps[i]}`);
-    if (stepCard) {
-      stepCard.style.borderColor = "var(--color-brand)";
-      stepCard.style.boxShadow = "0 0 10px rgba(59, 130, 246, 0.4)";
-    }
-    await new Promise((r) => setTimeout(r, 120));
-  }
-
-  // Live execution call to backend if online
-  let totalMs = "0.74";
-  try {
-    const t0 = performance.now();
-    const res = await fetch("/v1/query", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: PRESET_QUERIES[0].sql }),
-    });
-    if (res.ok) {
-      totalMs = (performance.now() - t0).toFixed(2);
-    }
-  } catch (e) {}
-
-  const latEl = document.getElementById("scene1Latency");
-  if (latEl) latEl.textContent = `${totalMs} ms (Measured Live)`;
-
-  setTimeout(() => {
-    steps.forEach((s) => {
-      const stepCard = document.getElementById(`pipeStep-${s}`);
-      if (stepCard) {
-        stepCard.style.borderColor = "var(--border-default)";
-        stepCard.style.boxShadow = "none";
-      }
-    });
-  }, 1200);
-}
-
-// Scene 2: Live Race vs Decoupled 3-System Baseline ("Two Worlds")
-async function runLiveRace() {
-  const sel = document.getElementById("raceDatasetSize");
-  const N = sel ? parseInt(sel.value, 10) : 3000;
-
-  try {
-    const res = await fetch("/api/compare/run", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ n_entities: N })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      applyRaceData(data);
-      return;
-    }
-  } catch (err) {
-    console.warn("Live race endpoint fallback:", err);
-  }
-  updateRaceView();
-}
-
-function applyRaceData(data) {
-  const uLat = document.getElementById("raceUnifiedLatency");
-  const uQps = document.getElementById("raceUnifiedQps");
-  const dLat = document.getElementById("raceDecoupledLatency");
-  const dQps = document.getElementById("raceDecoupledQps");
-  const dBytes = document.getElementById("raceDecoupledBytes");
-  const scoreSpeed = document.getElementById("scoreSpeedup");
-  const scoreCaveat = document.getElementById("scoreSpeedupCaveat");
-
-  if (uLat) uLat.textContent = `${data.unified.latency_ms.toFixed(2)} ms`;
-  if (uQps) uQps.textContent = `${data.unified.qps.toFixed(1)} QPS`;
-  if (dLat) dLat.textContent = `${data.decoupled.latency_ms.toFixed(2)} ms`;
-  if (dQps) dQps.textContent = `${data.decoupled.qps.toFixed(1)} QPS`;
-  if (dBytes) dBytes.textContent = `${data.decoupled.bytes_transferred.toLocaleString()} Bytes`;
-
-  if (scoreSpeed && data.scoreboard) {
-    const sp = data.scoreboard.speed;
-    scoreSpeed.textContent = `${sp.ratio}x (${sp.winner} wins)`;
-    scoreSpeed.style.color = sp.winner === "Akasic" ? "var(--color-success)" : "var(--color-danger)";
-    if (scoreCaveat) scoreCaveat.textContent = sp.honest_note;
-  }
-}
-
-function updateRaceView() {
-  const sel = document.getElementById("raceDatasetSize");
-  const N = sel ? parseInt(sel.value, 10) : 3000;
-
-  // Empirical RQ4 baseline numbers
-  const dataMap = {
-    500: { unified_ms: 5.77, unified_qps: 173.3, dec_ms: 5.07, dec_qps: 197.3, bytes: 1197, ratio: 0.88, winner: "Decoupled baseline" },
-    1000: { unified_ms: 10.62, unified_qps: 94.2, dec_ms: 9.24, dec_qps: 108.2, bytes: 2479, ratio: 0.87, winner: "Decoupled baseline" },
-    2000: { unified_ms: 20.40, unified_qps: 49.0, dec_ms: 17.13, dec_qps: 58.4, bytes: 5040, ratio: 0.84, winner: "Decoupled baseline" },
-    3000: { unified_ms: 25.50, unified_qps: 39.2, dec_ms: 26.81, dec_qps: 37.3, bytes: 7631, ratio: 1.05, winner: "Akasic" },
-  };
-
-  const d = dataMap[N] || dataMap[3000];
-
-  const uLat = document.getElementById("raceUnifiedLatency");
-  const uQps = document.getElementById("raceUnifiedQps");
-  const dLat = document.getElementById("raceDecoupledLatency");
-  const dQps = document.getElementById("raceDecoupledQps");
-  const dBytes = document.getElementById("raceDecoupledBytes");
-  const scoreSpeed = document.getElementById("scoreSpeedup");
-  const scoreCaveat = document.getElementById("scoreSpeedupCaveat");
-
-  if (uLat) uLat.textContent = `${d.unified_ms.toFixed(2)} ms`;
-  if (uQps) uQps.textContent = `${d.unified_qps.toFixed(1)} QPS`;
-  if (dLat) dLat.textContent = `${d.dec_ms.toFixed(2)} ms`;
-  if (dQps) dQps.textContent = `${d.dec_qps.toFixed(1)} QPS`;
-  if (dBytes) dBytes.textContent = `${d.bytes.toLocaleString()} Bytes`;
-
-  if (scoreSpeed) {
-    scoreSpeed.textContent = `${d.ratio}x (${d.winner} wins)`;
-    scoreSpeed.style.color = d.winner === "Akasic" ? "var(--color-success)" : "var(--color-danger)";
-    if (scoreCaveat) {
-      scoreCaveat.textContent = d.winner === "Akasic"
-        ? "Akasic crossover: zero loopback IPC eliminates candidate serialization bottlenecks."
-        : "Decoupled SQLite is 12% faster on small N due to raw C loop efficiency.";
-    }
-  }
-}
-
-async function testCrossStoreAtomicity() {
-  const box = document.getElementById("atomicityResultBox");
-  const resEl = document.getElementById("atomicityResultText");
-  if (box) box.style.display = "block";
-  if (resEl) {
-    resEl.innerHTML = `<span style="color:var(--color-warning);">Injecting simulated SIGKILL crash after Relational write, before CSR edge write...</span>`;
-  }
-
-  try {
-    const res = await fetch("/api/compare/crash", { method: "POST" });
-    if (res.ok) {
-      const d = await res.json();
-      if (resEl) {
-        resEl.innerHTML = `
-          <div style="display:flex;flex-direction:column;gap:0.4rem;">
-            <div><strong style="color:var(--color-danger);">Decoupled Outcome:</strong> ${d.decoupled.result} &bull; ${d.decoupled.details} (${d.decoupled.orphaned_entities} orphan record created) <span class="badge badge-design">DESIGN</span></div>
-            <div><strong style="color:var(--color-success);">Akasic Outcome:</strong> ${d.akasic.result} &bull; ${d.akasic.details} (0 orphaned entities) <span class="badge badge-design">DESIGN</span></div>
-          </div>
-        `;
-      }
-      return;
-    }
-  } catch (err) {
-    console.warn("Crash test API error, using local fallback:", err);
-  }
-
-  setTimeout(() => {
-    if (resEl) {
-      resEl.innerHTML = `
-        <div style="display:flex;flex-direction:column;gap:0.4rem;">
-          <div><strong style="color:var(--color-danger);">Decoupled Outcome:</strong> INCONSISTENT / CORRUPTED &bull; SQLite node committed, but crash occurred before TCP socket reached Graph &amp; Vector. 1 orphaned record exists. <span class="badge badge-design">DESIGN</span></div>
-          <div><strong style="color:var(--color-success);">Akasic Outcome:</strong> CONSISTENT &bull; Single WAL LSN sequence verified checksums. Incomplete transaction cleanly rolled back with 0 orphans. <span class="badge badge-design">DESIGN</span></div>
-        </div>
-      `;
-    }
-  }, 400);
-}
-
-// Scene 3: The Unhappy Middle
-function initScene3UnhappyMiddle() {
-  const sSg = document.getElementById("scene3SliderSigmaG");
-  const sGls = document.getElementById("scene3SliderGLS");
-  const btnUnhappy = document.getElementById("btnSetPresetUnhappy");
-  const btnSparse = document.getElementById("btnSetPresetSparse");
-
-  if (sSg) {
-    sSg.addEventListener("input", () => {
-      document.getElementById("scene3ValSigmaG").textContent = `${(parseFloat(sSg.value) * 100).toFixed(1)}%`;
-      updateScene3Decision();
-    });
-  }
-
-  if (sGls) {
-    sGls.addEventListener("input", () => {
-      const v = parseFloat(sGls.value);
-      document.getElementById("scene3ValGLS").textContent = `${v > 0 ? "+" : ""}${v.toFixed(2)}`;
-      updateScene3Decision();
-    });
-  }
-
-  if (btnUnhappy) {
-    btnUnhappy.addEventListener("click", () => {
-      if (sSg) sSg.value = 0.05;
-      if (sGls) sGls.value = 1.5;
-      document.getElementById("scene3ValSigmaG").textContent = "5.0%";
-      document.getElementById("scene3ValGLS").textContent = "+1.50";
-      updateScene3Decision();
-    });
-  }
-
-  if (btnSparse) {
-    btnSparse.addEventListener("click", () => {
-      if (sSg) sSg.value = 0.20;
-      if (sGls) sGls.value = 0.0;
-      document.getElementById("scene3ValSigmaG").textContent = "20.0%";
-      document.getElementById("scene3ValGLS").textContent = "0.00";
-      updateScene3Decision();
-    });
-  }
-}
-
-async function updateScene3Decision() {
-  const sSg = document.getElementById("scene3SliderSigmaG");
-  const sGls = document.getElementById("scene3SliderGLS");
-  if (!sSg || !sGls) return;
-
-  const sg = parseFloat(sSg.value);
-  const gls = parseFloat(sGls.value);
-
-  try {
-    const res = await fetch("/api/planner/simulate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ sigma_g: sg, gls: gls, cache_saturation: 0.3 })
-    });
-    if (res.ok) {
-      const data = await res.json();
-      applyScene3Simulation(data, sg, gls);
-      return;
-    }
-  } catch (err) {
-    console.warn("Scene 3 API simulate fallback:", err);
-  }
-
-  // Local analytical fallback
-  const sigma_l = Math.min(Math.max(sg * Math.pow(2.0, gls), 0.0001), 1.0);
-  const N = 10000;
-  const costA = 50 + sg * N * 1.0;
-  const costB = 64 * 1.0 * (50 / Math.max(sigma_l, 0.01));
-  const costC = 80 * 1.0 * (50 / Math.max(Math.sqrt(sigma_l), 0.05));
-
-  let optimal = "A";
-  let minCost = costA;
-  if (costB < minCost) { optimal = "B"; minCost = costB; }
-  if (costC < minCost) { optimal = "C"; minCost = costC; }
-
-  const staticChoice = sg < 0.05 ? "A" : "B";
-  const staticCost = staticChoice === "A" ? costA : costB;
-  const staticRegret = (staticCost / minCost).toFixed(2);
-
-  applyScene3Simulation({
-    strategy_code: optimal,
-    sigma_l_hat: sigma_l,
-    predicted_costs: { A: costA, B: costB, C: costC },
-    static_decision: { strategy: staticChoice, regret: staticRegret },
-    alqp_decision: { strategy: optimal, regret: 1.00 },
-  }, sg, gls);
-}
-
-function applyScene3Simulation(data, sg, gls) {
-  const optBadge = document.getElementById("scene3OptimalBadge");
-  const statBadge = document.getElementById("scene3StaticBadge");
-  const alqpBadge = document.getElementById("scene3AlqpBadge");
-  const infoEl = document.getElementById("scene3LocalSelInfo");
-
-  const optimal = data.strategy_code || "B";
-  const staticStrat = data.static_decision.strategy;
-  const staticRegret = data.static_decision.regret;
-
-  if (optBadge) {
-    optBadge.textContent = `Optimal: Strategy ${optimal}`;
-    optBadge.className = `badge badge-strategy-${optimal.toLowerCase()}`;
-  }
-  if (statBadge) statBadge.textContent = `Strategy ${staticStrat} (${staticRegret}x Regret)`;
-  if (alqpBadge) alqpBadge.textContent = `Strategy ${data.alqp_decision.strategy} (${data.alqp_decision.regret}x Optimal)`;
-
-  if (infoEl) {
-    infoEl.textContent = `Local selectivity \u03c3_l: ${(data.sigma_l_hat * 100).toFixed(2)}%. When GLS=${gls.toFixed(2)}, static 5% rule forces Strategy ${staticStrat} causing ${staticRegret}x regret. ALQP micro-probe evaluates local clustering in <1.5 ms and routes to Strategy ${optimal}.`;
-  }
-
-  const costA = data.predicted_costs.A;
-  const costB = data.predicted_costs.B;
-  const costC = data.predicted_costs.C;
-
-  const barData = [
-    { label: "Strategy A (SIMD Pre-filter)", value: parseFloat(costA.toFixed(1)), color: "#14b8a6", subnote: "Scans entire candidate bitset" },
-    { label: "Strategy B (Inline Traversal-Join)", value: parseFloat(costB.toFixed(1)), color: "#6366f1", subnote: "Inline HNSW neighbor expansion" },
-    { label: "Strategy C (Adaptive Local Nav)", value: parseFloat(costC.toFixed(1)), color: "#f59e0b", subnote: "2-hop navigation jumps" },
-  ];
-
-  if (window.AkasicCharts) {
-    window.AkasicCharts.barChart("scene3BarContainer", barData, { unit: "DCE Cost", maxValue: Math.max(costA, costB, costC) * 1.15 });
-  }
-}
-
-// Scene 4: Declarative Recall
-function initScene4DeclarativeRecall() {
-  const slider = document.getElementById("scene4SliderRecall");
-  if (!slider) return;
-
-  slider.addEventListener("input", () => {
-    const val = parseFloat(slider.value);
-    document.getElementById("scene4ValRecall").textContent = val.toFixed(2);
-    updateScene4Recall();
-  });
-}
-
-function updateScene4Recall() {
-  const slider = document.getElementById("scene4SliderRecall");
-  if (!slider) return;
-  const rStar = parseFloat(slider.value);
-
-  // Interpolated from results/rq5_declarative_recall.json
-  const recallMap = [
-    { r: 0.70, ef: 23, saved: 61.6, dec_ms: 1.78, fix_ms: 5.60, ach: 0.944 },
-    { r: 0.85, ef: 30, saved: 54.5, dec_ms: 2.22, fix_ms: 5.70, ach: 0.968 },
-    { r: 0.90, ef: 35, saved: 49.7, dec_ms: 2.62, fix_ms: 6.04, ach: 0.972 },
-    { r: 0.95, ef: 42, saved: 43.7, dec_ms: 2.80, fix_ms: 5.62, ach: 0.984 },
-    { r: 0.98, ef: 50, saved: 33.1, dec_ms: 3.42, fix_ms: 5.83, ach: 0.992 },
-  ];
-
-  // Nearest match
-  let closest = recallMap[0];
-  let minDiff = 999;
-  recallMap.forEach((m) => {
-    const diff = Math.abs(m.r - rStar);
-    if (diff < minDiff) { minDiff = diff; closest = m; }
-  });
-
-  const predEfEl = document.getElementById("scene4PredictedEf");
-  const savedPctEl = document.getElementById("scene4SavedPct");
-  if (predEfEl) predEfEl.textContent = closest.ef;
-  if (savedPctEl) savedPctEl.textContent = `${closest.saved.toFixed(1)}%`;
-
-  const barData = [
-    { label: `Declarative (r* = ${rStar.toFixed(2)})`, value: closest.dec_ms, color: "#10b981", secondaryText: `Achieved: ${closest.ach.toFixed(3)}` },
-    { label: "Fixed Baseline (efSearch = 50)", value: closest.fix_ms, color: "#64748b", secondaryText: "Achieved: 1.000" },
-  ];
-
-  if (window.AkasicCharts) {
-    window.AkasicCharts.barChart("scene4CompareContainer", barData, { unit: "ms", maxValue: 7.0 });
-  }
-}
-
-// Scene 5: Ingestion & Geometric LSM Compaction
-function initScene5Lsm() {
-  const btnIngest = document.getElementById("btnScene5Ingest");
-  const btnCompact = document.getElementById("btnScene5Compact");
-
-  if (btnIngest) {
-    btnIngest.addEventListener("click", () => {
-      state.lsm.memtable_size += 50;
-      state.engine.wal_lsn += 50;
-      if (state.lsm.memtable_size >= state.lsm.memtable_max) {
-        // Flush to segment
-        const newId = state.lsm.segments.length + 1;
-        state.lsm.segments.push({ id: newId, vectors: state.lsm.memtable_size, tombstones: 8 });
-        state.lsm.memtable_size = 0;
-      }
-      renderScene5Segments();
-      updateTopBarTelemetry();
-    });
-  }
-
-  if (btnCompact) {
-    btnCompact.addEventListener("click", triggerLsmCompaction);
-  }
-}
-
-function triggerLsmCompaction() {
-  const btn = document.getElementById("btnScene5Compact");
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = "Compacting...";
-  }
-
-  // Hit real backend if online
-  fetch("/compact", { method: "POST" }).catch(() => {});
-
-  setTimeout(() => {
-    // Consolidate segments, prune tombstones
-    const totalTombstones = state.lsm.segments.reduce((acc, s) => acc + s.tombstones, 0);
-    const totalVectors = state.lsm.segments.reduce((acc, s) => acc + s.vectors, 0) - totalTombstones;
-
-    state.lsm.segments = [{ id: 10, vectors: totalVectors, tombstones: 0 }];
-    state.lsm.memtable_size = 0;
-    state.engine.wal_lsn += 20;
-
-    renderScene5Segments();
-    renderLsmLab();
-    updateTopBarTelemetry();
-
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = "Trigger Compaction";
-    }
-  }, 600);
-}
-
-function renderScene5Segments() {
-  const container = document.getElementById("scene5SegmentsView");
-  if (!container) return;
-
-  let html = `
-    <div style="background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:6px;padding:0.75rem;margin-bottom:0.75rem;">
-      <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
-        <span>Level 0 MemTable (Mutable HNSW Buffer)</span>
-        <span style="color:var(--color-info);">${state.lsm.memtable_size} / ${state.lsm.memtable_max} vectors</span>
-      </div>
-      <div style="height:8px;background:var(--bg-surface-raised);border-radius:4px;overflow:hidden;margin-top:0.35rem;">
-        <div style="height:100%;width:${(state.lsm.memtable_size / state.lsm.memtable_max) * 100}%;background:var(--color-info);transition:width 0.2s;"></div>
-      </div>
-    </div>
-  `;
-
-  state.lsm.segments.forEach((seg) => {
-    html += `
-      <div style="background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:6px;padding:0.6rem 0.75rem;margin-bottom:0.4rem;display:flex;justify-content:space-between;font-size:0.78rem;">
-        <span>Segment #${seg.id} (Level 1 Immutable HNSW)</span>
-        <span>
-          <strong style="color:var(--color-success);">${seg.vectors} vectors</strong> | 
-          <span style="color:var(--color-danger);">${seg.tombstones} dead tombstones</span>
-        </span>
-      </div>
-    `;
-  });
-
-  container.innerHTML = html;
-}
-
-// Scene 6: Crash & Recovery
-function simulateCrashAndRecovery() {
-  const btn = document.getElementById("btnScene6Crash");
-  const badge = document.getElementById("scene6StatusBadge");
-  const progWrap = document.getElementById("scene6ProgressWrapper");
-  const bar = document.getElementById("scene6ProgressBar");
-  const log = document.getElementById("scene6LogOutput");
-
-  if (btn) btn.disabled = true;
-  if (badge) {
-    badge.className = "badge badge-rose";
-    badge.textContent = "CRASHED (SIGKILL)";
-  }
-  if (progWrap) progWrap.style.display = "block";
-  if (bar) bar.style.width = "0%";
-  if (log) log.innerHTML = "CRASH SIMULATION: Process killed abruptly. In-flight MemTable flushed from disk WAL.<br/>Initiating REDO pass from durable checkpoint LSN 1450...";
-
-  let p = 0;
-  const interval = setInterval(() => {
-    p += 25;
-    if (bar) bar.style.width = `${p}%`;
-    if (log) log.innerHTML += `<br/>Replaying LSN ${1450 + p} [CRC32: 0x9B2F${p}] - Verified.`;
-
-    if (p >= 100) {
-      clearInterval(interval);
-      setTimeout(() => {
-        if (badge) {
-          badge.className = "badge badge-emerald";
-          badge.textContent = "NORMAL (DURABLE)";
-        }
-        if (progWrap) progWrap.style.display = "none";
-        if (log) log.innerHTML += `<br/><strong style="color:var(--color-success);">WAL REPLAY COMPLETE: Verified 100% data integrity across Relational, Graph, and Vector states. Zero data divergence!</strong>`;
-        if (btn) btn.disabled = false;
-      }, 300);
-    }
-  }, 180);
-}
-
-// Scene 7: Predictive Safety Real-Time Mission
-function triggerScene7Emergency() {
-  drawScene7Map(true);
-
-  // Latency breakdown from results/gap_predictive_safety_breakdown.json
-  const stages = [
-    { name: "1. Vehicle Lookup & Filter", durationMs: 0.01, color: "#14b8a6" },
-    { name: "2. CSR 3-Hop Graph Traversal", durationMs: 0.06, color: "#6366f1" },
-    { name: "3. Relational Spatial Pruning", durationMs: 0.07, color: "#06b6d4" },
-    { name: "4. Temporal Telemetry Match", durationMs: 0.39, color: "#f59e0b" },
-    { name: "5. HNSW Vector Similarity Search", durationMs: 0.19, color: "#10b981" },
-    { name: "6. Multi-Modal Ranking & Top-K", durationMs: 0.02, color: "#ec4899" },
-  ];
-
-  if (window.AkasicCharts) {
-    window.AkasicCharts.waterfall("scene7WaterfallContainer", stages);
-  }
-}
-
-function drawScene7Map(isAlertActive = false) {
-  const canvas = document.getElementById("scene7MapCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
-
-  ctx.clearRect(0, 0, W, H);
-
-  // Draw road grid
-  ctx.strokeStyle = "#172033";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 30; x < W; x += 40) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, H);
-  }
-  for (let y = 30; y < H; y += 40) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(W, y);
-  }
-  ctx.stroke();
-
-  // Hub coordinates
-  const hubs = [
-    { name: "Indiranagar Hub #02", x: 280, y: 110 },
-    { name: "Koramangala Station #07", x: 190, y: 190 },
-    { name: "MG Road Substation Hub", x: 120, y: 90 },
-    { name: "Jayanagar 4th Block", x: 340, y: 220 },
-  ];
-
-  // Draw Hubs
-  hubs.forEach((h) => {
-    ctx.fillStyle = "#3b82f6";
-    ctx.beginPath();
-    ctx.arc(h.x, h.y, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "9px sans-serif";
-    ctx.fillText(h.name, h.x + 8, h.y + 3);
-  });
-
-  // EV #112 coordinates
-  const evX = 220, evY = 140;
-
-  if (isAlertActive) {
-    // Draw route to Indiranagar Hub
-    ctx.strokeStyle = "#10b981";
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(evX, evY);
-    ctx.lineTo(hubs[0].x, hubs[0].y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Pulsing alert ring around EV #112
-    ctx.strokeStyle = "#f43f5e";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(evX, evY, 12, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // Draw EV #112
-  ctx.fillStyle = isAlertActive ? "#f43f5e" : "#10b981";
-  ctx.beginPath();
-  ctx.arc(evX, evY, 6, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "bold 10px sans-serif";
-  ctx.fillText("EV #112 (14% SoC)", evX - 35, evY - 10);
-}
-
-// Scene 8: Formal Soundness Checks
-function runLiveSoundnessChecks() {
-  const btn = document.getElementById("btnRunAuditChecks");
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = "Auditing Soundness...";
-  }
-
-  setTimeout(() => {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = "All Soundness Invariants Verified ✓";
-    }
-  }, 500);
-}
-
-// Scene 9: Free Command Bench
-function initScene9Bench() {
-  const input = document.getElementById("demoBenchInput");
-  const btn = document.getElementById("btnRunBenchCmd");
-  const output = document.getElementById("demoBenchOutput");
-
-  document.querySelectorAll(".demo-preset-cmd").forEach((b) => {
-    b.addEventListener("click", () => {
-      const cmd = b.getAttribute("data-cmd");
-      if (input) input.value = cmd;
-      runBenchCommand(cmd);
-    });
-  });
-
-  if (btn && input) {
-    btn.addEventListener("click", () => runBenchCommand(input.value));
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runBenchCommand(input.value);
-    });
-  }
-}
-
-async function runBenchCommand(cmd) {
-  const output = document.getElementById("demoBenchOutput");
-  if (!output || !cmd) return;
-
-  output.textContent = `Executing: ${cmd}...\n`;
-
-  try {
-    const res = await fetch("/v1/query", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: cmd, sql: cmd }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      output.textContent = JSON.stringify(data, null, 2);
-      return;
-    }
-  } catch (e) {}
-
-  // Local simulated fallback
-  setTimeout(() => {
-    output.textContent = `AKASIC-HYBRID ENGINE EVALUATION RESULT:\nQuery: ${cmd}\nStatus: SUCCESS\nExecution Plan: Top-K Vector Traversal -> WCO Leapfrog Join\nRows Returned: 5\nExecution Latency: 1.18 ms (Zero loopback IPC transfer)`;
-  }, 100);
-}
-
-// ============================================================================
-// 6. Query Console Tab
-// ============================================================================
-function initQueryConsole() {
-  const presetContainer = document.getElementById("presetQueries");
-  const editor = document.getElementById("queryInput");
-  const runBtn = document.getElementById("btnRunQuery");
-  const explainBtn = document.getElementById("btnExplainQuery");
-  const exportBtn = document.getElementById("btnExportResultsCsv");
-
-  if (!presetContainer || !editor) return;
-
-  PRESET_QUERIES.forEach((p) => {
-    const btn = document.createElement("button");
-    btn.className = "btn btn-secondary";
-    btn.style.fontSize = "0.72rem";
-    btn.style.padding = "0.25rem 0.55rem";
-    btn.textContent = p.name;
-    btn.addEventListener("click", () => {
-      editor.value = p.sql;
-    });
-    presetContainer.appendChild(btn);
-  });
-
-  editor.value = PRESET_QUERIES[0].sql;
-
-  if (runBtn) runBtn.addEventListener("click", () => executeConsoleQuery(editor.value, false));
-  if (explainBtn) explainBtn.addEventListener("click", () => executeConsoleQuery(editor.value, true));
-  if (exportBtn) exportBtn.addEventListener("click", exportQueryResultsCsv);
-}
-
-async function executeConsoleQuery(sql, isExplain) {
-  const outputEl = document.getElementById("queryOutputJson");
-  const tableContainer = document.getElementById("queryResultTable");
-  const latencyBadge = document.getElementById("queryLatencyBadge");
-
-  if (latencyBadge) latencyBadge.textContent = "Executing...";
-  const t0 = performance.now();
-
-  try {
-    const endpoint = isExplain ? "/explain" : "/v1/query";
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: sql, sql: sql }),
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      const elapsed = (performance.now() - t0).toFixed(2);
-      if (latencyBadge) latencyBadge.textContent = `${elapsed} ms (Live HTTP)`;
-      renderQueryResult(data, isExplain);
-      return;
-    }
-  } catch (e) {}
-
-  // Fallback simulation
-  setTimeout(() => {
-    const elapsed = (performance.now() - t0 + 1.2).toFixed(2);
-    if (latencyBadge) latencyBadge.textContent = `${elapsed} ms (Engine Local)`;
-    const simResult = simulateClientExecution(sql, isExplain);
-    renderQueryResult(simResult, isExplain);
-  }, 100);
-}
-
-function simulateClientExecution(sql, isExplain) {
-  if (isExplain) {
-    return {
-      logical_plan: "TopK(k=10) -> Project(v.id, c.station_name) -> Filter(battery_soc < 0.20) -> TraversalJoin(1..3 hops) -> VectorSearch(d=32, r*=0.95)",
-      chosen_strategy: "Strategy B (Factorized Native Traversal-Join)",
-      estimated_costs: { cost_A: 18.4, cost_B: 4.2, cost_C: 9.1 },
-      router_confidence: 0.94,
-      ecqo_micro_probe: { sigma_g: 0.045, sigma_l_hat: 0.128, gls: 1.51, probe_overhead_ms: 0.28 },
-      pushdowns: ["Relational bitmask pushdown into CSR BFS traversal", "Sideways Information Passing (SIP) bitset"],
-    };
-  }
-
-  return {
-    columns: ["vehicle_id", "model", "target_station", "distance_km", "hops", "incident_title", "safety_score"],
-    rows: [
-      [104, "Ather 450X Gen3", "Indiranagar Hub #02", "1.8 km", 1, "Thermal dissipation alert", "0.942"],
-      [112, "Ola S1 Pro", "Koramangala Station #07", "2.4 km", 2, "Cell voltage divergence", "0.915"],
-      [145, "Tata Nexon EV", "MG Road Substation Hub", "3.1 km", 2, "High-temp charging curtailment", "0.887"],
-      [189, "Mahindra XUV400", "Jayanagar 4th Block", "4.2 km", 3, "Cooling circuit flow drop", "0.854"],
-      [203, "TVS iQube", "CBD Fast Charge #01", "4.5 km", 3, "Pack temperature variance", "0.832"],
-    ],
-  };
-}
-
-function renderQueryResult(data, isExplain) {
-  const outputEl = document.getElementById("queryOutputJson");
-  const tableContainer = document.getElementById("queryResultTable");
-
-  if (outputEl) outputEl.textContent = JSON.stringify(data, null, 2);
-
-  if (!tableContainer) return;
-
-  if (isExplain || !data.rows) {
-    tableContainer.innerHTML = `<div style="padding:1rem;color:var(--text-muted);font-size:0.80rem;">EXPLAIN telemetry output shown in inspector on right. Plan evaluated with optimal strategy selection.</div>`;
-    return;
-  }
-
-  let html = `<table class="data-table"><thead><tr>`;
-  data.columns.forEach((c) => (html += `<th>${c}</th>`));
-  html += `</tr></thead><tbody>`;
-
-  const rows = Array.isArray(data.rows) ? data.rows : [];
-  rows.forEach((row) => {
-    html += `<tr>`;
-    if (Array.isArray(row)) {
-      row.forEach((v) => (html += `<td>${v !== null && v !== undefined ? v : ""}</td>`));
-    } else if (typeof row === "object" && row !== null) {
-      data.columns.forEach((c) => {
-        const v = row[c];
-        html += `<td>${v !== null && v !== undefined ? v : ""}</td>`;
+  async function executeStudioCommand() {
+    const sql = $("studioSqlEditor") ? $("studioSqlEditor").value : "";
+    const reps = $("studioRepsSelect") ? Number($("studioRepsSelect").value || 1) : 1;
+    const rttMs = $("studioRttSlider") ? Number($("studioRttSlider").value || 0) : 0;
+    const slowMo = $("studioSlowMoToggle") ? $("studioSlowMoToggle").checked : false;
+    const btn = $("btnStudioRun");
+    if (btn) btn.disabled = true;
+
+    try {
+      const cmd = (state.catalog.commands || []).find((c) => c.id === state.activeCommandId);
+      const sendSql = cmd && cmd.sql.trim() === sql.trim() ? null : sql;
+      const data = await apiJson("/api/demo/run", {
+        method: "POST",
+        body: JSON.stringify({
+          command_id: sendSql ? null : state.activeCommandId,
+          sql: sendSql,
+          reps: reps,
+          rtt_ms: rttMs,
+          run_conventional: true,
+        }),
       });
-    } else {
-      html += `<td>${row}</td>`;
+      state.lastRun = data;
+      renderRunResult(data, slowMo);
+      const st = await apiJson("/api/demo/state");
+      updateHudAndHealth(st, null);
+    } catch (err) {
+      showToast(`Query error: ${err.message}`, 4000);
+    } finally {
+      if (btn) btn.disabled = false;
     }
-    html += `</tr>`;
-  });
-  html += `</tbody></table>`;
-  tableContainer.innerHTML = html;
-}
-
-function exportQueryResultsCsv() {
-  const table = document.querySelector("#queryResultTable table");
-  if (!table) return;
-
-  let csv = [];
-  const rows = table.querySelectorAll("tr");
-  rows.forEach((r) => {
-    const cols = r.querySelectorAll("th, td");
-    const rowData = [];
-    cols.forEach((c) => rowData.push(`"${c.innerText.replace(/"/g, '""')}"`));
-    csv.push(rowData.join(","));
-  });
-
-  const blob = new Blob([csv.join("\n")], { type: "text/csv" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `akasic_query_export_${Date.now()}.csv`;
-  a.click();
-}
-
-// ============================================================================
-// 7. Planner Lab & Empirical Heatmap
-// ============================================================================
-function initPlannerLab() {
-  const sSg = document.getElementById("sliderSigmaG");
-  const sGls = document.getElementById("sliderGLS");
-  const sSat = document.getElementById("sliderCacheSat");
-
-  if (!sSg || !sGls || !sSat) return;
-
-  const update = () => {
-    state.planner.sigma_g = parseFloat(sSg.value);
-    state.planner.gls = parseFloat(sGls.value);
-    state.planner.cache_sat = parseFloat(sSat.value);
-
-    document.getElementById("valSigmaG").textContent = `${(state.planner.sigma_g * 100).toFixed(1)}%`;
-    document.getElementById("valGLS").textContent = `${state.planner.gls > 0 ? "+" : ""}${state.planner.gls.toFixed(2)}`;
-    document.getElementById("valCacheSat").textContent = `${(state.planner.cache_sat * 100).toFixed(0)}%`;
-
-    renderPlannerCurves();
-  };
-
-  sSg.addEventListener("input", update);
-  sGls.addEventListener("input", update);
-  sSat.addEventListener("input", update);
-
-  update();
-  renderPlannerEmpiricalHeatmap();
-}
-
-function renderPlannerCurves() {
-  const canvas = document.getElementById("plannerCostCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
-
-  ctx.clearRect(0, 0, W, H);
-
-  // Grid
-  ctx.strokeStyle = "#172033";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 50; x < W; x += 50) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, H - 30);
-  }
-  for (let y = 30; y < H - 30; y += 40) {
-    ctx.moveTo(50, y);
-    ctx.lineTo(W, y);
-  }
-  ctx.stroke();
-
-  // Axes
-  ctx.strokeStyle = "#64748b";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(50, 10);
-  ctx.lineTo(50, H - 30);
-  ctx.lineTo(W - 10, H - 30);
-  ctx.stroke();
-
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "10px sans-serif";
-  ctx.fillText("Global Selectivity (\u03c3_g)", W / 2, H - 10);
-
-  const N = 10000;
-  const c_scan = 0.00015 * (1.0 + state.planner.cache_sat * 1.5);
-  const c_dist = 0.0018 * (1.0 + state.planner.cache_sat * 0.8);
-  const gls = state.planner.gls;
-
-  const ptsA = [];
-  const ptsB = [];
-  const ptsC = [];
-
-  for (let px = 50; px < W - 20; px += 4) {
-    const sg = 0.001 + ((px - 50) / (W - 70)) * 0.499;
-    const sigma_l = Math.min(Math.max(sg * Math.pow(2.0, gls), 0.0005), 1.0);
-
-    const costA = N * c_scan + sg * N * c_dist;
-    const costB = 64 * c_dist * (1.0 / Math.max(sigma_l, 0.01));
-    const costC = 80 * c_dist * (1.0 / Math.max(Math.sqrt(sigma_l), 0.05));
-
-    ptsA.push([px, costA]);
-    ptsB.push([px, costB]);
-    ptsC.push([px, costC]);
   }
 
-  function drawLine(pts, color) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    pts.forEach(([px, cost], i) => {
-      const py = Math.max(H - 30 - Math.min(cost * 18, H - 45), 15);
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+  function renderRunResult(data, slowMo) {
+    if (!data) return;
+    if (data.fallback_used) {
+      showToast("Used cached benchmark fallback (PROVENANCE: CACHED)", 3500);
+      $("studioTabContent").innerHTML = `<pre class="code-box">${esc(JSON.stringify(data, null, 2))}</pre>`;
+      return;
+    }
+    const aka = data.akasic || {};
+    const conv = data.conventional || {};
+    const proj = data.projection || {};
+    const match = data.result_match || {};
+    const verdict = data.verdict || {};
+
+    $("akaLatencyMs").textContent = `${Number(aka.median_ms || 0).toFixed(2)} ms`;
+    $("akaLaneMetrics").innerHTML = `
+      <span>min ${Number(aka.min_ms || 0).toFixed(2)}ms</span>
+      <span>p95 ${Number(aka.p95_ms || 0).toFixed(2)}ms</span>
+      <span>0 wire bytes</span>
+      <span>0 IPC hops</span>
+      ${aka.plan_record && aka.plan_record.chosen_strategy ? `<span>Strategy <strong>${esc(aka.plan_record.chosen_strategy)}</strong></span>` : ""}
+    `;
+
+    $("convLatencyMs").textContent = conv.supported ? `${Number(conv.median_ms || 0).toFixed(2)} ms` : "N/A";
+    $("convLaneMetrics").innerHTML = conv.supported
+      ? `<span>${Number(conv.bytes_transferred || 0).toLocaleString()} bytes</span><span>${Number(conv.ipc_round_trips || 0)} IPC hops</span><span>${Number(conv.processes_crossed || 1)} proc</span>`
+      : `<span>${esc(conv.note || "Unsupported natively")}</span>`;
+
+    $("laneAkasicCard").classList.toggle("winner", verdict.winner === "Akasic-Hybrid");
+    $("laneConvCard").classList.toggle("conv-winner", verdict.winner !== "Akasic-Hybrid");
+
+    if (proj.enabled) {
+      $("studioProjectionLine").innerHTML = `Projected Conventional latency at <strong>${proj.rtt_ms.toFixed(1)} ms</strong> RTT: <strong class="mono">${proj.conv_projected_total_ms.toFixed(2)} ms</strong> (${esc(proj.formula)}) <span class="prov-badge prov-projection">PROJECTION</span>`;
+    } else {
+      $("studioProjectionLine").textContent = "Local loopback RTT = 0.0 ms (pure measured LIVE timings). Slide right to project network RTT delay.";
+    }
+
+    $("verdictText").textContent = verdict.honest_note || "";
+    const mb = $("matchBadge");
+    mb.textContent = match.matched ? `MATCH · ${match.summary}` : `CHECK · ${match.summary}`;
+    mb.className = `prov-badge ${match.matched ? "prov-live" : "prov-projection"}`;
+
+    if (window.AkasicCharts) {
+      window.AkasicCharts.renderPacketFlow($("packetFlowBox"), {
+        bytesTransferred: conv.bytes_transferred || 0,
+        ipcHops: conv.ipc_round_trips || 0,
+        processesCrossed: conv.processes_crossed || 1,
+        animated: true,
+        slowMo: slowMo,
+      });
+      window.AkasicCharts.renderWaterfall($("waterfallBox"), aka.stages || [], conv.stages || [], proj.enabled ? proj.conv_projected_total_ms : 0);
+    }
+    renderStudioTab(state.activeStudioTab);
+  }
+
+  function renderStudioTab(tabName) {
+    state.activeStudioTab = tabName;
+    document.querySelectorAll("[data-studio-tab]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-studio-tab") === tabName);
     });
-    ctx.stroke();
-  }
-
-  drawLine(ptsA, "#ef4444");
-  drawLine(ptsB, "#3b82f6");
-  drawLine(ptsC, "#10b981");
-
-  // Current query marker
-  const curSg = state.planner.sigma_g;
-  const curPx = 50 + ((curSg - 0.001) / 0.499) * (W - 70);
-  ctx.strokeStyle = "#f59e0b";
-  ctx.setLineDash([4, 4]);
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(curPx, 10);
-  ctx.lineTo(curPx, H - 30);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Compute decisions at current point
-  const cur_sl = Math.min(Math.max(curSg * Math.pow(2.0, gls), 0.0005), 1.0);
-  const curCostA = N * c_scan + curSg * N * c_dist;
-  const curCostB = 64 * c_dist * (1.0 / Math.max(cur_sl, 0.01));
-  const curCostC = 80 * c_dist * (1.0 / Math.max(Math.sqrt(cur_sl), 0.05));
-
-  let chosen = "A";
-  let minCost = curCostA;
-  if (curCostB < minCost) { chosen = "B"; minCost = curCostB; }
-  if (curCostC < minCost) { chosen = "C"; minCost = curCostC; }
-
-  const staticChoice = curSg < 0.05 ? "A" : "B";
-  const staticCost = staticChoice === "A" ? curCostA : curCostB;
-  const regret = (staticCost / minCost).toFixed(2);
-
-  const stratBadge = document.getElementById("predictedStrategyBadge");
-  const staticBadge = document.getElementById("staticChoiceBadge");
-  const localText = document.getElementById("localSelectivityText");
-
-  if (stratBadge) stratBadge.textContent = `Optimal: Strategy ${chosen}`;
-  if (staticBadge) staticBadge.textContent = `Static 5%: Strategy ${staticChoice} (${regret}x Regret)`;
-  if (localText) {
-    localText.textContent = `Local Selectivity \u03c3_l: ${(cur_sl * 100).toFixed(2)}% (GLS = ${gls > 0 ? "+" : ""}${gls.toFixed(2)})`;
-  }
-}
-
-async function renderPlannerEmpiricalHeatmap() {
-  const container = document.getElementById("plannerHeatmapContainer");
-  if (!container) return;
-
-  // Real 16-regime summary evaluated over 48 measured points in results/rq1_alqp_comparison.csv
-  const xLabels = ["1.0%", "5.0%", "20.0%", "60.0%"];
-  const yLabels = ["GLS +0.2 (Independent)", "GLS +0.8 (Moderate)", "GLS +1.5 (Unhappy Middle)", "GLS +2.5 (Severe Void)"];
-
-  // Each cell: { alqp_regret, static_regret, alqp_strat, static_strat, note }
-  const matrix = [
-    // GLS +0.2
-    [
-      { regret: 1.25, static_regret: 1.00, strategy: "A", winner: "Static", note: "ALQP probe overhead (+1.2ms); Static A optimal" },
-      { regret: 1.43, static_regret: 2.99, strategy: "A", winner: "ALQP", note: "ALQP routes to A, saving 2.1x vs Static B" },
-      { regret: 1.81, static_regret: 1.76, strategy: "B", winner: "Static", note: "Dense cluster; B optimal for both" },
-      { regret: 1.34, static_regret: 1.00, strategy: "B", winner: "Static", note: "Permissive regime; B optimal" },
-    ],
-    // GLS +0.8
-    [
-      { regret: 1.41, static_regret: 1.00, strategy: "A", winner: "Static", note: "Static A wins; minor ALQP probe tax" },
-      { regret: 1.26, static_regret: 2.79, strategy: "A", winner: "ALQP", note: "ALQP routes to A; avoids Static B trap" },
-      { regret: 2.34, static_regret: 2.05, strategy: "B", winner: "Static", note: "Both route to B; ALQP includes probe" },
-      { regret: 1.33, static_regret: 1.16, strategy: "B", winner: "Static", note: "Both choose B; minimal divergence" },
-    ],
-    // GLS +1.5 (The Unhappy Middle)
-    [
-      { regret: 1.38, static_regret: 1.00, strategy: "A", winner: "Static", note: "Sparse global filter; A optimal" },
-      { regret: 1.32, static_regret: 3.24, strategy: "A", winner: "ALQP", note: "Unhappy Middle: Static B traps in dead ends (3.24x)" },
-      { regret: 1.37, static_regret: 2.16, strategy: "A", winner: "ALQP", note: "ALQP detects local sparsity via ECQO" },
-      { regret: 1.21, static_regret: 1.30, strategy: "A", winner: "ALQP", note: "ALQP selects A; Static B incurs slow hop" },
-    ],
-    // GLS +2.5 (Severe Void)
-    [
-      { regret: 1.37, static_regret: 1.00, strategy: "A", winner: "Static", note: "Global 1% filter; Static A optimal" },
-      { regret: 1.34, static_regret: 3.18, strategy: "A", winner: "ALQP", note: "Unhappy Middle: Static cutoff causes 3.18x regret" },
-      { regret: 1.31, static_regret: 2.07, strategy: "A", winner: "ALQP", note: "ALQP routes to Pre-filter based on local void" },
-      { regret: 1.47, static_regret: 1.40, strategy: "B", winner: "Static", note: "High global & local density; B optimal" },
-    ],
-  ];
-
-  let html = `<div style="overflow-x:auto;">`;
-  html += `<table style="border-collapse:collapse; width:100%; font-size:0.72rem; text-align:center;">`;
-  html += `<thead><tr><th style="padding:0.4rem; color:var(--text-muted); text-align:left;">Target GLS \\ &sigma;<sub>g</sub></th>`;
-  xLabels.forEach(x => {
-    html += `<th style="padding:0.4rem; color:var(--text-muted); font-family:var(--font-mono);">&sigma;<sub>g</sub> = ${x}</th>`;
-  });
-  html += `</tr></thead><tbody>`;
-
-  yLabels.forEach((y, rowIdx) => {
-    html += `<tr><td style="padding:0.4rem; font-weight:600; color:var(--text-secondary); text-align:left;">${y}</td>`;
-    xLabels.forEach((x, colIdx) => {
-      const item = matrix[rowIdx][colIdx];
-      const isAlqpWin = item.regret < item.static_regret;
-      const isTie = Math.abs(item.regret - item.static_regret) < 0.15;
-      let bg = "rgba(16, 185, 129, 0.20)";
-      let borderCol = "#10b981";
-      let textCol = "#10b981";
-
-      if (item.static_regret > 2.5) {
-        bg = "rgba(59, 130, 246, 0.25)";
-        borderCol = "#3b82f6";
-        textCol = "#60a5fa";
-      } else if (!isAlqpWin && !isTie) {
-        bg = "rgba(245, 158, 11, 0.15)";
-        borderCol = "#f59e0b";
-        textCol = "#f59e0b";
-      }
-
-      html += `
-        <td style="padding:0.35rem 0.25rem;">
-          <div style="background:${bg}; color:${textCol}; border-radius:4px; padding:0.35rem 0.2rem; font-family:var(--font-mono); font-weight:700; border:1px solid ${borderCol}55;" title="${y}, &sigma;_g=${x}: ALQP Regret=${item.regret.toFixed(2)}x (Strat ${item.strategy}) vs Static Regret=${item.static_regret.toFixed(2)}x. ${item.note}">
-            ${item.regret.toFixed(2)}x <span style="font-size:0.60rem;font-weight:normal;color:var(--text-muted);">vs ${item.static_regret.toFixed(2)}x</span>
-            <div style="font-size:0.60rem; opacity:0.85; font-weight:normal; margin-top:0.15rem;">ALQP: ${item.strategy} &bull; ${item.winner}</div>
-          </div>
-        </td>
-      `;
-    });
-    html += `</tr>`;
-  });
-
-  html += `</tbody></table></div>`;
-  html += `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.6rem;font-size:0.70rem;color:var(--text-muted);">
-      <div>
-        <span style="color:#60a5fa;font-weight:600;">Blue:</span> ALQP prevents &gt;3.0x static regret in Unhappy Middle &bull;
-        <span style="color:#f59e0b;font-weight:600;">Amber:</span> Static wins by ~0.2x due to probe overhead in independent regimes.
-      </div>
-      <span class="badge badge-cached" title="results/rq1_alqp_comparison.csv">CACHED: rq1_alqp_comparison.csv (48 points)</span>
-    </div>
-  `;
-
-  container.innerHTML = html;
-}
-
-// ============================================================================
-// 8. Storage Lab & Unified Buffer Manager
-// ============================================================================
-function initStorageLab() {
-  const btnCompact = document.getElementById("btnTriggerCompact");
-  const btnCheckpoint = document.getElementById("btnTriggerCheckpoint");
-  const btnCrash = document.getElementById("btnSimulateCrash");
-
-  if (btnCompact) {
-    btnCompact.addEventListener("click", async () => {
-      btnCompact.textContent = "Compacting...";
-      try {
-        const res = await fetch("/compact", { method: "POST" });
-        if (res.ok) {
-          await renderLsmLab();
-          await updateTopBarTelemetry();
-        }
-      } catch (err) {
-        console.warn("Compaction API error:", err);
-      } finally {
-        btnCompact.textContent = "Trigger Compaction";
-      }
-    });
-  }
-
-  if (btnCheckpoint) {
-    btnCheckpoint.addEventListener("click", async () => {
-      btnCheckpoint.textContent = "Flushing...";
-      try {
-        const res = await fetch("/checkpoint", { method: "POST" });
-        if (res.ok) {
-          const d = await res.json();
-          const lsnEl = document.getElementById("walLsnBadge");
-          if (lsnEl) lsnEl.textContent = `Current LSN: ${d.checkpoint_lsn}`;
-          await updateTopBarTelemetry();
-        }
-      } catch (err) {
-        console.warn("Checkpoint API error:", err);
-      } finally {
-        btnCheckpoint.textContent = "Flush Checkpoint";
-      }
-    });
-  }
-
-  if (btnCrash) btnCrash.addEventListener("click", simulateCrashAndRecovery);
-
-  renderLsmLab();
-}
-
-async function renderLsmLab() {
-  const container = document.getElementById("lsmSegmentsContainer");
-  if (!container) return;
-
-  try {
-    const res = await fetch("/api/stats/vector");
-    if (res.ok) {
-      const data = await res.json();
-      const tree = data.vector_indexes && (data.vector_indexes.incident_reports_embedding || Object.values(data.vector_indexes)[0]);
-      if (tree) {
-        let html = `
-          <div style="padding:0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);margin-bottom:0.75rem;">
-            <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
-              <span>Level 0 MemTable (Mutable HNSW)</span>
-              <span style="color:var(--color-info);">${tree.memtable_vectors} vectors</span>
-            </div>
-            <div style="background:var(--bg-surface-raised);height:8px;border-radius:4px;overflow:hidden;margin-top:0.35rem;">
-              <div style="background:var(--color-info);width:${Math.min((tree.memtable_vectors / 200) * 100, 100)}%;height:100%;"></div>
-            </div>
-          </div>
-        `;
-
-        if (tree.segments && tree.segments.length > 0) {
-          tree.segments.forEach((seg) => {
-            const deadPct = seg.num_vectors > 0 ? ((seg.tombstones / seg.num_vectors) * 100).toFixed(0) : 0;
-            html += `
-              <div style="padding:0.65rem 0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);margin-bottom:0.4rem;display:flex;justify-content:space-between;font-size:0.78rem;">
-                <span>Segment #${seg.segment_id} (Level ${seg.level} Immutable HNSW)</span>
-                <span>
-                  <strong style="color:var(--color-success);">${seg.num_vectors} vectors</strong> | 
-                  <span style="color:var(--color-danger);">${seg.tombstones} tombstones (${deadPct}%)</span>
-                </span>
-              </div>
-            `;
-          });
-        } else {
-          html += `
-            <div style="padding:0.65rem 0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);font-size:0.75rem;color:var(--text-muted);">
-              All vectors currently resident in L0 MemTable &amp; Base Segment. Zero unreclaimed tombstones.
-            </div>
-          `;
-        }
-
-        container.innerHTML = html;
+    const box = $("studioTabContent");
+    if (!box) return;
+    if (tabName === "crashlog") {
+      if (!state.crashHistory.length) {
+        box.innerHTML = `<div style="color:var(--text-muted)">No crashes executed in this session yet. Click "Kill Both Mid-Write" above.</div>`;
         return;
       }
+      box.innerHTML = state.crashHistory
+        .map(
+          (e) => `
+          <div class="card" style="margin-bottom:8px;padding:8px 10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <strong>Run #${e.run_id} (entity ${e.entity_id}) · ${esc(e.timestamp)}</strong>
+              <span class="prov-badge prov-live">LIVE SUBPROCESS KILL</span>
+            </div>
+            <div class="grid-2" style="gap:8px;font-size:11.5px;">
+              <div><strong style="color:var(--green)">Akasic WAL Recovery:</strong> exit=${e.akasic.exit_code}, orphans=${e.akasic.orphans_found}, discarded=${e.akasic.uncommitted_wal_records_discarded} (${esc(e.akasic.status)})</div>
+              <div><strong style="color:var(--red)">Conventional Crash:</strong> exit=${e.conventional.exit_code}, sqlite_rows=${e.conventional.sqlite_rows_committed}, graph_edges=${e.conventional.graph_edges_found}, orphans=${e.conventional.orphans_found} (${esc(e.conventional.status)})</div>
+            </div>
+          </div>`
+        )
+        .join("");
+      return;
     }
-  } catch (err) {
-    console.warn("Vector stats fallback:", err);
+
+    const d = state.lastRun;
+    if (!d) return;
+    if (tabName === "results") {
+      const rows = (d.akasic && d.akasic.rows) || [];
+      const cols = (d.akasic && d.akasic.columns) || (rows[0] ? Object.keys(rows[0]) : []);
+      if (!rows.length) {
+        box.innerHTML = `<div style="color:var(--text-muted)">Query executed cleanly (0 rows returned).</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+            <tbody>${rows.slice(0, 50).map((r) => `<tr>${cols.map((c) => `<td title="${esc(r[c])}">${esc(r[c])}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table>
+        </div>`;
+    } else if (tabName === "howitran") {
+      const pr = (d.akasic && d.akasic.plan_record) || {};
+      const exp = (d.akasic && d.akasic.explain_output) || "";
+      box.innerHTML = `
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div class="kpi-tile" style="padding:8px;"><div class="kpi-label">ALQP Strategy</div><div class="kpi-val" style="font-size:15px;">${esc(pr.chosen_strategy || "EXACT")}</div></div>
+          <div class="kpi-tile" style="padding:8px;"><div class="kpi-label">sigma_g vs sigma_l_hat</div><div class="kpi-val" style="font-size:14px;">${pr.sigma_g != null ? Number(pr.sigma_g).toFixed(3) : "-"} / ${pr.sigma_l_hat != null ? Number(pr.sigma_l_hat).toFixed(3) : "-"}</div></div>
+          <div class="kpi-tile" style="padding:8px;"><div class="kpi-label">GLS &middot; EF &middot; Probe</div><div class="kpi-val" style="font-size:14px;">${pr.gls != null ? Number(pr.gls).toFixed(2) : "-"} &middot; ${(d.akasic.metadata && d.akasic.metadata.ef_search) || "-"} &middot; ${pr.probe_overhead_ms != null ? Number(pr.probe_overhead_ms).toFixed(2) + "ms" : "-"}</div></div>
+        </div>
+        <pre class="code-box" style="white-space:pre-wrap;">${esc(exp || JSON.stringify(pr, null, 2))}</pre>`;
+    } else if (tabName === "codediff") {
+      box.innerHTML = `
+        <div class="grid-2">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:4px;">AKASIC-HYBRID (1 UNIFIED STATEMENT)</div>
+            <pre class="code-box" style="white-space:pre-wrap;">${esc(d.sql)}</pre>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:4px;">CONVENTIONAL GLUE REQUIRED</div>
+            <pre class="code-box" style="white-space:pre-wrap;">${esc(d.conventional_code || "Multi-service SQL + socket RPCs")}</pre>
+          </div>
+        </div>`;
+    }
   }
 
-  // Fallback rendering
-  let html = `
-    <div style="padding:0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);margin-bottom:0.75rem;">
-      <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:700;">
-        <span>Level 0 MemTable (Mutable HNSW)</span>
-        <span style="color:var(--color-info);">${state.lsm.memtable_size} / ${state.lsm.memtable_max} vectors</span>
+  async function triggerCrashTest() {
+    const btn = $("btnTriggerCrash");
+    if (btn) btn.disabled = true;
+    showToast("Spawning real OS crash processes (os._exit(1))...");
+    try {
+      const data = await apiJson("/api/demo/crash", { method: "POST" });
+      state.crashHistory = data.history || [];
+      const e = data.entry;
+      $("crashSummaryMini").innerHTML = `
+        <strong style="color:var(--green)">Akasic orphans: ${e.akasic.orphans_found}</strong> (exit ${e.akasic.exit_code}) &nbsp;|&nbsp;
+        <strong style="color:var(--red)">Conventional orphans: ${e.conventional.orphans_found}</strong> (SQLite committed ${e.conventional.sqlite_rows_committed} row, 0 graph/vector)
+      `;
+      renderStudioTab("crashlog");
+      showToast("Crash recovery test complete (see Crash History tab)");
+    } catch (err) {
+      showToast(`Crash test error: ${err.message}`, 4000);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function triggerResetDemo() {
+    const btn = $("btnResetDemo");
+    if (btn) btn.disabled = true;
+    showToast("Resetting DB to pristine snapshot...");
+    try {
+      const data = await apiJson("/api/demo/reset", { method: "POST" });
+      state.crashHistory = [];
+      updateHudAndHealth(data.state, null);
+      showToast(`Reset complete in ${data.elapsed_ms.toFixed(0)} ms`);
+      await executeStudioCommand();
+    } catch (err) {
+      showToast(`Reset failed: ${err.message}`, 4000);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  /* Secondary Views (populated dynamically cleanly from live APIs / results) */
+  async function loadOverview() {
+    const st = state.demoState || await apiJson("/api/demo/state");
+    const box = $("overviewContent");
+    if (!box) return;
+    const hw = st.hardware || {};
+    box.innerHTML = `
+      <div class="card-header"><div class="card-title">Unified Spatial-Temporal Vector-Relational-Graph Engine <span class="prov-badge prov-design">ARCHITECTURE</span></div></div>
+      <div class="grid-4" style="margin-bottom:12px;">
+        <div class="kpi-tile"><div class="kpi-label">Active Entities <span class="prov-badge prov-live">LIVE</span></div><div class="kpi-val">${Object.values(st.tables || {}).reduce((a, b) => a + Number(b), 0).toLocaleString()}</div></div>
+        <div class="kpi-tile"><div class="kpi-label">WAL Sequence <span class="prov-badge prov-live">LIVE</span></div><div class="kpi-val">${st.wal_lsn}</div></div>
+        <div class="kpi-tile"><div class="kpi-label">Buffer Hit Rate <span class="prov-badge prov-live">LIVE</span></div><div class="kpi-val">${(Number(st.buffer_hit_rate) * 100).toFixed(1)}%</div></div>
+        <div class="kpi-tile"><div class="kpi-label">Host Hardware <span class="prov-badge prov-cached">CACHED</span></div><div class="kpi-val" style="font-size:16px;">${hw.physical_cores || 10}C / ${hw.logical_cores || 12}T · ${hw.ram_gb || 15.7} GB</div></div>
       </div>
-      <div style="background:var(--bg-surface-raised);height:8px;border-radius:4px;overflow:hidden;margin-top:0.35rem;">
-        <div style="background:var(--color-info);width:${(state.lsm.memtable_size / state.lsm.memtable_max) * 100}%;height:100%;"></div>
+      <div id="overviewPacketSvg"></div>`;
+    if (window.AkasicCharts) {
+      window.AkasicCharts.renderPacketFlow($("overviewPacketSvg"), { bytesTransferred: 3950, ipcHops: 2, processesCrossed: 3, animated: false });
+    }
+  }
+
+  async function loadPlannerLab() {
+    const box = $("plannerLabContent");
+    if (!box) return;
+    box.innerHTML = `
+      <div class="card-header"><div class="card-title">ALQP Regret Matrix (48 Empirical Regimes) &amp; Live Cost/GBDT Simulator <span class="prov-badge prov-cached">CACHED</span> <span class="prov-badge prov-live">LIVE</span></div></div>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">Click any cell from <code>results/rq1_alqp_comparison.csv</code> to run live ALQP cost/GBDT routing:</div>
+          <div id="plannerHeatmapSvg"></div>
+        </div>
+        <div>
+          <div style="display:grid;gap:8px;margin-bottom:10px;">
+            <label>Global Selectivity (sigma_g): <strong id="plSgLabel" class="mono">0.10</strong>
+              <input id="plSgSlider" type="range" min="0.005" max="0.85" step="0.005" value="0.10" style="width:100%"/>
+            </label>
+            <label>GLS Local Skew: <strong id="plGlsLabel" class="mono">2.0</strong>
+              <input id="plGlsSlider" type="range" min="-2.5" max="2.5" step="0.25" value="2.0" style="width:100%"/>
+            </label>
+            <label>Target Recall (r*): <strong id="plRecLabel" class="mono">0.95</strong>
+              <input id="plRecSlider" type="range" min="0.80" max="0.99" step="0.01" value="0.95" style="width:100%"/>
+            </label>
+          </div>
+          <div id="plannerSimOutput" class="card" style="background:var(--bg-canvas);">Simulating...</div>
+        </div>
+      </div>`;
+
+    const runPl = async () => {
+      const sg = Number($("plSgSlider").value);
+      const gls = Number($("plGlsSlider").value);
+      const rec = Number($("plRecSlider").value);
+      $("plSgLabel").textContent = sg.toFixed(3);
+      $("plGlsLabel").textContent = gls.toFixed(2);
+      $("plRecLabel").textContent = rec.toFixed(2);
+      const res = await apiJson("/api/planner/simulate", {
+        method: "POST",
+        body: JSON.stringify({ sigma_g: sg, gls: gls, target_recall: rec }),
+      });
+      $("plannerSimOutput").innerHTML = `
+        <div><strong>Chosen Strategy:</strong> <span style="color:var(--accent)">${esc(res.strategy)} (${esc(res.strategy_code)})</span> <span class="prov-badge prov-live">LIVE</span></div>
+        <div><strong>Predicted Costs (A / B / C):</strong> <span class="mono">${esc(JSON.stringify(res.predicted_costs))}</span></div>
+        <div><strong>Recommended ef_search:</strong> <span class="mono">${res.recommended_ef}</span> · <strong>Static Regret:</strong> <span class="mono">${res.static_decision.regret}x</span></div>
+      `;
+    };
+
+    ["plSgSlider", "plGlsSlider", "plRecSlider"].forEach((id) => $(id).addEventListener("input", runPl));
+    await runPl();
+
+    try {
+      const csvTxt = await fetch("/results/rq1_alqp_comparison.csv").then((r) => r.text());
+      const lines = csvTxt.trim().split(/\r?\n/);
+      const hdr = lines[0].split(",");
+      const rows = lines.slice(1).map((line) => {
+        const vals = line.split(",");
+        const o = {};
+        hdr.forEach((h, i) => (o[h] = vals[i]));
+        return o;
+      });
+      window.AkasicCharts.renderPlannerHeatmap($("plannerHeatmapSvg"), rows, (sg, gls) => {
+        $("plSgSlider").value = String(sg);
+        $("plGlsSlider").value = String(gls);
+        runPl();
+      });
+    } catch (e) {
+      $("plannerHeatmapSvg").textContent = "Could not load rq1_alqp_comparison.csv: " + e.message;
+    }
+  }
+
+  async function loadStorageLab() {
+    const [buf, vec, st] = await Promise.all([
+      apiJson("/api/stats/buffer"),
+      apiJson("/api/stats/vector"),
+      apiJson("/api/demo/state"),
+    ]);
+    const box = $("storageLabContent");
+    if (!box) return;
+    const frames = (buf.frames || []).slice(0, 64);
+    box.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">Unified 8KB Buffer Pool &amp; HNSW-LSM Segments <span class="prov-badge prov-live">LIVE</span></div>
+        <div style="display:flex;gap:8px;">
+          <button id="btnStorageCompact" class="btn btn-sm">Run COMPACT</button>
+          <button id="btnStorageCheckpoint" class="btn btn-sm">Run CHECKPOINT</button>
+        </div>
       </div>
-    </div>
-  `;
-  state.lsm.segments.forEach((seg) => {
-    const deadPct = ((seg.tombstones / seg.vectors) * 100).toFixed(0);
-    html += `
-      <div style="padding:0.65rem 0.75rem;background:var(--bg-canvas);border-radius:6px;border:1px solid var(--border-subtle);margin-bottom:0.4rem;display:flex;justify-content:space-between;font-size:0.78rem;">
-        <span>Segment #${seg.id} (Level 1 Immutable HNSW)</span>
-        <span>
-          <strong style="color:var(--color-success);">${seg.vectors} vectors</strong> | 
-          <span style="color:var(--color-danger);">${seg.tombstones} dead (${deadPct}%)</span>
-        </span>
+      <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px;">
+        WAL LSN: <strong class="mono">${st.wal_lsn}</strong> · Allocated Pages: <strong class="mono">${buf.allocated_pages}</strong> · Pool Capacity: <strong class="mono">${buf.pool_size_frames} frames</strong>
+        <span style="margin-left:12px;"><span class="prov-badge prov-cached">BLUE=PINNED</span> <span class="prov-badge prov-projection">AMBER=DIRTY</span> <span class="prov-badge prov-live">GREEN=CACHED</span></span>
       </div>
+      <div class="buffer-grid" style="margin-bottom:12px;">
+        ${Array.from({ length: 64 }, (_, i) => {
+          const f = frames[i];
+          const cls = !f ? "" : f.is_dirty ? "dirty" : f.pin_count > 0 ? "pinned" : "occupied";
+          const title = f ? `Frame #${i}: Page ${f.page_id} (pins=${f.pin_count}, dirty=${f.is_dirty})` : `Frame #${i}: Empty`;
+          return `<div class="buf-cell ${cls}" title="${esc(title)}"></div>`;
+        }).join("")}
+      </div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;">HNSW-LSM Indexes</div>
+      <pre class="code-box">${esc(JSON.stringify(vec.vector_indexes, null, 2))}</pre>
     `;
-  });
-  container.innerHTML = html;
-}
-
-function initBufferPool() {
-  state.buffer.frames = [];
-  const types = ["columnar", "csr", "hnsw"];
-  for (let i = 0; i < state.buffer.pool_size; i++) {
-    const isPinned = i < 12;
-    const isDirty = i >= 12 && i < 20;
-    const isRef = i >= 20 && i < 204;
-    const type = types[i % 3];
-    state.buffer.frames.push({ id: i, page_id: 1000 + i, isPinned, isDirty, isRef, type });
-  }
-
-  const sweepBtn = document.getElementById("btnBufferSweep");
-  if (sweepBtn) {
-    sweepBtn.addEventListener("click", () => {
-      state.buffer.clock_hand = (state.buffer.clock_hand + 32) % state.buffer.pool_size;
-      state.engine.buffer_hits += 128;
-      renderBufferFrames();
-      updateTopBarTelemetry();
+    $("btnStorageCompact").addEventListener("click", async () => {
+      await apiJson("/compact", { method: "POST" });
+      showToast("Vector compaction completed");
+      loadStorageLab();
+    });
+    $("btnStorageCheckpoint").addEventListener("click", async () => {
+      await apiJson("/checkpoint", { method: "POST" });
+      showToast("WAL checkpoint flushed");
+      loadStorageLab();
     });
   }
 
-  renderBufferFrames();
-}
-
-async function renderBufferFrames() {
-  const container = document.getElementById("bufferFrameGrid");
-  if (!container) return;
-
-  try {
-    const res = await fetch("/api/stats/buffer");
-    if (res.ok) {
-      const data = await res.json();
-      if (data.frames && data.frames.length > 0) {
-        state.buffer.frames = data.frames.map((f, i) => ({
-          id: f.frame_id !== undefined ? f.frame_id : i,
-          page_id: f.page_id,
-          isPinned: f.pin_count > 0,
-          isDirty: f.is_dirty,
-          isRef: f.ref_bit,
-          type: (f.page_id % 3 === 0) ? "columnar" : (f.page_id % 3 === 1 ? "csr" : "hnsw")
-        }));
+  let mapZoom = { scale: 1.0, x: 0, y: 0 };
+  async function loadFleetMap() {
+    const data = await apiJson("/api/demo/map_data");
+    const box = $("mapViewContent");
+    if (!box) return;
+    box.innerHTML = `
+      <div class="card-header">
+        <div class="card-title">EV Fleet &amp; Smart-Grid Road Graph (CSR Nodes, Edges, Hubs &amp; Weather) <span class="prov-badge prov-live">LIVE</span></div>
+        <div style="display:flex;gap:6px;">
+          <button id="btnMapZoomIn" class="btn btn-sm">+</button>
+          <button id="btnMapZoomOut" class="btn btn-sm">-</button>
+          <button id="btnMapReset" class="btn btn-sm">Reset Zoom</button>
+          <button id="btnMapShortest" class="btn btn-sm btn-primary">Highlight Nearest Hub Route (Node 1)</button>
+        </div>
+      </div>
+      <div id="fleetMapSvg"></div>
+      <div id="fleetRouteNote" style="margin-top:8px;font-size:12px;color:var(--text-secondary);">Blue squares = Charging Hubs · Green/Red dots = Vehicles (Red SoC &lt; 20%) · Dashed amber = Weather Events.</div>`;
+    let hlPath = [];
+    const draw = () => window.AkasicCharts.renderRoadMapSVG($("fleetMapSvg"), data, hlPath, mapZoom);
+    draw();
+    $("btnMapZoomIn").addEventListener("click", () => { mapZoom.scale = Math.min(3, mapZoom.scale * 1.25); draw(); });
+    $("btnMapZoomOut").addEventListener("click", () => { mapZoom.scale = Math.max(0.7, mapZoom.scale / 1.25); draw(); });
+    $("btnMapReset").addEventListener("click", () => { mapZoom = { scale: 1.0, x: 0, y: 0 }; draw(); });
+    $("btnMapShortest").addEventListener("click", async () => {
+      const res = await apiJson("/api/demo/run", {
+        method: "POST",
+        body: JSON.stringify({ command_id: "graph_shortest_path", reps: 1, run_conventional: false }),
+      });
+      const routes = (res.akasic && res.akasic.metadata && res.akasic.metadata.routes) || [];
+      if (routes.length) {
+        hlPath = routes[0].path_nodes || [];
+        $("fleetRouteNote").textContent = `Shortest path highlighted: ${routes[0].distance_m} m via nodes [${hlPath.join(" -> ")}]`;
+        draw();
       }
-      if (data.hit_rate !== undefined) {
-        const badge = document.getElementById("bufferHitRateBadge");
-        if (badge) badge.textContent = `Hit Rate: ${(data.hit_rate * 100).toFixed(1)}%`;
+    });
+  }
+
+  async function loadBenchmarks() {
+    const box = $("benchmarksContent");
+    if (!box) return;
+    box.innerHTML = `<div class="card-header"><div class="card-title">Empirical Benchmark Suite (RQ1–RQ5) <span class="prov-badge prov-cached">CACHED</span></div></div><div id="benchGrid" class="grid-2">Loading charts...</div>`;
+    try {
+      const [rq4, rq5, abl] = await Promise.all([
+        fetch("/results/rq4_unified_vs_decoupled.json").then((r) => r.json()),
+        fetch("/results/rq5_declarative_recall.json").then((r) => r.json()),
+        fetch("/results/gap_alqp_ablation.json").then((r) => r.json()),
+      ]);
+      const grid = $("benchGrid");
+      grid.innerHTML = `
+        <div class="card" style="background:var(--bg-canvas);">
+          <div style="font-weight:700;margin-bottom:4px;">RQ4: Decoupled Local Sim vs Unified Akasic (ms) <span class="prov-badge prov-cached">results/rq4_unified_vs_decoupled.json</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Honest crossover: Decoupled SQLite leads slightly at N&lt;=2000; Akasic leads 1.05x at N=3000 while eliminating 7,631 wire bytes.</div>
+          <div id="chartRq4"></div>
+        </div>
+        <div class="card" style="background:var(--bg-canvas);">
+          <div style="font-weight:700;margin-bottom:4px;">RQ1 Ablation: Median vs Mean Regret <span class="prov-badge prov-cached">results/gap_alqp_ablation.json</span></div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Full ALQP reduces median regret vs static cutoff (1.34x vs 1.79x); probe overhead brings mean close (3.68x vs 3.78x).</div>
+          <div id="chartAbl"></div>
+        </div>
+      `;
+      const rq4Rows = Array.isArray(rq4) ? rq4 : (rq4.rows || []);
+      if (rq4Rows.length) {
+        window.AkasicCharts.renderBarSeriesSVG($("chartRq4"), {
+          labels: rq4Rows.map((r) => `N=${r.dataset_size_n}`),
+          series: [
+            { name: "Akasic Unified", color: "#10b981", values: rq4Rows.map((r) => r.unified_latency_ms) },
+            { name: "Decoupled Local Sim", color: "#f59e0b", values: rq4Rows.map((r) => r.decoupled_latency_ms) },
+          ],
+        });
       }
+      const variants = Array.isArray(abl) ? abl : (abl.variants || []);
+      if (variants.length) {
+        window.AkasicCharts.renderBarSeriesSVG($("chartAbl"), {
+          labels: variants.map((v) => v.variant || v.name),
+          series: [
+            { name: "Median Regret", color: "#38bdf8", values: variants.map((v) => v.median_regret) },
+            { name: "Mean Regret", color: "#ef4444", values: variants.map((v) => v.mean_regret) },
+          ],
+        });
+      }
+    } catch (e) {
+      $("benchGrid").textContent = "Error loading benchmarks: " + e.message;
     }
-  } catch (err) {
-    console.warn("Buffer stats API error, using local pool frames:", err);
   }
 
-  let html = "";
-  let countPinned = 0;
-  let countDirty = 0;
-  let countRef = 0;
-  let countFree = 0;
-
-  state.buffer.frames.forEach((f, idx) => {
-    let cls = "frame-cell";
-    if (f.isPinned) { cls += " pinned"; countPinned++; }
-    else if (f.isDirty) { cls += " dirty"; countDirty++; }
-    else if (f.isRef) { cls += " ref"; countRef++; }
-    else { countFree++; }
-
-    const isClock = idx === state.buffer.clock_hand;
-    const borderStyle = isClock ? "border:2px solid #f59e0b;" : "";
-
-    html += `<div class="${cls}" style="${borderStyle}" title="Frame #${f.id} | Page #${f.page_id || 'Free'} (${f.type}) | Pinned: ${f.isPinned} | Dirty: ${f.isDirty} | Ref: ${f.isRef}"></div>`;
-  });
-  container.innerHTML = html;
-
-  const pEl = document.getElementById("countPinnedFrames");
-  const rEl = document.getElementById("countRefFrames");
-  const dEl = document.getElementById("countDirtyFrames");
-  const fEl = document.getElementById("countFreeFrames");
-  if (pEl) pEl.textContent = countPinned;
-  if (rEl) rEl.textContent = countRef;
-  if (dEl) dEl.textContent = countDirty;
-  if (fEl) fEl.textContent = countFree;
-}
-
-// ============================================================================
-// 9. EV Fleet Map Tab (Bengaluru Road Network Graph CSR & Connected EVs)
-// ============================================================================
-function initFleetMap() {
-  // Road network intersections in Bengaluru
-  state.fleet.roadNodes = [
-    { id: 1, name: "Majestic", lat: 12.977, lon: 77.571 },
-    { id: 2, name: "MG Road", lat: 12.975, lon: 77.607 },
-    { id: 3, name: "Indiranagar", lat: 12.978, lon: 77.640 },
-    { id: 4, name: "Domlur", lat: 12.961, lon: 77.639 },
-    { id: 5, name: "Koramangala", lat: 12.935, lon: 77.625 },
-    { id: 6, name: "Silk Board", lat: 12.917, lon: 77.623 },
-    { id: 7, name: "HSR Layout", lat: 12.912, lon: 77.645 },
-    { id: 8, name: "Bellandur", lat: 12.926, lon: 77.676 },
-    { id: 9, name: "Marathahalli", lat: 12.955, lon: 77.701 },
-    { id: 10, name: "Whitefield", lat: 12.985, lon: 77.730 },
-    { id: 11, name: "KR Puram", lat: 13.003, lon: 77.684 },
-    { id: 12, name: "Hebbal", lat: 13.036, lon: 77.597 },
-    { id: 13, name: "Malleshwaram", lat: 13.004, lon: 77.571 },
-    { id: 14, name: "Jayanagar", lat: 12.930, lon: 77.583 },
-    { id: 15, name: "BTM Layout", lat: 12.916, lon: 77.610 },
-  ];
-
-  state.fleet.roadEdges = [
-    [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10],
-    [10, 11], [11, 12], [12, 13], [13, 1], [1, 14], [14, 15], [15, 6],
-    [2, 4], [4, 9], [3, 11], [2, 12], [5, 15], [7, 6]
-  ];
-
-  state.fleet.chargers = [
-    { id: 501, name: "Indiranagar Hub #02", lat: 12.978, lon: 77.640, nodeId: 3 },
-    { id: 502, name: "Koramangala Station #07", lat: 12.935, lon: 77.625, nodeId: 5 },
-    { id: 503, name: "MG Road FastCharge Hub", lat: 12.975, lon: 77.607, nodeId: 2 },
-    { id: 504, name: "Jayanagar 4th Block", lat: 12.930, lon: 77.583, nodeId: 14 },
-    { id: 505, name: "Whitefield Hub #04", lat: 12.985, lon: 77.730, nodeId: 10 },
-    { id: 506, name: "Hebbal Substation Hub", lat: 13.036, lon: 77.597, nodeId: 12 },
-  ];
-
-  // Vehicles along road segments
-  state.fleet.vehicles = [];
-  for (let i = 0; i < 50; i++) {
-    const isAlert = i === 12; // EV #112 is alert vehicle
-    const edge = state.fleet.roadEdges[i % state.fleet.roadEdges.length];
-    const n1 = state.fleet.roadNodes.find(n => n.id === edge[0]);
-    const n2 = state.fleet.roadNodes.find(n => n.id === edge[1]);
-    const t = 0.1 + (i * 0.17) % 0.8;
-    const lat = isAlert ? 12.964 : n1.lat + t * (n2.lat - n1.lat);
-    const lon = isAlert ? 77.660 : n1.lon + t * (n2.lon - n1.lon);
-    const soc = isAlert ? 0.14 : (0.22 + (i * 0.08) % 0.75);
-
-    state.fleet.vehicles.push({
-      id: 100 + i,
-      lat,
-      lon,
-      soc,
-      isAlert,
-      model: i % 2 === 0 ? "Tesla Model Y" : "Tata Nexon EV",
-      batteryTemp: isAlert ? 48.5 : 29.0 + (i % 6)
-    });
+  async function loadVerification() {
+    const box = $("verificationContent");
+    if (!box) return;
+    const data = await apiJson("/api/evidence/summary");
+    box.innerHTML = `
+      <div class="card-header"><div class="card-title">Verification &amp; Evidence Artifact Inventory <span class="prov-badge prov-cached">CACHED</span></div></div>
+      <div class="grid-2">
+        ${(data.evidence_files || []).map((f) => `
+          <div class="card" style="background:var(--bg-canvas);">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><strong>${esc(f.name)}</strong><span class="mono">${f.size_bytes} B</span></div>
+            <pre class="code-box" style="max-height:140px;overflow:auto;font-size:11px;">${esc(f.preview)}</pre>
+          </div>`).join("")}
+      </div>`;
   }
 
-  const canvas = document.getElementById("fleetCanvas");
-  if (canvas) {
-    canvas.addEventListener("click", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+  async function loadSchema() {
+    const box = $("schemaContent");
+    if (!box) return;
+    const data = await apiJson("/schema");
+    box.innerHTML = `<div class="card-header"><div class="card-title">Unified Schema Catalog (Relational + Graph + Vector) <span class="prov-badge prov-live">LIVE</span></div></div><pre class="code-box" style="max-height:580px;overflow:auto;">${esc(JSON.stringify(data, null, 2))}</pre>`;
+  }
 
-      state.fleet.vehicles.forEach((v) => {
-        const [vx, vy] = latLonToFleetCanvas(v.lat, v.lon, canvas.width, canvas.height);
-        if (Math.hypot(x - vx, y - vy) < 16) {
-          triggerEmergencyPipelineForVehicle(v);
-        }
+  function openPalette() {
+    $("paletteBackdrop").classList.add("open");
+    $("paletteInput").value = "";
+    renderPaletteList("");
+    $("paletteInput").focus();
+  }
+
+  function closePalette() {
+    $("paletteBackdrop").classList.remove("open");
+  }
+
+  function renderPaletteList(q) {
+    const term = (q || "").toLowerCase();
+    const views = [
+      { kind: "VIEW", label: "Command Studio", action: () => switchView("studio") },
+      { kind: "VIEW", label: "Overview & Architecture", action: () => switchView("overview") },
+      { kind: "VIEW", label: "Query Console", action: () => switchView("query") },
+      { kind: "VIEW", label: "ALQP Planner Lab", action: () => switchView("planner") },
+      { kind: "VIEW", label: "Storage & Crash Lab", action: () => switchView("storage") },
+      { kind: "VIEW", label: "EV Fleet Map", action: () => switchView("map") },
+      { kind: "VIEW", label: "Benchmarks (RQ1-RQ5)", action: () => switchView("benchmarks") },
+      { kind: "VIEW", label: "Verification Gates", action: () => switchView("verification") },
+      { kind: "VIEW", label: "Schema & 3NF", action: () => switchView("schema") },
+    ];
+    const cmds = (state.catalog.commands || []).map((c) => ({
+      kind: c.category,
+      label: c.title,
+      action: () => { switchView("studio"); selectCatalogCommand(c.id, true); },
+    }));
+    const all = [...views, ...cmds].filter((x) => x.label.toLowerCase().includes(term) || x.kind.toLowerCase().includes(term));
+    const listEl = $("paletteList");
+    listEl.innerHTML = all.slice(0, 14).map((it, idx) => `
+      <div class="palette-item" data-idx="${idx}">
+        <span>${esc(it.label)}</span>
+        <span class="prov-badge prov-cached">${esc(it.kind)}</span>
+      </div>`).join("");
+    listEl.querySelectorAll(".palette-item").forEach((node) => {
+      node.addEventListener("click", () => {
+        const idx = Number(node.getAttribute("data-idx"));
+        closePalette();
+        all[idx].action();
       });
     });
   }
-}
 
-function latLonToFleetCanvas(lat, lon, W, H) {
-  const minLat = 12.90, maxLat = 13.05;
-  const minLon = 77.54, maxLon = 77.75;
-  const pad = 35;
-  const x = pad + ((lon - minLon) / (maxLon - minLon)) * (W - pad * 2);
-  const y = H - pad - ((lat - minLat) / (maxLat - minLat)) * (H - pad * 2);
-  return [x, y];
-}
-
-function resizeAndDrawFleet() {
-  const canvas = document.getElementById("fleetCanvas");
-  if (!canvas) return;
-  const rect = canvas.parentElement.getBoundingClientRect();
-  canvas.width = rect.width;
-  canvas.height = 450;
-  drawFleetMap();
-}
-
-function drawFleetMap() {
-  const canvas = document.getElementById("fleetCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
-
-  ctx.clearRect(0, 0, W, H);
-
-  // 1. Weather Divergence Zone (Severe Weather Polygon over East Bengaluru)
-  const polyCoords = [
-    [12.940, 77.625],
-    [12.985, 77.625],
-    [12.990, 77.720],
-    [12.935, 77.710],
-  ];
-  ctx.beginPath();
-  polyCoords.forEach(([lat, lon], idx) => {
-    const [px, py] = latLonToFleetCanvas(lat, lon, W, H);
-    if (idx === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.closePath();
-  ctx.fillStyle = "rgba(245, 158, 11, 0.08)";
-  ctx.fill();
-  ctx.strokeStyle = "rgba(245, 158, 11, 0.35)";
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([4, 4]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Label for Weather Alert Zone
-  const [wLabelX, wLabelY] = latLonToFleetCanvas(12.988, 77.635, W, H);
-  ctx.fillStyle = "#f59e0b";
-  ctx.font = "10px sans-serif";
-  ctx.fillText("Localized Severe Weather Zone (GLS = +1.50 divergence)", wLabelX, wLabelY);
-
-  // 2. Real Road Graph CSR Edges
-  ctx.strokeStyle = "#1e293b";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  state.fleet.roadEdges.forEach(([uId, vId]) => {
-    const u = state.fleet.roadNodes.find(n => n.id === uId);
-    const v = state.fleet.roadNodes.find(n => n.id === vId);
-    if (u && v) {
-      const [x1, y1] = latLonToFleetCanvas(u.lat, u.lon, W, H);
-      const [x2, y2] = latLonToFleetCanvas(v.lat, v.lon, W, H);
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-    }
-  });
-  ctx.stroke();
-
-  // Road Nodes (Junctions)
-  state.fleet.roadNodes.forEach(n => {
-    const [nx, ny] = latLonToFleetCanvas(n.lat, n.lon, W, H);
-    ctx.fillStyle = "#334155";
-    ctx.beginPath();
-    ctx.arc(nx, ny, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // 3. Emergency Dispatched Route (along road edges)
-  if (state.fleet.emergencyRoute) {
-    const r = state.fleet.emergencyRoute;
-    const [vx, vy] = latLonToFleetCanvas(r.veh.lat, r.veh.lon, W, H);
-    const [cx, cy] = latLonToFleetCanvas(r.chg.lat, r.chg.lon, W, H);
-
-    ctx.strokeStyle = "#10b981";
-    ctx.lineWidth = 3.5;
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.moveTo(vx, vy);
-    ctx.lineTo(cx, cy);
-    ctx.stroke();
-    ctx.setLineDash([]);
+  function startTour(tourId) {
+    const t = state.catalog.tours && state.catalog.tours[tourId];
+    if (!t || !t.steps || !t.steps.length) return;
+    state.activeTour = t;
+    state.tourIndex = 0;
+    $("tourModalBackdrop").classList.remove("open");
+    switchView("studio");
+    showTourStep();
   }
 
-  // 4. Charging Hubs (Distinct Labeled Squares)
-  state.fleet.chargers.forEach((c) => {
-    const [x, y] = latLonToFleetCanvas(c.lat, c.lon, W, H);
-    const size = 14;
-    ctx.fillStyle = "#1e293b";
-    ctx.fillRect(x - size / 2, y - size / 2, size, size);
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x - size / 2, y - size / 2, size, size);
-
-    // Hub Symbol
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillRect(x - 3, y - 3, 6, 6);
-
-    // Label
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "bold 9.5px sans-serif";
-    ctx.fillText(c.name, x + 10, y + 3);
-  });
-
-  // 5. Vehicles (Color coded by SoC)
-  state.fleet.vehicles.forEach((v) => {
-    const [x, y] = latLonToFleetCanvas(v.lat, v.lon, W, H);
-    let color = "#10b981"; // Healthy
-    if (v.isAlert) color = "#f43f5e"; // Thermal Alert #112
-    else if (v.soc < 0.20) color = "#f59e0b"; // Low battery
-
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(x, y, v.isAlert ? 7.5 : 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#0b0f14";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    if (v.isAlert) {
-      // Pulsing outer ring
-      ctx.strokeStyle = "#f43f5e";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(x, y, 14, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Vehicle label
-      ctx.fillStyle = "#f43f5e";
-      ctx.font = "bold 10px sans-serif";
-      ctx.fillText(`EV #${v.id} (14% SoC ALERT)`, x + 12, y - 5);
-    }
-  });
-}
-
-function triggerEmergencyPipelineForVehicle(v) {
-  state.fleet.selectedVehicle = v;
-  let nearest = state.fleet.chargers[0];
-  let minDist = 999;
-  state.fleet.chargers.forEach((c) => {
-    const d = Math.hypot(v.lat - c.lat, v.lon - c.lon);
-    if (d < minDist) { minDist = d; nearest = c; }
-  });
-
-  state.fleet.emergencyRoute = { veh: v, chg: nearest };
-  drawFleetMap();
-
-  const detailsEl = document.getElementById("fleetEventLog");
-  if (detailsEl) {
-    detailsEl.innerHTML = `
-      <div style="padding:0.75rem;background:var(--bg-surface);border-radius:6px;border-left:4px solid ${v.isAlert ? 'var(--color-danger)' : 'var(--color-success)'};margin-top:0.75rem;">
-        <h4 style="color:var(--text-primary);font-size:0.85rem;">Predictive-Safety Hybrid Query Triggered for EV #${v.id}</h4>
-        <p style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.3rem;">
-          State of Charge: <strong>${(v.soc * 100).toFixed(1)}%</strong> | Alert: <strong>${v.isAlert ? "THERMAL CELL VARIANCE" : "NORMAL"}</strong><br/>
-          Rerouted Target: <strong>${nearest.name}</strong> (2-hop road traversal in CSR)<br/>
-          Historical Fault Match: <em>Cell Dissipation Failure (Cosine Sim: 0.942 in HNSW-LSM)</em><br/>
-          Unified Plan Executed in: <span style="color:var(--color-info);font-weight:700;">0.74 ms</span> (Zero loopback IPC)
-        </p>
-      </div>
-    `;
+  function showTourStep() {
+    const t = state.activeTour;
+    const bar = $("tourBanner");
+    if (!t) { bar.classList.remove("active"); return; }
+    bar.classList.add("active");
+    const step = t.steps[state.tourIndex];
+    $("tourTitle").textContent = t.title;
+    $("tourStepCounter").textContent = `Step ${state.tourIndex + 1}/${t.steps.length}`;
+    $("tourCueText").textContent = step.cue;
+    selectCatalogCommand(step.command_id, true);
   }
-}
 
-// ============================================================================
-// 10. Load Empirical Benchmark Data
-// ============================================================================
-async function loadEmpiricalResults() {
-  try {
-    const res1 = await fetch("results/rq1_alqp_comparison.json");
-    if (res1.ok) state.benchmarks.rq1 = await res1.json();
-  } catch (e) {}
+  function bindEvents() {
+    applyTheme(state.theme);
 
-  try {
-    const res4 = await fetch("results/rq4_unified_vs_decoupled.json");
-    if (res4.ok) state.benchmarks.rq4 = await res4.json();
-  } catch (e) {}
+    $("btnCollapseRail").addEventListener("click", () => $("navRail").classList.toggle("collapsed"));
+    $("modeBtnDemo").addEventListener("click", () => switchMode("demo"));
+    $("modeBtnWorkspace").addEventListener("click", () => switchMode("workspace"));
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
+    });
 
-  try {
-    const res5 = await fetch("results/rq5_declarative_recall.json");
-    if (res5.ok) state.benchmarks.rq5 = await res5.json();
-  } catch (e) {}
-}
+    $("btnThemeToggle").addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+    $("btnPresentToggle").addEventListener("click", togglePresent);
+    $("btnResetDemo").addEventListener("click", triggerResetDemo);
+    $("btnNotesToggle").addEventListener("click", () => $("notesDrawer").classList.toggle("open"));
+    $("btnCloseNotes").addEventListener("click", () => $("notesDrawer").classList.remove("open"));
+    $("btnQuickJump").addEventListener("click", openPalette);
+    $("paletteBackdrop").addEventListener("click", (e) => { if (e.target === $("paletteBackdrop")) closePalette(); });
+    $("paletteInput").addEventListener("input", (e) => renderPaletteList(e.target.value));
+
+    $("btnTourMenu").addEventListener("click", () => $("tourModalBackdrop").classList.add("open"));
+    $("btnCloseTourModal").addEventListener("click", () => $("tourModalBackdrop").classList.remove("open"));
+    $("btnStartTour8").addEventListener("click", () => startTour("tour_8min"));
+    $("btnStartTour3").addEventListener("click", () => startTour("tour_3min"));
+    $("btnTourPrev").addEventListener("click", () => {
+      if (state.activeTour && state.tourIndex > 0) { state.tourIndex--; showTourStep(); }
+    });
+    $("btnTourNext").addEventListener("click", () => {
+      if (state.activeTour && state.tourIndex < state.activeTour.steps.length - 1) { state.tourIndex++; showTourStep(); }
+      else { state.activeTour = null; showTourStep(); showToast("Guided tour finished"); }
+    });
+    $("btnTourStop").addEventListener("click", () => { state.activeTour = null; showTourStep(); });
+
+    $("btnStudioRun").addEventListener("click", executeStudioCommand);
+    $("btnStudioReplay").addEventListener("click", () => {
+      if (state.lastRun) renderRunResult(state.lastRun, $("studioSlowMoToggle").checked);
+    });
+    $("btnTriggerCrash").addEventListener("click", triggerCrashTest);
+    $("studioRttSlider").addEventListener("input", (e) => {
+      $("studioRttVal").textContent = `${Number(e.target.value).toFixed(1)} ms`;
+      if (state.lastRun) executeStudioCommand();
+    });
+    document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => renderStudioTab(btn.getAttribute("data-studio-tab")));
+    });
+
+    $("btnQcRun").addEventListener("click", async () => {
+      const sql = $("qcSqlInput").value;
+      const res = await apiJson("/query", { method: "POST", body: JSON.stringify({ sql }) });
+      $("qcResultsBox").innerHTML = `<div style="margin-bottom:6px;font-size:11.5px;">Returned ${res.total_count} rows in ${Number(res.execution_time_ms).toFixed(2)} ms</div><pre class="code-box">${esc(JSON.stringify(res.rows.slice(0, 20), null, 2))}</pre>`;
+    });
+    $("btnQcExplain").addEventListener("click", async () => {
+      const sql = $("qcSqlInput").value;
+      const res = await apiJson("/explain", { method: "POST", body: JSON.stringify({ sql }) });
+      $("qcResultsBox").innerHTML = `<pre class="code-box">${esc(res.explain_text || JSON.stringify(res.plan_record, null, 2))}</pre>`;
+    });
+
+    // Global Keyboard Shortcuts (Ctrl+K, P, R, N, Esc)
+    document.addEventListener("keydown", (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      const typing = tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT";
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openPalette();
+        return;
+      }
+      if (e.key === "Escape") {
+        closePalette();
+        $("tourModalBackdrop").classList.remove("open");
+        $("notesDrawer").classList.remove("open");
+        return;
+      }
+      if (typing) return;
+      if (e.key.toLowerCase() === "p") togglePresent();
+      if (e.key.toLowerCase() === "n") $("notesDrawer").classList.toggle("open");
+      if (e.key.toLowerCase() === "r") triggerResetDemo();
+    });
+  }
+
+  async function init() {
+    bindEvents();
+    try {
+      const [pf, cat, st] = await Promise.all([
+        apiJson("/api/demo/preflight"),
+        apiJson("/api/demo/catalog"),
+        apiJson("/api/demo/state"),
+      ]);
+      state.catalog = cat;
+      updateHudAndHealth(st, pf);
+      renderCatalog();
+      selectCatalogCommand("hybrid_predictive_safety", false);
+    } catch (err) {
+      showToast(`Startup error: ${err.message}`, 4500);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+})();

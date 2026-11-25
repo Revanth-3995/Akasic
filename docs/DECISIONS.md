@@ -146,3 +146,12 @@ This document records all formal design decisions, alternatives considered, just
 
 - **Decision**: Implemented `ConventionalStack` (`akasic/demo/conventional.py`, `worker_proc.py`, `crash_worker.py`) using file-backed SQLite (`WAL` checkpointed on sync), two genuine child OS processes (`graph` and `vector`) bound to localhost ephemeral TCP sockets with length-prefixed `pickle` IPC, and authentic `os._exit(1)` child crash verification. Bypassed heavy top-level `akasic/__init__.py` imports in `worker_proc.py` via direct `distance.py` + `hnsw.py` module loading and added live TCP `reload` on reset so `POST /api/demo/reset` completes well under 10 seconds.
 - **Justification**: Gives every head-to-head latency, wire byte count, IPC hop count, and crash-orphan check genuine live measurements (`LIVE`) cleanly separated from optional RTT delay projections (`PROJECTION`).
+
+---
+
+## Decision D-013: Console Shell, Offline Dark/Light SVGs, Provenance Badges & Legacy Archival
+
+- **Decision**:
+  - Archived the prior dashboard cleanly into `web_legacy/` (served at `/legacy` temporarily until the final Identity Scrub Pass) and built the new product console (`web/design-system.css`, `web/styles.css`, `web/charts.js`, `web/index.html`, `web/app.js`).
+  - Enforced 100% offline compliance (zero CDN links, zero external fonts/images), native CSS-variable-driven SVGs (eliminating static white PNG charts), explicit provenance tags (`LIVE`, `CACHED`, `DESIGN`, `PROJECTION`), Presentation Mode (`>= 18px`), Quick Jump Palette (`Ctrl+K`), Guided Tours (`8-min` & `3-min`), Presenter Notes Drawer (`N`), and Reset (`R`).
+  - Stripped all student/course/institution identifiers from the new `web/` surface cleanly ahead of the final Identity Scrub Pass.

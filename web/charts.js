@@ -2,8 +2,26 @@
 (function (global) {
   "use strict";
 
+  const LIGHT_VARS = {
+    "--bg-canvas": "#f5f7fa",
+    "--bg-surface": "#ffffff",
+    "--bg-elevated": "#eef2f6",
+    "--border": "rgba(15, 23, 42, 0.12)",
+    "--border-strong": "rgba(15, 23, 42, 0.22)",
+    "--text-primary": "#0f172a",
+    "--text-secondary": "#475569",
+    "--text-muted": "#64748b",
+    "--accent": "#0284c7",
+    "--green": "#059669",
+    "--amber": "#d97706",
+  };
+
   function cssVar(name, fallback) {
     try {
+      const theme = document.documentElement.getAttribute("data-theme");
+      if (theme === "light" && LIGHT_VARS[name]) {
+        return LIGHT_VARS[name];
+      }
       const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
       return val || fallback;
     } catch (_) {
@@ -92,12 +110,13 @@
     const amber = cssVar("--amber", "#f59e0b");
     const accent = cssVar("--accent", "#38bdf8");
 
-    const pulseA = active ? `<circle r="4" fill="${green}"><animateMotion dur="0.9s" repeatCount="2" path="M 95 40 L 310 40"/></circle>` : "";
+    const dur = opts.slowMo ? "2.8s" : "0.85s";
+    const pulseA = active ? `<circle r="4.5" fill="${green}"><animateMotion dur="${dur}" repeatCount="2" path="M 123 45 L 180 45"/></circle><circle r="4.5" fill="${green}"><animateMotion dur="${dur}" repeatCount="2" path="M 395 45 L 455 45"/></circle>` : "";
     const pulseC1 = (active && hops >= 1)
-      ? `<circle r="4" fill="${amber}"><animateMotion dur="0.8s" repeatCount="2" path="M 110 112 L 245 112"/></circle>`
+      ? `<circle r="4.5" fill="${amber}"><animateMotion dur="${dur}" repeatCount="2" path="M 128 122 L 215 122"/></circle>`
       : "";
     const pulseC2 = (active && hops >= 2)
-      ? `<circle r="4" fill="#ef4444"><animateMotion dur="0.8s" begin="0.2s" repeatCount="2" path="M 335 112 L 470 112"/></circle>`
+      ? `<circle r="4.5" fill="#ef4444"><animateMotion dur="${dur}" begin="${opts.slowMo ? "0.9s" : "0.2s"}" repeatCount="2" path="M 345 122 L 430 122"/></circle>`
       : "";
 
     el.innerHTML = `
@@ -252,6 +271,60 @@
     el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="220">${svg}</svg>`;
   }
 
+  function renderLineChartSVG(el, cfg) {
+    if (!el) return;
+    const labels = cfg.labels || [];
+    const series = cfg.series || [];
+    const w = 520;
+    const h = 220;
+    const padL = 52;
+    const padR = 18;
+    const padT = 24;
+    const padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    let maxY = 0.001;
+    series.forEach((s) => s.values.forEach((v) => { if (Number(v) > maxY) maxY = Number(v); }));
+    maxY *= 1.15;
+
+    let svg = "";
+    for (let i = 0; i <= 4; i++) {
+      const yVal = (maxY * i) / 4;
+      const y = padT + plotH - (yVal / maxY) * plotH;
+      svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${cssVar("--border", "rgba(255,255,255,0.08)")}"/>`;
+      svg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="${cssVar("--text-muted", "#6c798a")}" font-size="9.5" font-family="monospace">${yVal >= 100 ? yVal.toFixed(0) : yVal.toFixed(1)}</text>`;
+    }
+
+    const stepX = plotW / Math.max(1, labels.length - 1);
+    series.forEach((s) => {
+      const pts = s.values.map((v, idx) => {
+        const x = padL + idx * stepX;
+        const y = padT + plotH - (Number(v) / maxY) * plotH;
+        return [x, y, Number(v)];
+      });
+      const poly = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      svg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.2" points="${poly}"/>`;
+      pts.forEach((p, idx) => {
+        svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.6" fill="${s.color}"><title>${esc(s.name)} @ ${esc(labels[idx])}: ${p[2]}</title></circle>`;
+      });
+    });
+
+    labels.forEach((lbl, idx) => {
+      const x = padL + idx * stepX;
+      svg += `<text x="${x.toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="${cssVar("--text-secondary", "#9aa7b8")}" font-size="9.5">${esc(lbl)}</text>`;
+    });
+
+    let lx = padL;
+    series.forEach((s) => {
+      svg += `<rect x="${lx}" y="6" width="10" height="8" rx="2" fill="${s.color}"/>`;
+      svg += `<text x="${lx + 14}" y="13" fill="${cssVar("--text-secondary", "#9aa7b8")}" font-size="10">${esc(s.name)}</text>`;
+      lx += 165;
+    });
+
+    el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="220">${svg}</svg>`;
+  }
+
   function renderRoadMapSVG(el, mapData, highlightPath, zoomState) {
     if (!el || !mapData) return;
     const nodes = mapData.road_nodes || [];
@@ -335,6 +408,7 @@
     renderPacketFlow,
     renderPlannerHeatmap,
     renderBarSeriesSVG,
+    renderLineChartSVG,
     renderRoadMapSVG,
   };
 })(window);

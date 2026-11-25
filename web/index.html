@@ -132,6 +132,11 @@
 
       <!-- Main View Viewport -->
       <main class="view-viewport">
+        <div id="globalErrorBanner" class="card" style="display:none;border-color:var(--red);background:var(--red-dim);margin-bottom:8px;padding:8px 12px;align-items:center;justify-content:space-between;">
+          <span id="globalErrorText" style="color:var(--red);font-weight:600;"></span>
+          <button id="btnDismissError" class="btn btn-sm">Dismiss</button>
+        </div>
+
         <!-- View 1: Command Studio (Demo Mode Primary) -->
         <section id="view-studio" class="view-section active">
           <div id="tourBanner" class="tour-bar">
@@ -174,6 +179,14 @@
                     <div id="studioCmdSub" style="font-size:11.5px;color:var(--text-muted);"></div>
                   </div>
                   <span id="studioCmdCat" class="prov-badge prov-cached">HYBRID</span>
+                </div>
+
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <span style="font-size:10.5px;color:var(--text-muted);font-weight:700;">REGIMES:</span>
+                  <button id="btnRegimeA" class="btn btn-sm" type="button">Regime A (~1%)</button>
+                  <button id="btnRegimeB" class="btn btn-sm" type="button">Regime B (~60%)</button>
+                  <button id="btnRegimeC" class="btn btn-sm" type="button">Regime C (GLS Trap)</button>
+                  <button id="btnFlagshipQuick" class="btn btn-sm" type="button">Flagship 3-Model</button>
                 </div>
 
                 <textarea id="studioSqlEditor" class="code-editor" rows="8" spellcheck="false" aria-label="Command Studio SQL Editor"></textarea>
@@ -272,12 +285,22 @@
 
         <section id="view-query" class="view-section">
           <div class="card">
-            <div class="card-header"><div class="card-title">Direct SQL/Cypher Query Console <span class="prov-badge prov-live">LIVE</span></div></div>
+            <div class="card-header">
+              <div class="card-title">Direct SQL/Cypher Query Console <span class="prov-badge prov-live">LIVE</span></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btnQcPresetRel" class="btn btn-sm" type="button">Relational EV Filter</button>
+                <button id="btnQcPresetGraph" class="btn btn-sm" type="button">CSR Shortest Path</button>
+                <button id="btnQcPresetHybrid" class="btn btn-sm" type="button">3-Model Safety</button>
+                <button id="btnQcPresetTables" class="btn btn-sm" type="button">SHOW TABLES</button>
+              </div>
+            </div>
             <textarea id="qcSqlInput" class="code-editor" rows="5">SELECT v.id, v.model, v.battery_soc, v.status FROM vehicles v WHERE v.battery_soc &lt; 0.20 AND v.status = 'available';</textarea>
-            <div style="display:flex;gap:8px;margin-top:8px;">
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
               <button id="btnQcRun" class="btn btn-primary">Run Query</button>
               <button id="btnQcExplain" class="btn">EXPLAIN ANALYZE</button>
+              <span id="qcHistoryNote" style="font-size:11px;color:var(--text-muted);margin-left:auto;"></span>
             </div>
+            <div id="qcHistoryBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
             <div id="qcResultsBox" style="margin-top:10px;"></div>
           </div>
         </section>

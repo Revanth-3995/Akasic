@@ -442,7 +442,14 @@ class ConventionalStack:
                 for nm in names:
                     cnt = self.sq.execute(f'SELECT COUNT(*) FROM "{nm}";').fetchone()[0]
                     rows_out.append({"table_name": nm, "row_count": cnt})
-                stages.append({"stage": "SQLite Catalog Query", "system": "SQLite", "ms": round((time.perf_counter() - t0) * 1000, 3), "detail": f"{len(names)} tables inspected (+ separate graph/vector stores)"})
+                stages.append({"stage": "SQLite Catalog Query", "system": "SQLite", "ms": round((time.perf_counter() - t0) * 1000, 3), "detail": f"{len(names)} relational tables"})
+                g_resp, g_bytes, g_ms = self.graph_worker.call({"op": "ping"})
+                wire_bytes_total += g_bytes
+                ipc_hops += 1
+                processes_crossed = 2
+                for g_nm, g_cnt in g_resp.get("graphs", {}).items():
+                    rows_out.append({"table_name": g_nm, "row_count": g_cnt})
+                stages.append({"stage": "Graph Worker Ping", "system": "Graph Worker", "ms": round(g_ms, 3), "detail": f"{len(g_resp.get('graphs', {}))} separate graph stores"})
 
             elif recipe == "explore_describe":
                 t0 = time.perf_counter()

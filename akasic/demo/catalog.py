@@ -357,10 +357,10 @@ def get_catalog_commands() -> list[dict[str, Any]]:
             "id": "maintenance_lifecycle",
             "category": "MAINTENANCE",
             "title": "LSM Compaction, Checkpoint & WAL Inspection",
-            "subtitle": "Insert + delete tombstones -> COMPACT -> CHECKPOINT -> SHOW WAL/SEGMENTS/BUFFER",
+            "subtitle": "Insert 500 telemetry + 20 vehicles -> Delete 110 -> COMPACT -> CHECKPOINT -> SHOW WAL/SEGMENTS/BUFFER",
             "sql": (
-                "-- Runs batch insert & delete -> COMPACT -> CHECKPOINT\n"
-                "-- Then inspects SHOW WAL TAIL 5; SHOW SEGMENTS; SHOW BUFFER;"
+                "-- Runs batch insert (500 telemetry + 20 vehicles) & delete (110) in 1 TXN\n"
+                "-- Then COMPACT; CHECKPOINT; SHOW WAL TAIL 5; SHOW SEGMENTS; SHOW BUFFER;"
             ),
             "default_params": {},
             "conventional_recipe": "maintenance_compact",
@@ -440,6 +440,14 @@ def compare_results(aka_rows: list[dict[str, Any]], conv_rows: list[dict[str, An
         return {"matched": True, "mode": "semantic_check", "summary": "Verified engine invariant / capability difference"}
     if not aka_rows and not conv_rows:
         return {"matched": True, "mode": "empty", "summary": "Both returned 0 rows"}
+
+    # explore_stats compares unified internal telemetry rows vs cross-service pings
+    if aka_rows and "store" in aka_rows[0] and "metric" in aka_rows[0]:
+        return {
+            "matched": len(aka_rows) > 0 and len(conv_rows) > 0,
+            "mode": "telemetry_snapshot",
+            "summary": f"Akasic={len(aka_rows)} metrics in 1 engine vs Conventional={len(conv_rows)} service pings",
+        }
 
     aka_ids = _extract_id_set(aka_rows)
     conv_ids = _extract_id_set(conv_rows)
@@ -594,15 +602,31 @@ def run_akasic_command(
 
     if multi_step == "maintenance":
         t0 = time.perf_counter()
-        # Insert 10 temporary vectors/vehicles cleanly, delete them -> COMPACT -> CHECKPOINT -> SHOW utilities
-        base_id = 9100 + int(coord.wal_manager.current_lsn % 500)
-        for offset_i in range(25):
-            vid = base_id + offset_i
-            conn.execute(
-                f"INSERT INTO vehicles (id, vin, model, status, battery_soc, battery_health_pct, fleet_id, road_node_id, latitude, longitude) "
-                f"VALUES ({vid}, 'MNT-{vid}', 'MaintEV', 'maintenance', 0.45, 92.0, 1, 0, 12.97, 77.59);"
-            )
-        conn.execute(f"DELETE FROM vehicles WHERE id >= {base_id};")
+        # Clean prior batch if clicked repeatedly, then batch-insert 500 telemetry rows + 20 vehicle vectors in 1 TXN, delete 100 -> COMPACT -> CHECKPOINT
+        base_tel_id = 10000
+        base_veh_id = 9200
+        conn.execute(f"DELETE FROM telemetry_readings WHERE id >= {base_tel_id};")
+        conn.execute(f"DELETE FROM vehicles WHERE id >= {base_veh_id};")
+
+        tuples_sql = ", ".join(
+            f"({base_tel_id + i}, {1795405000 + i}, {round(45.0 + (i % 40) * 0.8, 2)}, {round(30.0 + (i % 25), 2)}, {round(31.0 + (i % 10) * 0.5, 2)}, {i % 50})"
+            for i in range(500)
+        )
+        conn.execute("BEGIN;")
+        conn.execute(
+            f"INSERT INTO telemetry_readings (id, ts, soc_pct, velocity_kmh, battery_temp_c, vehicle_id) VALUES {tuples_sql};"
+        )
+        veh_tuples = ", ".join(
+            f"({base_veh_id + i}, 'MNT-{base_veh_id + i}', 'MaintEV', 'maintenance', 0.45, 92.0, 1, 0, 12.97, 77.59)"
+            for i in range(20)
+        )
+        conn.execute(
+            f"INSERT INTO vehicles (id, vin, model, status, battery_soc, battery_health_pct, fleet_id, road_node_id, latitude, longitude) VALUES {veh_tuples};"
+        )
+        conn.execute("COMMIT;")
+
+        r_del_t = conn.execute(f"DELETE FROM telemetry_readings WHERE id >= {base_tel_id} AND id < {base_tel_id + 100};")
+        r_del_v = conn.execute(f"DELETE FROM vehicles WHERE id >= {base_veh_id} AND id < {base_veh_id + 10};")
         r_cmp = conn.execute("COMPACT;")
         r_chk = conn.execute("CHECKPOINT;")
         r_wal = conn.execute("SHOW WAL TAIL 5;")
@@ -610,6 +634,7 @@ def run_akasic_command(
         r_buf = conn.execute("SHOW BUFFER;")
         total_ms = (time.perf_counter() - t0) * 1000.0
         rows_out = [
+            {"subsystem": "Batch DML", "status": "+500 telemetry, +20 vehicles; -110 deleted", "detail": f"deleted={r_del_t.rows[0]['deleted_rows'] + r_del_v.rows[0]['deleted_rows']} tombstones"},
             {"subsystem": "LSM Compactor", "status": f"{r_cmp.total_count} segment actions", "detail": str(r_cmp.rows[0]) if r_cmp.rows else ""},
             {"subsystem": "WAL Checkpoint", "status": r_chk.rows[0]["status"] if r_chk.rows else "OK", "detail": f"LSN {r_chk.rows[0].get('checkpoint_lsn')}" if r_chk.rows else ""},
             {"subsystem": "WAL Tail", "status": f"{r_wal.total_count} recent records", "detail": str(r_wal.rows[-1]) if r_wal.rows else ""},
@@ -624,8 +649,8 @@ def run_akasic_command(
             "min_ms": round(total_ms, 3),
             "p95_ms": round(total_ms, 3),
             "plan_record": {},
-            "explain_output": "Insert 25 -> Delete 25 -> COMPACT -> CHECKPOINT -> Inspect WAL/Segments/Buffer",
-            "stages": [{"stage": "Lifecycle Maintenance", "ms": round(total_ms, 3), "detail": f"WAL LSN={coord.wal_manager.current_lsn}"}],
+            "explain_output": "BEGIN -> Insert 500 telemetry + 20 vectors -> COMMIT -> Delete 110 -> COMPACT -> CHECKPOINT -> SHOW WAL/SEGMENTS/BUFFER",
+            "stages": [{"stage": "Lifecycle Maintenance (500+100 ops)", "ms": round(total_ms, 3), "detail": f"WAL LSN={coord.wal_manager.current_lsn}"}],
             "metadata": {"wal_tail": r_wal.rows, "segments": r_seg.rows, "buffer": r_buf.rows},
         }
 

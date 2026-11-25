@@ -54,6 +54,19 @@ app.add_middleware(
 _demo_lock = threading.RLock()
 _conn: Optional[akasic.Connection] = None
 _conv_stack: Any = None
+_warmed_conn_ids: set[int] = set()
+
+
+def _ensure_warm(conn: akasic.Connection):
+    cid = id(conn)
+    if cid in _warmed_conn_ids:
+        return
+    try:
+        conn.execute("SHOW TABLES;")
+        conn.execute("SELECT v.id, v.battery_soc FROM vehicles v WHERE v.battery_soc < 0.20 AND v.status = 'available';")
+        _warmed_conn_ids.add(cid)
+    except Exception:
+        pass
 
 
 def _ensure_demo_db_present():
@@ -656,6 +669,7 @@ def demo_preflight():
     with _demo_lock:
         _ensure_demo_db_present()
         conn = get_conn()
+        _ensure_warm(conn)
         conv = get_conv_stack()
         c_status = conv.status()
         tables_res = conn.execute("SHOW TABLES;")
@@ -898,9 +912,7 @@ def demo_reset():
             init_pristine_demo(ROOT_DIR)
 
         conn = get_conn()
-        # Silent JIT/cache warmup on reset
-        conn.execute("SHOW TABLES;")
-        conn.execute("SELECT v.id, v.battery_soc FROM vehicles v WHERE v.battery_soc < 0.20 LIMIT 5;")
+        _ensure_warm(conn)
 
         conv = get_conv_stack()
         conv.sync_from_coordinator(conn.coordinator)

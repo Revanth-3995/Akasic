@@ -139,3 +139,10 @@ This document records all formal design decisions, alternatives considered, just
   - Materialized a deterministic pristine database snapshot in `data/demo_pristine/` (`preset="demo"`, `random_seed=42`) via `scripts/init_pristine_demo.py` so `/api/demo/reset` restores clean state in under 10 seconds without mutating tests (`tests/test_server_api.py` isolated to `TemporaryDirectory`).
   - Froze the core storage/execution/planner modules after `demo-0`; subsequent orchestration and database connector features live strictly in `akasic/demo/`, `akasic/connectors/`, `scripts/`, and thin FastAPI routes.
 - **Justification**: Live demos and head-to-head database comparisons require every command result to match relational/graph/vector ground truth identically across cold reopens and crash-recovery resets.
+
+---
+
+## Decision D-012: Real Multi-Process Conventional Simulator & Fast-Reload Reset
+
+- **Decision**: Implemented `ConventionalStack` (`akasic/demo/conventional.py`, `worker_proc.py`, `crash_worker.py`) using file-backed SQLite (`WAL` checkpointed on sync), two genuine child OS processes (`graph` and `vector`) bound to localhost ephemeral TCP sockets with length-prefixed `pickle` IPC, and authentic `os._exit(1)` child crash verification. Bypassed heavy top-level `akasic/__init__.py` imports in `worker_proc.py` via direct `distance.py` + `hnsw.py` module loading and added live TCP `reload` on reset so `POST /api/demo/reset` completes well under 10 seconds.
+- **Justification**: Gives every head-to-head latency, wire byte count, IPC hop count, and crash-orphan check genuine live measurements (`LIVE`) cleanly separated from optional RTT delay projections (`PROJECTION`).

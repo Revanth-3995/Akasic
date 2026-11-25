@@ -56,13 +56,22 @@ def cmd_bench(quick: bool = True):
 
 def cmd_demo():
     print("=== Akasic-Hybrid Demo Server ===")
-    # Ensure demo data exists
     demo_db_path = ROOT_DIR / "data" / "demo_db"
-    if not demo_db_path.exists():
-        print("[INFO] Generating demo dataset...")
-        from akasic.datagen.ev_workload import generate_ev_workload
-        generate_ev_workload(preset="demo", output_dir=str(demo_db_path))
-    
+    pristine_path = ROOT_DIR / "data" / "demo_pristine"
+    if not (demo_db_path / "akasic.wal").exists() or not (pristine_path / "akasic.wal").exists():
+        print("[INFO] Generating pristine demo snapshot and warming kernels...")
+        from scripts.init_pristine_demo import init_pristine_demo
+        init_pristine_demo(ROOT_DIR)
+    else:
+        print("[INFO] Running silent preflight warmup...")
+        import akasic as _ak
+        c = _ak.connect(str(demo_db_path))
+        try:
+            c.execute("SHOW TABLES;")
+            c.execute("SELECT v.id, v.battery_soc FROM vehicles v WHERE v.battery_soc < 0.20 LIMIT 5;")
+        finally:
+            c.close()
+
     # Launch uvicorn server
     print("[INFO] Launching Akasic-Hybrid Interactive Web Dashboard...")
     print("URL: http://127.0.0.1:8000")

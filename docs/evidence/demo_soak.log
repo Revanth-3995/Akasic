@@ -1,0 +1,16 @@
+# Akasic-Hybrid Step 5 Demo Soak Test (10x Guided Tour + Crash + Reset)
+# Timestamp: 2026-11-25 19:04:15
+
+[PREFLIGHT] ready=True tour_steps=8 workers=PID 10816, 21764
+[ITER 01/10] 8/8 steps OK (2.77s)
+[ITER 02/10] 8/8 steps OK (27.94s) | crash+reset OK (4822.5ms)
+[ITER 03/10] 8/8 steps OK (2.67s)
+[ITER 04/10] 8/8 steps OK (26.38s) | crash+reset OK (4723.4ms)
+[ITER 05/10] 8/8 steps OK (2.62s)
+[ITER 06/10] 8/8 steps OK (26.77s) | crash+reset OK (4728.9ms)
+[ITER 07/10] 8/8 steps OK (2.79s)
+[ITER 08/10] 8/8 steps OK (25.99s) | crash+reset OK (4773.7ms)
+[ITER 09/10] 8/8 steps OK (2.71s)
+[ITER 10/10] 8/8 steps OK (26.45s) | crash+reset OK (4772.0ms)
+
+[PASS] Completed 80 tour steps across 10 runs + 5 real crash tests + 5 pristine resets in 147.10s (max reset=4822.5ms, avg reset=4764.1ms).

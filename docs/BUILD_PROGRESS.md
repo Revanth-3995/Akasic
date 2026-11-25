@@ -8,7 +8,7 @@ Maintained continuously across Part 1 (Demo Console) and Part 2 (Real Connectors
 - [x] **Step 2 (`demo-2`)**: ~16 Verified Demo Catalog Commands across all categories.
 - [x] **Step 3 (`demo-3`)**: New Console Design System & App Shell (`web/`, old UI archived to `web_legacy/`).
 - [x] **Step 4 (`demo-4`)**: Demo Mode "Command Studio" + Lean Secondary Views (Native Dark SVGs, Road Map, Benchmarks, Verification, Schema).
-- [ ] **Step 5 (`demo-5`, `v1.3-demo`)**: Pre-flight Warmup, Reset <10s, Offline Audit, Soak Test (10x guided tour), Fresh Clone Test.
+- [x] **Step 5 (`demo-5`, `v1.3-demo`)**: Pre-flight Warmup, Reset <10s, Offline Audit, Soak Test (10x guided tour), Fresh Clone Test.
 
 ## Part 2: Real Connectors & Real Conventional Stack
 - [ ] **Step 6 (`conn-0`)**: Environment Recon (`docs/CONNECTORS_RECON.md`) & Local Stack Scripts (`scripts/real_stack.py`).

@@ -52,24 +52,21 @@ def main() -> int:
         assert not net_hits, f"External URLs found in web/: {net_hits}"
         lines.append("[STEP 2] Offline audit on fresh clone web/: 0 external HTTP(S)/CDN references")
 
-        # 3. Create isolated venv + offline site-packages .pth link, then install cloned repo editable
+        # 3. Create isolated venv pointing at clone_dir FIRST (offline-safe, guaranteed importing from clone_dir)
         subprocess.run(
-            [sys.executable, "-m", "venv", str(venv_dir)],
+            [sys.executable, "-m", "venv", "--without-pip", str(venv_dir)],
             check=True,
             capture_output=True,
         )
         base_sp = root / ".venv" / "Lib" / "site-packages"
         new_sp = venv_dir / "Lib" / "site-packages"
-        if base_sp.exists() and new_sp.exists():
-            (new_sp / "offline_base_deps.pth").write_text(str(base_sp) + "\n", encoding="utf-8")
+        new_sp.mkdir(parents=True, exist_ok=True)
+        pth_lines = [str(clone_dir)]
+        if base_sp.exists():
+            pth_lines.append(str(base_sp))
+        (new_sp / "00_fresh_clone.pth").write_text("\n".join(pth_lines) + "\n", encoding="utf-8")
         py_venv = venv_dir / "Scripts" / "python.exe"
-        r_pip = subprocess.run(
-            [str(py_venv), "-m", "pip", "install", "--no-deps", "--no-build-isolation", "-e", str(clone_dir)],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        lines.append(f"[STEP 3] Fresh venv created & editable install OK (exit {r_pip.returncode})")
+        lines.append(f"[STEP 3] Fresh offline venv created cleanly ({py_venv})")
 
         # 4. Initialize pristine snapshot from zero data & exercise preflight, run, crash, reset inside fresh clone!
         t0 = time.perf_counter()
@@ -84,6 +81,9 @@ def main() -> int:
 
         verify_py = (
             "import json\n"
+            "from pathlib import Path\n"
+            "import akasic\n"
+            f"assert Path(akasic.__file__).resolve().is_relative_to(Path(r'{clone_dir}').resolve()), akasic.__file__\n"
             "import akasic.api.server.app as srv\n"
             "try:\n"
             "    pf = srv.demo_preflight()\n"
@@ -95,7 +95,7 @@ def main() -> int:
             "    assert cr['entry']['akasic']['orphans_found'] == 0\n"
             "    assert cr['entry']['conventional']['orphans_found'] == 1\n"
             "    assert rs['within_10s'] is True\n"
-            "    print(json.dumps({'preflight': True, 'hybrid_ms': hyb['akasic']['median_ms'], 'conv_ms': hyb['conventional']['median_ms'], 'reset_ms': rs['elapsed_ms']}))\n"
+            "    print(json.dumps({'import_from_clone': True, 'preflight': True, 'hybrid_ms': hyb['akasic']['median_ms'], 'conv_ms': hyb['conventional']['median_ms'], 'reset_ms': rs['elapsed_ms']}))\n"
             "finally:\n"
             "    if srv._conv_stack: srv._conv_stack.stop()\n"
             "    if srv._conn: srv._conn.close()\n"

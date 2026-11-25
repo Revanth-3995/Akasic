@@ -1,110 +1,45 @@
-# Akasic-Hybrid UI Audit & Baseline Assessment
+# Akasic-Hybrid UI Audit & Fake-Data Purge (Step 0.3 & R7)
 
-**Date:** 2026-11-23  
-**Auditor:** Autonomous Technical Lead  
-**Target:** RVCE DBMS Major Project (CD252IA) Final Viva Presentation Console  
-**Current Baseline Commit:** `08411c6` (Tag: `ui-0`)
+Audit of existing frontend files (`web/index.html`, `web/app.js`, `web/charts.js`) prior to the Step 3 console rebuild (`web_legacy/` archival and clean rebuild in `web/`).
 
 ---
 
-## 1. Executive Summary
+## 1. Hard-Coded / Simulated Measurements Found
 
-The current web dashboard served by FastAPI at `http://127.0.0.1:8000` is functionally operational and passes basic API smoke checks. However, from a user experience, aesthetic, and architectural standpoint, it presents as an early prototype or slide deck rather than a unified, mission-critical database management console (e.g., Linear, Vercel, Grafana). 
+Every hard-coded number below violates Rule R4 (all displayed numbers must carry a `LIVE`, `CACHED`, `DESIGN`, or `PROJECTION` provenance badge with zero hard-coded JS measurements):
 
-Crucially, it lacks a dedicated **Demo Studio** for the live professor viva, has fragmented information architecture, relies on static images for benchmark evidence, and lacks designed loading, empty, and error states.
-
----
-
-## 2. Current Architecture & Inventory
-
-### 2.1 File Structure
-```
-web/
-├── index.html        (327 lines, ~18.8 KB)
-├── styles.css        (426 lines, ~7.8 KB)
-└── app.js            (703 lines, ~23.3 KB)
-```
-
-### 2.2 Existing Tab Inventory (8 Flat Tabs)
-| Tab ID | Title | Purpose | Current Implementation Quality |
+| Location | Hard-Coded Content | Correct Replacement Source | Action |
 |---|---|---|---|
-| `tab-overview` | 1. Overview & Arch | Executive summary, 4 stat cards, architecture diagram | Basic stat tiles, static PNG image |
-| `tab-query-console` | 2. Query Console | Hybrid query editor, presets, results table | Functional, but results table is basic; EXPLAIN is unformatted JSON |
-| `tab-planner-lab` | 3. Planner Lab | "Unhappy Middle" cost model sliders & 2D canvas | Synthetic client-side formula; does not reflect empirical `rq1_alqp_comparison.csv` |
-| `tab-storage-lab` | 4. Storage Lab & LSM | MemTable progress, segments list, crash recovery button | Simulated segment array, basic DOM progress bar |
-| `tab-buffer-manager` | 5. Buffer Pool | 128-frame grid, clock hand advance button | Simulated client-side frames; separated from storage architecture |
-| `tab-fleet-map` | 6. EV Fleet Map | HTML5 Canvas map of Bengaluru EVs and chargers | Interactive click-to-reroute, but separated from main demo story |
-| `tab-benchmarks` | 7. Benchmarks | 6 static benchmark figures (RQ1-RQ5 + WCO) | Static PNGs only; no raw data, filterable cards, or honest caveats |
-| `tab-schema` | 8. Schema & 3NF Proofs | Static ER diagram PNG + 4 bullet points of 3NF | Static PNG and text; no interactive relational catalog browser |
-
-### 2.3 DOM Element ID Inventory
-Verified via `scripts/ui_static_checker.py` (35 elements):
-`brand-section`, `brand-titles`, `btnBufferSweep`, `btnExplainQuery`, `btnRunQuery`, `btnSimulateCrash`, `btnTriggerCompact`, `bufferFrameGrid`, `bufferHitRateBadge`, `crashStatusText`, `fleetCanvas`, `fleetEventLog`, `localSelectivityText`, `lsmSegmentsContainer`, `plannerCostCanvas`, `predictedStrategyBadge`, `presetQueries`, `queryInput`, `queryLatencyBadge`, `queryOutputJson`, `queryResultTable`, `sliderCacheSat`, `sliderGLS`, `sliderSigmaG`, `staticChoiceBadge`, `tab-benchmarks`, `tab-buffer-manager`, `tab-fleet-map`, `tab-overview`, `tab-planner-lab`, `tab-query-console`, `tab-schema`, `tab-storage-lab`, `valCacheSat`, `valGLS`, `valSigmaG`, `walLsnBadge`.
+| `web/index.html:247`, `L565`, `L1011`, `L1261` | `"0.74 ms"` pipeline / safety latency | Live stopwatch & stage timings from `POST /api/demo/run` | Purge; render live measured ms (`LIVE`) |
+| `web/index.html:335`, `web/app.js:763` | `"25.50 ms"`, `"39.2 QPS"`, `"26.81 ms"`, `"7,631 Bytes"` | Live run via `POST /api/demo/run` or cached `results/rq4_unified_vs_decoupled.json` fallback | Purge JS static maps; fetch live/cached with `LIVE`/`CACHED` badge |
+| `web/index.html:799,970`, `web/app.js:18-19` | `"95.6%"` / `buffer_hits: 9140`, `buffer_misses: 420` | `GET /api/demo/state` and `GET /api/stats/buffer` | Purge fake initial counters; load live HUD state |
+| `web/index.html:800,951`, `web/app.js:17,376` | `"LSN 1482"` | `GET /api/demo/state` (`wal_lsn`) | Purge; poll live LSN (`-` until connected) |
+| `web/index.html:1028` | `"Hardware: 8-Core Host • NVMe SSD"` | `results/system_hardware.json` (actual: `10 physical / 12 logical cores`, `15.73 GB RAM`, `Windows 11`) | Purge false `8-Core` label; show real `system_hardware.json` metadata (`CACHED`) |
+| `web/index.html:403,439,861,903`, `web/app.js:20,1361` | Static `"Strategy B"` initial pills & `simulateClientExecution()` fake EXPLAIN/table fallback | Real `/api/planner/simulate` + `POST /api/demo/run` + `POST /query`; show explicit error banner if offline | Delete `simulateClientExecution()` completely; never fabricate query output |
+| `web/charts.js:385-470` | Inline JS arrays mirroring `gap_alqp_ablation.json`, `rq2`, `rq3`, `rq4`, `rq5`, `ablation_wco` | `fetch("/results/<file>.json")` directly on Benchmarks load | Replace static arrays with live fetch from `/results/*` + recomputed captions (`CACHED`) |
+| `web/app.js:118` | `"while meeting user SLA"` | Verified target recall check against `results/rq5_declarative_recall.json` | Purge `"SLA"` and `"CI"` wording across UI |
 
 ---
 
-## 3. Critical Gaps & Required Upgrades
+## 2. Benchmark Claim Corrections (Recomputed from Raw `results/`)
 
-### 3.1 Missing "Demo Studio"
-- **Deficiency:** In tomorrow's viva, the student must show live proof across 9 distinct scenarios. Currently, the presenter must manually jump across disconnected tabs, explain synthetic math, and verbally narrate what happens under the hood.
-- **Required:** A full-screen **Demo Studio** with:
-  1. **Scene 1 (One Engine, 3 Models):** Visual execution pipeline with live AST parsing, relational filter, CSR traversal, and vector scoring.
-  2. **Scene 2 (Unified vs Decoupled Race):** Side-by-side live execution against local decoupled simulation baseline with IPC and serialization counters.
-  3. **Scene 3 (The Unhappy Middle):** Empirical regret curves showing why static 5% threshold fails at high GLS.
-  4. **Scene 4 (Declarative Recall):** Live `WITH RECALL r*` slider showing dynamic early termination and distance budget savings.
-  5. **Scene 5 (Ingestion & Compaction):** Streaming insert visualizer with segment merging and tombstone reclamation.
-  6. **Scene 6 (Crash & Recover):** Atomic WAL recovery with CRC32 verification and snapshot durability.
-  7. **Scene 7 (Predictive Safety Pipeline):** End-to-end multi-modal query execution on Bengaluru EV telemetry.
-  8. **Scene 8 (Correctness Audit):** Live micro-tests for WCO join equivalence, MVCC snapshot isolation, and BCNF normalization.
-  9. **Scene 9 (Free Command Bench):** Interactive terminal REPL with presets for live evaluation.
-  - Plus: **Presentation Mode** (hotkeys 1–9, arrow keys), **Auto-Play Tour**, and **Presenter Notes Drawer** with anticipated viva questions and answers.
-
-### 3.2 Information Architecture Flaws
-- **Deficiency:** Top horizontal tab navigation wastes vertical screen real estate, wraps awkwardly on smaller screens, and lacks clear cognitive hierarchy.
-- **Required:** Left navigation rail with collapsible icon+text layout grouped into 4 distinct workflows:
-  - **PRESENT:** Demo Studio, Architecture Overview
-  - **EXPLORE:** Query Console, Planner Lab, Storage Lab (with unified Buffer Pool frames), Fleet Map (with Predictive Safety)
-  - **EVIDENCE:** Benchmarks (RQ1–RQ5 with honest caveats and raw data), Verification (Gates, coverage, traceability)
-  - **REFERENCE:** Schema (Interactive table and relational graph browser)
-
-### 3.3 Visual & Design Deficiencies
-- **Deficiency:** Generic dark styling (`#0b0f19`) with flat borders, harsh contrast, inconsistent spacing, no typography hierarchy, and no light theme support.
-- **Required:** Modern engineering design system (`web/design-system.css`) inspired by Linear/Vercel/Grafana:
-  - Dark technical palette: `#0B0F14` canvas, `#11161D` card surface, `#171D26` raised borders, subtle 1px glow highlights.
-  - Semantic strategy colors: Strategy A (teal `#14b8a6`), Strategy B (indigo `#6366f1`), Strategy C (amber `#f59e0b`).
-  - Strict typography tokens with monospace tabular numbers for telemetry.
-  - Top status bar: project identity, live engine status dot, WAL LSN counter, buffer hit rate pill, active strategy badge, theme toggle, and `Ctrl+K` command palette shortcut.
-
-### 3.4 Missing States
-- **Deficiency:** Loading spinners, empty collection states, and error alerts are completely absent (`ui_static_checker.py` reported `NONE` for both loading and error indicators).
-- **Required:** Reusable UI components for Skeleton Loaders, Empty States with action triggers, and Error Banners with error recovery details.
+During audit against raw files in `results/`:
+- **RQ2 (`results/rq2_ecqo_microprobe.csv`)**: Median $q$-error across all 60 runs is **2.30** (mean $237.71$ due to zero-hit tails on small probe budget $m=8$, $m=16$; best $m=32$ mean is $3.02$). Any claim of `"q-error < 1.3"` is unsupported and MUST be removed.
+- **RQ1 (`results/rq1_alqp_comparison.csv` & `results/gap_alqp_ablation.json`)**: Across all 48 queries: static 5% rule median regret is `1.79x` (mean `3.78x`, p95 `3.60x`, max `94.97x`), full ALQP median regret is `1.34x` (mean `3.68x`, p95 `2.54x`, max `95.16x`), while cost-model-only ablation achieves median `1.10x` (mean `3.06x`, p95 `1.33x`). Do not claim ALQP "eliminates" all regret or universally outperforms its ablations; state honestly where probe overhead hurts vs where ALQP beats static cutoffs.
 
 ---
 
-## 4. API & Backend Route Mapping
+## 3. LaTeX Leaks & Visual Policy Violations
 
-| Frontend Need | Current Endpoint | Status | Notes |
-|---|---|---|---|
-| Engine Health & Stats | `GET /stats` | Live HTTP 200 | Returns memtable size, segments, WAL LSN |
-| Buffer Pool Frames | `GET /api/stats/buffer` | Live HTTP 200 | Returns pool size, frames, hit/miss stats |
-| Vector Index Stats | `GET /api/stats/vector` | Live HTTP 200 | Returns level distributions, vector counts |
-| Graph CSR Stats | `GET /api/stats/graph` | Live HTTP 200 | Returns node count, edge count, CSR size |
-| Relational Schema | `GET /schema` | Live HTTP 200 | Returns table names, columns, types |
-| Query Execution | `POST /v1/query`, `POST /query` | Live HTTP 200 | Accepts SQL / Cypher / Vector hybrid syntax |
-| Plan Telemetry | `POST /explain` | Live HTTP 200 | Accepts query, returns plan & micro-probe |
-| Compaction Trigger | `POST /compact` | Live HTTP 200 | Triggers segment merge and purge |
-| Checkpoint Trigger | `POST /checkpoint` | Live HTTP 200 | Flushes dirty pages, advances WAL checkpoint |
-| Scenario Data | `GET /api/scenarios/predictive_safety` | Live HTTP 200 | Returns EV points, charging stations, routes |
-| Static Benchmark Figures | `GET /docs/figures/{name}` | Live HTTP 200 | Mounted directly from project `docs/figures/` |
-| Raw Benchmark CSV/JSON | `GET /results/{name}` | Live HTTP 200 | Mounted directly from project `results/` |
+- `web/index.html` and `web/app.js`: checked `\\(` and `\\text` -> 0 remaining after earlier cleanup; ensure zero LaTeX leaks in rebuilt `web/`.
+- White PNG audit: ensure NO `<img src="...png">` diagrams remain on dark surfaces (Overview and Schema must use native dark-themed interactive SVG/DOM views).
 
 ---
 
-## 5. Implementation Roadmap
+## 4. Personal & Course Identifier Audit (R7 Scrub Target)
 
-- [x] **Step 0 (Tag `ui-0`):** Audit current UI, build static integrity checker, generate baseline audit log.
-- [ ] **Step 1 (Tag `ui-1`):** Design System (`web/design-system.css`), tokens, dark/light themes, dependency-free SVG chart module (`web/charts.js`).
-- [ ] **Step 2 (Tag `ui-2`):** App Shell & Information Architecture (left nav rail, top status bar, deep-link hash router, command palette).
-- [ ] **Step 3 (Tag `ui-3`):** Demo Studio (Scenes 1–9, presentation mode, auto-play, presenter notes drawer).
-- [ ] **Step 4 (Tag `ui-4`):** Redesign Explore, Evidence & Reference tabs (Query Console, Planner Lab, Storage Lab, Fleet Map, Benchmarks, Verification, Schema).
-- [ ] **Step 5 (Tag `ui-5`, `v1.2-ui`):** Static verification, performance audit, documentation updates (`docs/DEMO.md`, `README.md`).
+Grep hits found in `web/`:
+- `web/index.html:93`: `<strong>RVCE Dept. of CSE</strong> • CD252IA`
+- `web/index.html:94`: `Team: 1RV24CS227 • 208 • 226`
+- `web/app.js:4`: Header comment listing institution, course code, and team names.
+- *Action*: Rebuilt `web/` omits all personal, course, institution, roll number, and academic labels cleanly (footer displays only `Akasic-Hybrid` + version). Full-repo identity scrub runs cleanly in the final pass (`v1.5-clean`).

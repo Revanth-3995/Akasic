@@ -310,6 +310,100 @@ class RelationalTableStore:
             self.flush()
         return offset
 
+    def _release_keys(self, row: Dict[str, Any]):
+        """Remove row PK and UNIQUE keys from uniqueness sets upon delete/update."""
+        if self.table_def.primary_key:
+            pk_vals = [row.get(k) for k in self.table_def.primary_key]
+            pk_key = tuple(pk_vals) if len(pk_vals) > 1 else pk_vals[0]
+            self._pk_set.discard(pk_key)
+        for col_name, u_set in self._unique_sets.items():
+            val = row.get(col_name)
+            if val is not None:
+                u_set.discard(val)
+
+    def _mark_tombstone(self, offset: int, commit_ts: int) -> Optional[Dict[str, Any]]:
+        """Tombstone row at physical offset by setting end_ts = commit_ts."""
+        if offset >= self.memtable.start_offset:
+            idx = offset - self.memtable.start_offset
+            if 0 <= idx < len(self.memtable.rows) and self.memtable.end_ts_list[idx] == INF_TS:
+                old_row = dict(self.memtable.rows[idx])
+                self.memtable.end_ts_list[idx] = commit_ts
+                return old_row
+            return None
+
+        for rg in self.row_groups:
+            if rg.base_offset <= offset < rg.base_offset + rg.num_rows:
+                local_idx = offset - rg.base_offset
+                if rg.end_ts[local_idx] == INF_TS:
+                    old_row = {}
+                    for col_name, chunk in rg.columns.items():
+                        if chunk.null_bitmap is not None and chunk.null_bitmap[local_idx]:
+                            old_row[col_name] = None
+                        else:
+                            arr = chunk.get_decompressed_data()
+                            v = arr[local_idx]
+                            old_row[col_name] = v.item() if hasattr(v, "item") else v
+                    rg.end_ts[local_idx] = commit_ts
+                    return old_row
+                return None
+        return None
+
+    def delete_row(self, offset: int, commit_ts: int) -> bool:
+        """Delete an active row under MVCC by marking end_ts = commit_ts."""
+        old_row = self._mark_tombstone(offset, commit_ts)
+        if old_row is None:
+            return False
+        self._release_keys(old_row)
+        return True
+
+    def _restore_keys(self, row: Dict[str, Any]):
+        """Restore row PK and UNIQUE keys into uniqueness sets."""
+        if self.table_def.primary_key:
+            pk_vals = [row.get(k) for k in self.table_def.primary_key]
+            pk_key = tuple(pk_vals) if len(pk_vals) > 1 else pk_vals[0]
+            self._pk_set.add(pk_key)
+        for col_name, u_set in self._unique_sets.items():
+            val = row.get(col_name)
+            if val is not None:
+                u_set.add(val)
+
+    def update_row(self, offset: int, updates: Dict[str, Any], commit_ts: int) -> Optional[int]:
+        """Update an active row under MVCC (validate first, tombstone old version, append new version)."""
+        old_row = self.get_row_by_offset(offset)
+        if old_row is None:
+            return None
+        old_row_py = {k: (v.item() if hasattr(v, "item") else v) for k, v in old_row.items()}
+        new_row = dict(old_row_py)
+        new_row.update(updates)
+
+        self._release_keys(old_row_py)
+        try:
+            self._validate_row(new_row)
+        except Exception:
+            self._restore_keys(old_row_py)
+            raise
+
+        self._mark_tombstone(offset, commit_ts)
+        self._restore_keys(new_row)
+        new_offset = self.memtable.append(new_row, commit_ts=commit_ts)
+        self._total_rows += 1
+        if len(self.memtable.rows) >= self.row_group_size:
+            self.flush()
+        return new_offset
+
+    def active_row_count(self, snapshot_ts: int = INF_TS) -> int:
+        """Return count of currently visible rows at snapshot_ts."""
+        cnt = 0
+        for rg in self.row_groups:
+            cnt += int(np.count_nonzero(rg.is_visible(snapshot_ts)))
+        for b_ts, e_ts in zip(self.memtable.begin_ts_list, self.memtable.end_ts_list):
+            if snapshot_ts == INF_TS:
+                if e_ts == INF_TS:
+                    cnt += 1
+            elif b_ts <= snapshot_ts < e_ts:
+                cnt += 1
+        return cnt
+
     def flush(self):
         if len(self.memtable.rows) == 0:
             return

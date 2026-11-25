@@ -76,14 +76,14 @@ class PredictiveSafetyPipeline:
         veh_row = self.vehicle_store.get_row_by_offset(vehicle_offset)
         if not veh_row:
             return []
-        v_lat = float(veh_row.get("current_lat", 12.9716))
-        v_lon = float(veh_row.get("current_lon", 77.5946))
+        v_lat = float(veh_row.get("latitude", veh_row.get("current_lat", 12.9716)))
+        v_lon = float(veh_row.get("longitude", veh_row.get("current_lon", 77.5946)))
         float(veh_row.get("battery_soc", 0.15))
         breakdown["vehicle_lookup_ms"] = (time.perf_counter() - t_v0) * 1000.0
 
         # 2. Graph Traversal: Find reachable chargers within max_graph_hops
         t_g0 = time.perf_counter()
-        road_node_offset = int(veh_row.get("road_node_offset", vehicle_offset % max(self.road_graph.num_nodes, 1)))
+        road_node_offset = int(veh_row.get("road_node_id", veh_row.get("road_node_offset", vehicle_offset % max(self.road_graph.num_nodes, 1))))
         reachable_dict = bfs_k_hop(self.road_graph, delta=None, start_nodes=[road_node_offset], max_hops=max_graph_hops)
         reachable_set = set(reachable_dict.keys())
         breakdown["graph_traversal_ms"] = (time.perf_counter() - t_g0) * 1000.0

@@ -51,17 +51,21 @@ def test_predictive_safety_query_explain_and_execution_correctness():
             assert "v.id" in exec_res.columns or "id" in exec_res.columns
             assert "sim" in exec_res.columns
 
-            # 3. Verify against exact brute-force filtered scan
+            # 3. Verify against exact brute-force filtered scan + real CSR reachability
             veh_store = conn.coordinator.relational_stores["vehicles"]
             matching_offsets, _ = veh_store.scan(predicates=[("battery_soc", "<", 0.20, None)])
             matching_vids = {veh_store.get_row_by_offset(off)["id"] for off in matching_offsets}
+            can_csr = conn.coordinator.graph_csrs["CAN_REACH"]
 
             for row in exec_res.rows:
                 rid = row.get("v.id") if "v.id" in row else row.get("id")
                 assert rid in matching_vids, f"Row vehicle id {rid} must satisfy battery_soc < 0.20"
+                assert row.get("c.station_name") != "South Tech Hub", "Station name must come from charging_stations, not regions"
                 # Check that distance/sim is non-negative float
                 sim_val = float(row.get("sim", 0.0))
                 assert sim_val >= 0.0
+                # Confirm vehicle has at least one CAN_REACH edge
+                assert len(can_csr.out_neighbors(int(rid))) > 0
 
             # 4. Standard ASCII arrow '->'
             sql_ascii = sql_unicode.replace("→", "->")

@@ -65,13 +65,17 @@ def run_strategy_a_simd_prefilter(
     k: int = 10,
     metric: str = "cosine",
     snapshot_ts: int = INF_TS,
+    precomputed_valid_offsets: set[int] | None = None,
 ) -> StrategyResult:
     """
     Strategy A: Relational vectorized SIMD scan first -> bitset of valid IDs ->
     exact distance evaluation over survivors.
     """
     start_t = time.perf_counter()
-    matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
+    if precomputed_valid_offsets is not None:
+        matching_offsets = sorted(precomputed_valid_offsets)
+    else:
+        matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
 
     if len(matching_offsets) == 0:
         elapsed_ms = (time.perf_counter() - start_t) * 1000.0
@@ -128,6 +132,7 @@ def run_strategy_b_factorized_join(
     k: int = 10,
     ef_search: int = 50,
     snapshot_ts: int = INF_TS,
+    precomputed_valid_offsets: set[int] | None = None,
 ) -> StrategyResult:
     """
     Strategy B: Factorized Native Traversal-Join.
@@ -136,10 +141,14 @@ def run_strategy_b_factorized_join(
     start_t = time.perf_counter()
 
     # Pre-compute valid IDs into a set via SIP
-    matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
-    valid_set = set(matching_offsets)
+    if precomputed_valid_offsets is not None:
+        valid_set = set(precomputed_valid_offsets)
+    else:
+        matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
+        valid_set = set(matching_offsets)
 
     # Inline beam search
+    dist_before = sum(s.index.distance_computations for s in vector_tree.segments) + vector_tree.memtable.index.distance_computations
     results = vector_tree.search(
         query=query_vector,
         k=k,
@@ -149,8 +158,8 @@ def run_strategy_b_factorized_join(
     )
 
     elapsed_ms = (time.perf_counter() - start_t) * 1000.0
-    # Gather distance computation counts from HNSW indices
-    dist_comps = sum(s.index.distance_computations for s in vector_tree.segments) + vector_tree.memtable.index.distance_computations
+    dist_after = sum(s.index.distance_computations for s in vector_tree.segments) + vector_tree.memtable.index.distance_computations
+    dist_comps = max(0, dist_after - dist_before)
 
     return StrategyResult(
         strategy_code="B",
@@ -170,6 +179,7 @@ def run_strategy_c_adaptive_navigation(
     ef_search: int = 50,
     heuristic: str = "blind_two_hop",
     snapshot_ts: int = INF_TS,
+    precomputed_valid_offsets: set[int] | None = None,
 ) -> StrategyResult:
     """
     Strategy C: Adaptive Local Navigation for sparse/divergent local neighborhoods.
@@ -177,9 +187,13 @@ def run_strategy_c_adaptive_navigation(
     """
     start_t = time.perf_counter()
 
-    matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
-    valid_set = set(matching_offsets)
+    if precomputed_valid_offsets is not None:
+        valid_set = set(precomputed_valid_offsets)
+    else:
+        matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
+        valid_set = set(matching_offsets)
 
+    dist_before = sum(s.index.distance_computations for s in vector_tree.segments) + vector_tree.memtable.index.distance_computations
     results = vector_tree.search(
         query=query_vector,
         k=k,
@@ -189,7 +203,8 @@ def run_strategy_c_adaptive_navigation(
     )
 
     elapsed_ms = (time.perf_counter() - start_t) * 1000.0
-    dist_comps = sum(s.index.distance_computations for s in vector_tree.segments) + vector_tree.memtable.index.distance_computations
+    dist_after = sum(s.index.distance_computations for s in vector_tree.segments) + vector_tree.memtable.index.distance_computations
+    dist_comps = max(0, dist_after - dist_before)
 
     return StrategyResult(
         strategy_code="C",

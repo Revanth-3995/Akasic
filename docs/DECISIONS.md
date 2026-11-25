@@ -125,3 +125,17 @@ This document records all formal design decisions, alternatives considered, just
   - React/Vue/Tailwind with Vite: Rejected due to npm build overhead, CDN dependencies, and runtime weight.
   - Slide-only presentation: Rejected because the user requires a live, interactive database product console demonstrating real queries, WAL crash recovery, and engine telemetry.
 - **Justification**: A pure vanilla JS/CSS architecture is resilient, 100% offline-capable, lightning-fast (<50ms initial paint), and directly inspectable by university evaluators without opaque client-side bundle layers.
+
+---
+
+## Decision D-011: Step 0 Engine Verification Fixes, Pristine Demo Snapshot, and Frozen Core Boundary
+
+- **Decision**:
+  - Fixed genuine engine correctness gaps discovered by comparing SQL/Cypher results against independent brute-force Python checks (`tests/test_step0_bugfixes_and_catalog.py`):
+    1. Added utility & DDL/DML command execution (`SHOW TABLES`, `DESCRIBE`, `STATS`, `SHOW WAL TAIL`, `SHOW SEGMENTS`, `SHOW BUFFER`, `COMPACT`, `CHECKPOINT`, `UPDATE`, `DELETE`) and explicit `BEGIN` / `COMMIT` / `ROLLBACK` undo tracking.
+    2. Separated exact relational/graph/aggregate/Dijkstra queries (`Mode 1`) from vector/hybrid top-k search (`Mode 2`) so non-vector queries never run random vector truncation or drop `GROUP BY`.
+    3. Executed real `CSRGraph` / `EdgeDeltaBuffer` traversals during hybrid joins, indexed the target vector index explicitly (e.g., `incident_embeddings`, `report_embeddings`, `vehicle_embeddings`), wired `DeclarativeRecallPredictor.predict_initial_ef()`, and respected scalar predicates inside `JOIN ... ON` / `CROSS JOIN`.
+    4. Persisted `telemetry_readings` and semantic embeddings via the WAL cleanly, and synchronized MVCC `TransactionManager` clocks (`_current_ts`, `_next_txn_id`) past replayed WAL records on reopen so time-travel `AS OF SNAPSHOT` queries remain strictly monotonic across restarts.
+  - Materialized a deterministic pristine database snapshot in `data/demo_pristine/` (`preset="demo"`, `random_seed=42`) via `scripts/init_pristine_demo.py` so `/api/demo/reset` restores clean state in under 10 seconds without mutating tests (`tests/test_server_api.py` isolated to `TemporaryDirectory`).
+  - Froze the core storage/execution/planner modules after `demo-0`; subsequent orchestration and database connector features live strictly in `akasic/demo/`, `akasic/connectors/`, `scripts/`, and thin FastAPI routes.
+- **Justification**: Live demos and head-to-head database comparisons require every command result to match relational/graph/vector ground truth identically across cold reopens and crash-recovery resets.

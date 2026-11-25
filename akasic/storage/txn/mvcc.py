@@ -103,6 +103,14 @@ class TransactionManager:
                 txn.status = "ABORTED"
                 del self.active_transactions[txn.txn_id]
 
+    def advance_clocks(self, min_ts: int = 0, min_txn_id: int = 0):
+        """Advance monotonic clocks past recovered WAL state on database reopen."""
+        with self._lock:
+            if min_ts < 0x7FFFFFFFFFFFFFFF and min_ts > self._current_ts:
+                self._current_ts = int(min_ts)
+            if min_txn_id >= self._next_txn_id:
+                self._next_txn_id = int(min_txn_id) + 1
+
     def get_sys_transactions(self) -> list[dict[str, Any]]:
         """Return list of transactions for sys_transactions view."""
         with self._lock:

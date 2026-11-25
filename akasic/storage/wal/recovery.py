@@ -28,6 +28,8 @@ class RecoveryStats:
     aborted_txns: int
     records_replayed: int
     max_lsn: int
+    max_commit_ts: int = 0
+    max_txn_id: int = 0
 
 
 class RecoveryManager:
@@ -83,6 +85,18 @@ class RecoveryManager:
                         except IntegrityError:
                             # Idempotent replay: row already inserted or PK exists
                             pass
+                    elif rec.op_type == "UPDATE_REL":
+                        updates = rec.payload.get("updates", {})
+                        target_off = rec.payload.get("offset", offset)
+                        try:
+                            if store.update_row(target_off, updates, commit_ts=rec.commit_ts) is not None:
+                                replayed_count += 1
+                        except IntegrityError:
+                            pass
+                    elif rec.op_type == "DELETE_REL":
+                        target_off = rec.payload.get("offset", offset)
+                        if store.delete_row(target_off, commit_ts=rec.commit_ts):
+                            replayed_count += 1
             elif rec.store_tag == "GRAPH":
                 rel_name = rec.payload.get("rel_table") or (table_def.name if table_def else None)
                 delta = graph_deltas.get(rel_name) if rel_name else None
@@ -107,6 +121,8 @@ class RecoveryManager:
 
         all_txns = {r.txn_id for r in all_records if r.txn_id != 0}
         aborted_txns = len(all_txns - committed_txns)
+        max_commit_ts = max((r.commit_ts for r in all_records if r.commit_ts < 0x7FFFFFFFFFFFFFFF), default=0)
+        max_txn_id = max(all_txns, default=0)
 
         return RecoveryStats(
             records_scanned=len(all_records),
@@ -114,5 +130,7 @@ class RecoveryManager:
             aborted_txns=aborted_txns,
             records_replayed=replayed_count,
             max_lsn=max_lsn,
+            max_commit_ts=max_commit_ts,
+            max_txn_id=max_txn_id,
         )
 

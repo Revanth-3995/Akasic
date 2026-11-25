@@ -26,3 +26,7 @@ dist/
 .DS_Store
 Thumbs.db
 
+
+# Real DB connectors local config (never commit credentials) & stack binaries
+config/connections.local.json
+data/real_stack/

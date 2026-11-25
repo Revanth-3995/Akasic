@@ -155,3 +155,10 @@ This document records all formal design decisions, alternatives considered, just
   - Archived the prior dashboard cleanly into `web_legacy/` (served at `/legacy` temporarily until the final Identity Scrub Pass) and built the new product console (`web/design-system.css`, `web/styles.css`, `web/charts.js`, `web/index.html`, `web/app.js`).
   - Enforced 100% offline compliance (zero CDN links, zero external fonts/images), native CSS-variable-driven SVGs (eliminating static white PNG charts), explicit provenance tags (`LIVE`, `CACHED`, `DESIGN`, `PROJECTION`), Presentation Mode (`>= 18px`), Quick Jump Palette (`Ctrl+K`), Guided Tours (`8-min` & `3-min`), Presenter Notes Drawer (`N`), and Reset (`R`).
   - Stripped all student/course/institution identifiers from the new `web/` surface cleanly ahead of the final Identity Scrub Pass.
+
+---
+
+## Decision D-014: Self-Contained Portable Real Conventional Stack (PostgreSQL 17.4 + Neo4j 5.26 + Qdrant)
+
+- **Decision**: Rather than requiring OS-wide installers or Docker Desktop, `scripts/real_stack.py` installs and runs portable localhost-bound instances under git-ignored `data/real_stack/` on non-conflicting ports (`15432` PostgreSQL 17.4, `17687/17474` Neo4j 5.26.0 on portable Temurin JDK 21, `16333/16334` Qdrant), alongside `psycopg[binary]`, `neo4j`, and `qdrant-client` in `.venv`.
+- **Justification**: Requires zero administrator/UAC prompts, never collides with pre-existing DB ports (`5432`, `7687`, `6333`), keeps external Workspace Mode ports free for connecting user databases, and resets cleanly under one script.

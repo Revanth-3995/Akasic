@@ -11,7 +11,7 @@ Maintained continuously across Part 1 (Demo Console) and Part 2 (Real Connectors
 - [x] **Step 5 (`demo-5`, `v1.3-demo`)**: Pre-flight Warmup, Reset <10s, Offline Audit, Soak Test (10x guided tour), Fresh Clone Test.
 
 ## Part 2: Real Connectors & Real Conventional Stack
-- [ ] **Step 6 (`conn-0`)**: Environment Recon (`docs/CONNECTORS_RECON.md`) & Local Stack Scripts (`scripts/real_stack.py`).
+- [x] **Step 6 (`conn-0`)**: Environment Recon (`docs/CONNECTORS_RECON.md`) & Local Stack Scripts (`scripts/real_stack.py`).
 - [ ] **Step 7 (`conn-1`)**: Connector Framework (`akasic/connectors/` + `/api/connectors/*`).
 - [ ] **Step 8 (`conn-2`)**: Import Wizard into Unified Engine (`/api/import/*`).
 - [ ] **Step 9 (`conn-3`)**: Seed Real Stack (PostgreSQL + Neo4j + Vector DB).

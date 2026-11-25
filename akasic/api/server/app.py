@@ -586,7 +586,47 @@ class DemoRunRequest(BaseModel):
     reps: int = 1
     rtt_ms: float = 0.0
     run_conventional: bool = True
+    baseline_mode: str = "simulated"  # simulated | real | three_way | auto
     force_cached_fallback: bool = False
+
+
+class DemoCrashRequest(BaseModel):
+    mode: str = "simulated"  # simulated | real
+
+
+WORKSPACE_DIR = ROOT_DIR / "data" / "workspace_db"
+CONNECTIONS_CFG_PATH = ROOT_DIR / "config" / "connections.local.json"
+_ws_conn: Optional[akasic.Connection] = None
+_conn_mgr: Any = None
+_real_stack_exec: Any = None
+_last_import_job: Optional[Dict[str, Any]] = None
+
+
+def get_workspace_conn() -> akasic.Connection:
+    global _ws_conn
+    with _demo_lock:
+        if _ws_conn is None:
+            WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
+            _ws_conn = akasic.connect(WORKSPACE_DIR)
+        return _ws_conn
+
+
+def get_connector_mgr():
+    global _conn_mgr
+    with _demo_lock:
+        if _conn_mgr is None:
+            from akasic.connectors.base import ConnectorManager
+            _conn_mgr = ConnectorManager(CONNECTIONS_CFG_PATH)
+        return _conn_mgr
+
+
+def get_real_stack_exec():
+    global _real_stack_exec
+    with _demo_lock:
+        if _real_stack_exec is None:
+            from akasic.demo.real_stack_adapter import RealConventionalStack
+            _real_stack_exec = RealConventionalStack()
+        return _real_stack_exec
 
 
 def _load_hardware_info() -> Dict[str, Any]:
@@ -771,29 +811,52 @@ def demo_run(req: DemoRunRequest):
             }
             if req.run_conventional:
                 recipe = cmd_meta.get("conventional_recipe") if cmd_meta else None
-                if recipe:
-                    conv_lats: List[float] = []
-                    last_conv: Dict[str, Any] = {}
+                b_mode = (req.baseline_mode or "simulated").lower()
+                real_exec = get_real_stack_exec()
+                use_real_primary = (b_mode == "real") or (b_mode == "auto" and real_exec.is_ready())
+
+                def _run_stack(executor, is_real: bool):
+                    lats: List[float] = []
+                    last_res: Dict[str, Any] = {}
                     for _ in range(reps):
-                        last_conv = conv.execute_recipe(
-                            recipe=recipe,
-                            sql=req.sql or (cmd_meta or {}).get("sql", ""),
-                            params=merged_params,
-                            coord=conn.coordinator,
-                        )
-                        conv_lats.append(float(last_conv["measured_total_ms"]))
+                        if is_real:
+                            last_res = executor.execute_recipe(
+                                recipe=recipe,
+                                sql=req.sql or (cmd_meta or {}).get("sql", ""),
+                                params=merged_params,
+                            )
+                        else:
+                            last_res = executor.execute_recipe(
+                                recipe=recipe,
+                                sql=req.sql or (cmd_meta or {}).get("sql", ""),
+                                params=merged_params,
+                                coord=conn.coordinator,
+                            )
+                        lats.append(float(last_res["measured_total_ms"]))
                         if (time.perf_counter() - t_guard0) > 10.0:
                             break
-                    c_arr = np.asarray(conv_lats, dtype=np.float64)
-                    conv_out = {
-                        **last_conv,
+                    arr = np.asarray(lats, dtype=np.float64)
+                    return {
+                        **last_res,
                         "supported": True,
-                        "latencies_ms": [round(x, 3) for x in conv_lats],
-                        "median_ms": round(float(np.median(c_arr)), 3),
-                        "min_ms": round(float(np.min(c_arr)), 3),
-                        "p95_ms": round(float(np.percentile(c_arr, 95)), 3),
+                        "latencies_ms": [round(x, 3) for x in lats],
+                        "median_ms": round(float(np.median(arr)), 3),
+                        "min_ms": round(float(np.min(arr)), 3),
+                        "p95_ms": round(float(np.percentile(arr, 95)), 3),
                         "provenance": "LIVE",
                     }
+
+                real_out: Optional[Dict[str, Any]] = None
+                if recipe:
+                    if b_mode == "three_way":
+                        conv_out = _run_stack(conv, is_real=False)
+                        if real_exec.is_ready():
+                            real_out = _run_stack(real_exec, is_real=True)
+                    elif use_real_primary and real_exec.is_ready():
+                        conv_out = _run_stack(real_exec, is_real=True)
+                        real_out = conv_out
+                    else:
+                        conv_out = _run_stack(conv, is_real=False)
                 else:
                     # Ad-hoc custom SQL best-effort SQLite attempt
                     try:
@@ -851,6 +914,7 @@ def demo_run(req: DemoRunRequest):
                 "title": cmd_meta["title"] if cmd_meta else "Custom SQL/Cypher Query",
                 "sql": req.sql or (cmd_meta or {}).get("sql", ""),
                 "reps": reps,
+                "baseline_mode": req.baseline_mode,
                 "akasic": {
                     **aka,
                     "bytes_transferred": 0,
@@ -860,6 +924,7 @@ def demo_run(req: DemoRunRequest):
                     "provenance": "LIVE",
                 },
                 "conventional": conv_out,
+                "real_stack": real_out if recipe and req.run_conventional else None,
                 "projection": {
                     "enabled": rtt_ms > 0.0,
                     "rtt_ms": rtt_ms,
@@ -889,9 +954,15 @@ def demo_run(req: DemoRunRequest):
 
 
 @app.post("/api/demo/crash")
-def demo_crash():
+def demo_crash(req: Optional[DemoCrashRequest] = None):
     with _demo_lock:
         _ensure_demo_db_present()
+        mode = (req.mode if req else "simulated").lower()
+        if mode == "real":
+            rs = get_real_stack_exec()
+            if rs.is_ready():
+                entry = rs.run_real_crash_test(PRISTINE_DIR if PRISTINE_DIR.exists() else DB_DIR)
+                return {"status": "success", "entry": entry, "history": rs.crash_history}
         conv = get_conv_stack()
         entry = conv.run_real_crash_test(PRISTINE_DIR if PRISTINE_DIR.exists() else DB_DIR)
         return {
@@ -1001,6 +1072,168 @@ def evidence_summary():
         "results_files": results_files,
         "provenance": "CACHED",
     }
+
+
+class ConnectorUpsertRequest(BaseModel):
+    id: Optional[str] = None
+    kind: str
+    name: str
+    config: Dict[str, Any]
+
+
+class ImportRequest(BaseModel):
+    connector_id: str
+    selections: Dict[str, Any] = {}
+    batch_size: int = 500
+
+
+@app.get("/api/real_stack/status")
+def real_stack_status():
+    from scripts.real_stack import cmd_status
+    return cmd_status(verbose=False)
+
+
+@app.post("/api/real_stack/seed")
+def real_stack_seed():
+    with _demo_lock:
+        _ensure_demo_db_present()
+        from akasic.demo.real_stack_adapter import seed_real_stack_from_akasic
+        return seed_real_stack_from_akasic(PRISTINE_DIR if PRISTINE_DIR.exists() else DB_DIR)
+
+
+@app.get("/api/connectors")
+def list_connectors():
+    with _demo_lock:
+        mgr = get_connector_mgr()
+        rs = get_real_stack_exec()
+        return {
+            "profiles": mgr.list_safe(),
+            "real_stack_ready": rs.is_ready(),
+            "last_import_job": _last_import_job,
+        }
+
+
+@app.post("/api/connectors")
+def upsert_connector(req: ConnectorUpsertRequest):
+    with _demo_lock:
+        mgr = get_connector_mgr()
+        prof = mgr.upsert(kind=req.kind, name=req.name, config=req.config, conn_id=req.id)
+        return {"status": "saved", "profile": prof.safe_dict()}
+
+
+@app.delete("/api/connectors/{conn_id}")
+def delete_connector(conn_id: str):
+    with _demo_lock:
+        mgr = get_connector_mgr()
+        ok = mgr.delete(conn_id)
+        if not ok:
+            raise HTTPException(status_code=404, detail=f"Unknown connector id: {conn_id}")
+        return {"status": "deleted", "id": conn_id}
+
+
+@app.post("/api/connectors/{conn_id}/test")
+def test_connector(conn_id: str):
+    with _demo_lock:
+        from akasic.connectors.base import instantiate_connector
+        mgr = get_connector_mgr()
+        prof = mgr.get(conn_id)
+        if not prof:
+            raise HTTPException(status_code=404, detail=f"Unknown connector id: {conn_id}")
+        return instantiate_connector(prof).test_connection()
+
+
+@app.get("/api/connectors/{conn_id}/introspect")
+def introspect_connector(conn_id: str):
+    with _demo_lock:
+        from akasic.connectors.base import instantiate_connector
+        mgr = get_connector_mgr()
+        prof = mgr.get(conn_id)
+        if not prof:
+            raise HTTPException(status_code=404, detail=f"Unknown connector id: {conn_id}")
+        try:
+            return instantiate_connector(prof).introspect()
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/import/plan")
+def api_import_plan(req: ImportRequest):
+    with _demo_lock:
+        from akasic.connectors.importer import plan_import
+        mgr = get_connector_mgr()
+        prof = mgr.get(req.connector_id)
+        if not prof:
+            raise HTTPException(status_code=404, detail=f"Unknown connector id: {req.connector_id}")
+        try:
+            return plan_import(prof, req.selections, get_workspace_conn())
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/import/execute")
+def api_import_execute(req: ImportRequest):
+    global _last_import_job
+    with _demo_lock:
+        from akasic.connectors.importer import execute_import
+        mgr = get_connector_mgr()
+        prof = mgr.get(req.connector_id)
+        if not prof:
+            raise HTTPException(status_code=404, detail=f"Unknown connector id: {req.connector_id}")
+        try:
+            job = execute_import(prof, req.selections, get_workspace_conn(), batch_size=req.batch_size)
+            _last_import_job = job
+            return job
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/workspace/reset")
+def workspace_reset():
+    global _ws_conn
+    with _demo_lock:
+        if _ws_conn is not None:
+            try:
+                _ws_conn.close()
+            except Exception:
+                pass
+            _ws_conn = None
+        if WORKSPACE_DIR.exists():
+            shutil.rmtree(WORKSPACE_DIR)
+        WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
+        get_workspace_conn()
+        return {"status": "workspace_reset", "provenance": "LIVE"}
+
+
+@app.get("/api/workspace/schema")
+def workspace_schema():
+    with _demo_lock:
+        ws = get_workspace_conn()
+        tables_res = ws.execute("SHOW TABLES;")
+        return {
+            "catalog": ws.coordinator.catalog.to_dict(),
+            "tables": tables_res.rows,
+            "wal_lsn": ws.coordinator.wal_manager.current_lsn,
+            "provenance": "LIVE",
+        }
+
+
+@app.post("/api/workspace/query")
+def workspace_query(req: QueryRequest):
+    with _demo_lock:
+        ws = get_workspace_conn()
+        try:
+            res = ws.execute(req.sql, params=req.params)
+            return {
+                "status": "success",
+                "columns": res.columns,
+                "rows": res.rows,
+                "total_count": res.total_count,
+                "execution_time_ms": res.execution_time_ms,
+                "explain_output": res.explain_output,
+                "provenance": "LIVE",
+            }
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
 
 WEB_LEGACY_DIR = ROOT_DIR / "web_legacy"

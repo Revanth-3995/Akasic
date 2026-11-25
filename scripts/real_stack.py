@@ -236,29 +236,36 @@ def _save_pids(pids: dict[str, int]):
 def cmd_start(timeout_s: float = 45.0):
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
     pids = _load_pids()
-    detach_flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+    no_win = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    detach_flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | (no_win or getattr(subprocess, "DETACHED_PROCESS", 0))
 
     # 1. Start PostgreSQL (never capture_output on Windows pg_ctl or child postgres.exe keeps pipe open!)
     pg_bin = _pg_home() / "bin"
     if not _port_open(PG_PORT):
         pg_log = LOGS_DIR / "postgres.log"
-        subprocess.run(
-            [
-                str(pg_bin / "pg_ctl.exe"),
-                "-D",
-                str(PGDATA_DIR),
-                "-l",
-                str(pg_log),
-                "-o",
-                f"-p {PG_PORT} -h 127.0.0.1",
-                "start",
-            ],
-            check=True,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            creationflags=detach_flags,
-        )
+        stale_pid = PGDATA_DIR / "postmaster.pid"
+        if stale_pid.exists():
+            try:
+                stale_pid.unlink()
+            except Exception:
+                pass
+        with open(pg_log, "ab") as p_out:
+            pg_proc = subprocess.Popen(
+                [
+                    str(pg_bin / "postgres.exe"),
+                    "-D",
+                    str(PGDATA_DIR),
+                    "-p",
+                    str(PG_PORT),
+                    "-h",
+                    "127.0.0.1",
+                ],
+                stdin=subprocess.DEVNULL,
+                stdout=p_out,
+                stderr=p_out,
+                creationflags=detach_flags,
+            )
+            pids["postgres"] = pg_proc.pid
     for _ in range(30):
         if _port_open(PG_PORT):
             break
@@ -338,16 +345,16 @@ def cmd_start(timeout_s: float = 45.0):
 
 def cmd_stop():
     pids = _load_pids()
-    for name in ("qdrant", "neo4j"):
+    pg_bin = _pg_home() / "bin" / "pg_ctl.exe"
+    if pg_bin.exists() and (PGDATA_DIR / "postmaster.pid").exists():
+        subprocess.run([str(pg_bin), "-D", str(PGDATA_DIR), "-m", "fast", "stop"], capture_output=True)
+    for name in ("qdrant", "neo4j", "postgres"):
         pid = pids.get(name)
         if pid:
             try:
                 subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
             except Exception:
                 pass
-    pg_bin = _pg_home() / "bin" / "pg_ctl.exe"
-    if pg_bin.exists() and (PGDATA_DIR / "postmaster.pid").exists():
-        subprocess.run([str(pg_bin), "-D", str(PGDATA_DIR), "-m", "fast", "stop"], capture_output=True)
     _save_pids({})
     print("[OK] Stopped real conventional stack servers.")
 
@@ -419,9 +426,26 @@ def cmd_logs(lines_n: int = 30):
             print("(no log yet)")
 
 
+def cmd_serve():
+    """Start all 3 servers and stay alive as a supervisor loop (clean for daemon execution)."""
+    cmd_start()
+    print("[SERVE] All 3 real servers active. Supervisor holding process group.", flush=True)
+    try:
+        while True:
+            time.sleep(5.0)
+            if not (_port_open(PG_PORT) and _port_open(QDRANT_HTTP_PORT) and _port_open(NEO4J_BOLT_PORT)):
+                print("[SERVE] One of the real stack ports closed; restarting missing server(s)...", flush=True)
+                try:
+                    cmd_start()
+                except Exception as exc:
+                    print(f"[SERVE] Restart attempt error: {exc}", flush=True)
+    except KeyboardInterrupt:
+        cmd_stop()
+
+
 def main():
     ap = argparse.ArgumentParser(description="Manage local real conventional DB stack (PostgreSQL + Neo4j + Qdrant)")
-    ap.add_argument("action", choices=["install", "start", "stop", "status", "seed", "reset", "logs"])
+    ap.add_argument("action", choices=["install", "start", "serve", "stop", "status", "seed", "reset", "logs"])
     ap.add_argument("--lines", type=int, default=30)
     args = ap.parse_args()
 
@@ -429,6 +453,8 @@ def main():
         cmd_install()
     elif args.action == "start":
         cmd_start()
+    elif args.action == "serve":
+        cmd_serve()
     elif args.action == "stop":
         cmd_stop()
     elif args.action == "status":

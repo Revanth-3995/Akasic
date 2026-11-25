@@ -162,3 +162,10 @@ This document records all formal design decisions, alternatives considered, just
 
 - **Decision**: Rather than requiring OS-wide installers or Docker Desktop, `scripts/real_stack.py` installs and runs portable localhost-bound instances under git-ignored `data/real_stack/` on non-conflicting ports (`15432` PostgreSQL 17.4, `17687/17474` Neo4j 5.26.0 on portable Temurin JDK 21, `16333/16334` Qdrant), alongside `psycopg[binary]`, `neo4j`, and `qdrant-client` in `.venv`.
 - **Justification**: Requires zero administrator/UAC prompts, never collides with pre-existing DB ports (`5432`, `7687`, `6333`), keeps external Workspace Mode ports free for connecting user databases, and resets cleanly under one script.
+
+---
+
+## Decision D-015: Real Connector Drivers, Isolated Workspace Storage, and Three-Way Head-to-Head
+
+- **Decision**: Implemented `akasic/connectors/` (`PostgresConnector`, `Neo4jConnector`, `QdrantConnector`, `ConnectorManager`, `importer.py`) and `akasic/demo/real_stack_adapter.py`. Credentials are persisted exclusively in git-ignored `config/connections.local.json` with secret masking (`"********"`) in API responses. Imported external datasets live cleanly in `data/workspace_db/` (isolated from `data/demo_pristine/`), while `POST /api/demo/run` supports `baseline_mode = auto | simulated | real | three_way`.
+- **Justification**: Keeps Demo Mode deterministic and zero-config when external servers are stopped, while enabling genuine 3-way network benchmarking and real PostgreSQL partial-commit crash verification when running locally.

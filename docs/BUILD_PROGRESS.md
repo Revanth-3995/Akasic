@@ -12,10 +12,10 @@ Maintained continuously across Part 1 (Demo Console) and Part 2 (Real Connectors
 
 ## Part 2: Real Connectors & Real Conventional Stack
 - [x] **Step 6 (`conn-0`)**: Environment Recon (`docs/CONNECTORS_RECON.md`) & Local Stack Scripts (`scripts/real_stack.py`).
-- [ ] **Step 7 (`conn-1`)**: Connector Framework (`akasic/connectors/` + `/api/connectors/*`).
-- [ ] **Step 8 (`conn-2`)**: Import Wizard into Unified Engine (`/api/import/*`).
-- [ ] **Step 9 (`conn-3`)**: Seed Real Stack (PostgreSQL + Neo4j + Vector DB).
-- [ ] **Step 10 (`conn-4`)**: Real Recipes, Live Three-Way Head-to-Head, Real Crash Test.
+- [x] **Step 7 (`conn-1`)**: Connector Framework (`akasic/connectors/` + `/api/connectors/*`).
+- [x] **Step 8 (`conn-2`)**: Import Wizard into Unified Engine (`/api/import/*`).
+- [x] **Step 9 (`conn-3`)**: Seed Real Stack (PostgreSQL + Neo4j + Vector DB).
+- [x] **Step 10 (`conn-4`)**: Real Recipes, Live Three-Way Head-to-Head, Real Crash Test.
 - [ ] **Step 11 (`conn-5`)**: Workspace UI (Connections, Introspection, Import Wizard) + Demo Mode Real Toggle.
 - [ ] **Step 12 (`conn-6`, `v1.4-connectors`)**: Real Stack Soak, Real Stack Benchmark (`results/rq4_real_stack.*`), Final Docs (`DEMO.md`, `DEMO_QA.md`, `DEMO_RUNBOOK.md`, `CONNECTORS_SETUP.md`, `README.md`).
 

@@ -1,0 +1,6 @@
+command_id,category,reps,akasic_median_ms,akasic_p95_ms,simulated_median_ms,simulated_bytes,simulated_ipc_hops,real_pg_neo4j_qdrant_median_ms,real_pg_neo4j_qdrant_p95_ms,real_wire_bytes,real_ipc_hops,speedup_akasic_vs_real,speedup_akasic_vs_sim,sim_matched,real_matched
+rel_low_battery,RELATIONAL,7,4.973,6.13,0.184,0,0,45.704,141.647,2616,1,9.19,0.04,True,True
+graph_can_reach,GRAPH,7,6.876,7.334,0.725,257,1,87.345,109.867,1502,2,12.7,0.11,True,True
+graph_shortest_path,GRAPH,7,22.108,24.091,0.972,653,1,102.376,120.475,11439,2,4.63,0.04,True,True
+vector_semantic_reports,VECTOR,7,5.448,6.106,0.777,851,1,822.372,862.992,2274,2,150.95,0.14,True,True
+hybrid_predictive_safety,HYBRID,7,9.921,13.095,1.566,3950,2,881.633,909.769,2281,4,88.87,0.16,True,True

@@ -1,11 +1,7 @@
-# Akasic-Hybrid: Comprehensive Experimental Evaluation (RQ1 - RQ5 & Ablations)
+# Akasic-Hybrid: Comprehensive Experimental Evaluation (RQ1 - RQ5, Real Stack & Ablations)
 
-**Course**: Database Management Systems (CD252IA), RV College of Engineering, Bengaluru  
-**Department**: Computer Science & Engineering  
-**Project Title**: *Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads*  
-**Authors**: Revanth Vishnu Reddy C B (1RV24CS227), Punith A M (1RV24CS208), Revanasiddha Bagali (1RV24CS226)  
-**Date**: November 19, 2026  
-**Audited**: Full Rigorous Benchmark Pass (`results/`)  
+**Project**: *Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner*  
+**Suite**: Full Empirical Benchmark Pass (`results/`) & Live 3-Server Benchmark (`results/rq4_real_stack.json`)  
 
 ---
 
@@ -135,7 +131,23 @@ A probe budget of $m=32$ represents the Pareto frontier: mean $q$-error drops dr
 ![RQ4 Unified vs Decoupled](../figures/rq4_unified_vs_decoupled.png)
 
 #### Honest Architectural Finding
-When running in-process within a single Python runtime, SQLite's highly optimized C engine has negligible IPC overhead at small $N \le 2,000$, resulting in comparable latency. However, as candidate size reaches $N=3,000$, Akasic-Hybrid's unified traversal-join overtakes the decoupled pipeline (**$25.50\text{ ms}$ vs $26.81\text{ ms}$**), completely eliminating **7,631 Bytes** of candidate serialization per query. In real-world multi-server setups (e.g., PostgreSQL $\to$ Neo4j $\to$ Milvus over TCP sockets), this serialization and network transit accounts for an additional $15-50\text{ ms}$, which Akasic-Hybrid bypasses entirely.
+When running in-process within a single Python runtime, SQLite's highly optimized C engine has negligible IPC overhead at small $N \le 2,000$, resulting in comparable latency. However, as candidate size reaches $N=3,000$, Akasic-Hybrid's unified traversal-join overtakes the decoupled pipeline (**$25.50\text{ ms}$ vs $26.81\text{ ms}$**), completely eliminating **7,631 Bytes** of candidate serialization per query.
+
+### RQ4b: Live Three-Way Comparison with Real PostgreSQL 17.4 + Neo4j 5.26 + Qdrant 1.20 (`results/rq4_real_stack.csv`)
+Measured 7 repetitions per query (after 1 warmup) against live local servers (`127.0.0.1:15432` PostgreSQL 17.4, `bolt://127.0.0.1:17687` Neo4j 5.26.0, `127.0.0.1:16333` Qdrant 1.20.2) on the seeded `demo_pristine` dataset (`N=300` vehicles, `180` incident reports, `15` charging stations, `80` road nodes, `1,566` graph edges):
+
+| Command (`category`) | Akasic Median (ms) | Simulated Stack Median (ms) | Real PG+Neo4j+Qdrant Median (ms) | Real Wire Bytes | Real IPC Hops | Akasic vs Real Speedup | Exact Parity |
+|---|---:|---:|---:|---:|---:|---:|:---:|
+| `rel_low_battery` (RELATIONAL) | 4.973 | 0.184 | 45.704 | 2,616 B | 1 | **9.19x** | MATCH |
+| `graph_can_reach` (GRAPH) | 6.876 | 0.725 | 87.345 | 1,502 B | 2 | **12.70x** | MATCH |
+| `graph_shortest_path` (GRAPH) | 22.108 | 0.972 | 102.376 | 11,439 B | 2 | **4.63x** | MATCH |
+| `vector_semantic_reports` (VECTOR) | 5.448 | 0.777 | 822.372 | 2,274 B | 2 | **150.95x** | MATCH |
+| `hybrid_predictive_safety` (HYBRID) | 9.921 | 1.566 | 881.633 | 2,281 B | 4 | **88.87x** | MATCH |
+
+> [!NOTE]
+> **Measurement Caveats (100% Transparency)**:
+> 1. On pure small relational scans (`rel_low_battery`, `N=300`), the **in-process SQLite C engine (`0.184 ms`) is faster** than Akasic-Hybrid's Python query coordinator (`4.973 ms`), and in-memory loopback processes (`0.73–1.57 ms`) avoid per-request DB driver authentication/HTTP handshakes.
+> 2. `RealConventionalStack.execute_recipe` opens fresh `psycopg`, `GraphDatabase.driver`, and `QdrantClient` connections per execution (reflecting unpooled client orchestration across separate DB services on loopback TCP); Qdrant HTTP vector scoring + PG hydration adds ~822 ms unpooled, whereas Akasic executes all three models in-process with 0 wire bytes and 0 IPC hops (`9.921 ms` end-to-end on the 3-model flagship join).
 
 ---
 

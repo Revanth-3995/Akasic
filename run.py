@@ -4,6 +4,7 @@ Akasic-Hybrid Unified Runner Script
 Usage:
     python run.py setup
     python run.py demo
+    python run.py real-stack [install|start|serve|stop|status|seed|reset|logs]
     python run.py test
     python run.py bench [--quick | --full]
     python run.py verify
@@ -85,6 +86,12 @@ def cmd_verify():
     sys.exit(0 if success else 1)
 
 
+def cmd_real_stack(action: str, lines: int = 30):
+    print(f"=== Akasic-Hybrid Real Stack ({action}) ===")
+    res = run_cmd([PYTHON_EXE, "scripts/real_stack.py", action, "--lines", str(lines)], check=False)
+    sys.exit(res)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Akasic-Hybrid Control Script")
     subparsers = parser.add_subparsers(dest="command", help="Subcommand to run")
@@ -99,6 +106,10 @@ def main():
 
     subparsers.add_parser("verify", help="Run all verification gates and print status table")
 
+    rs_parser = subparsers.add_parser("real-stack", help="Manage local PostgreSQL + Neo4j + Qdrant servers")
+    rs_parser.add_argument("action", choices=["install", "start", "serve", "stop", "status", "seed", "reset", "logs"])
+    rs_parser.add_argument("--lines", type=int, default=30)
+
     args = parser.parse_args()
 
     if args.command == "setup":
@@ -111,6 +122,8 @@ def main():
         cmd_bench(quick=not args.full)
     elif args.command == "verify":
         cmd_verify()
+    elif args.command == "real-stack":
+        cmd_real_stack(args.action, args.lines)
     else:
         parser.print_help()
 

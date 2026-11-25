@@ -1,22 +1,7 @@
 # Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads
 
 [![Verification Status](https://img.shields.io/badge/Verification-ALL%20GATES%20PASSED-success.svg)](#verification)
-[![Course](https://img.shields.io/badge/Course-CD252IA%20DBMS-blue.svg)](#academic-context)
-[![Institution](https://img.shields.io/badge/Institution-RV%20College%20of%20Engineering-red.svg)](#academic-context)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
----
-
-## Academic Context
-
-- **Institution**: RV College of Engineering (RVCE), Bengaluru – 560059
-- **Department**: Department of Computer Science and Engineering
-- **Course**: Database Management Systems (CD252IA), B.Tech Major Project
-- **Student Team**:
-  - **Revanth Vishnu Reddy C B** (USN: `1RV24CS227`)
-  - **Punith A M** (USN: `1RV24CS208`)
-  - **Revanasiddha Bagali** (USN: `1RV24CS226`)
-- **Faculty Guide / Evaluator**: Dept. of CSE, RV College of Engineering
 
 ---
 
@@ -109,33 +94,35 @@ Akasic-Hybrid eliminates multi-engine boundaries by unifying Relational, Graph, 
 ### 4.2 Installation
 Clone repository and initialize environment:
 ```powershell
-# Clone repository
-git clone https://github.com/revanth-reddy/Akasic.git
+git clone https://github.com/<your-org>/Akasic.git
 cd Akasic
 
 # Create and activate virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# Install package in editable development mode
+# Install package and dependencies
 pip install -e .
 ```
 
 ### 4.3 Running the Unified Control Script (`run.py`)
 
-Akasic-Hybrid provides a single root CLI for all operations:
-
 ```powershell
-# 1. Run Comprehensive Verification Suite (All Definition-of-Done Gates)
+# 1. Verify all 9 engine subsystem gates
 python run.py verify
 
-# 2. Launch Interactive Web Console & Live Demo Studio
+# 2. Launch Interactive Web Console (Demo Mode + Workspace Mode)
 python run.py demo
 
-# 3. Execute Complete Test Suite (53+ Unit & Integration Tests)
+# 3. Manage optional local PostgreSQL 17.4 + Neo4j 5.26 + Qdrant 1.20 servers
+python run.py real-stack start
+python run.py real-stack status
+python run.py real-stack seed
+
+# 4. Execute Full Test Suite (73 unit & integration tests)
 python run.py test
 
-# 4. Run Benchmark Suite (RQ1 - RQ5 + Ablations)
+# 5. Run Benchmark Suite (RQ1 - RQ5 + Ablations)
 python run.py bench --quick
 ```
 
@@ -143,7 +130,7 @@ python run.py bench --quick
 
 ## 5. Unified Query Language Example
 
-Akasic-Hybrid natively executes multi-model queries. Below is the **Predictive-Safety & Emergency-Reroute Query**:
+Akasic-Hybrid natively executes multi-model queries in a single transaction:
 
 ```sql
 SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault_vector) AS sim
@@ -159,30 +146,21 @@ WITH RECALL 0.95;
 
 ---
 
-## 6. Web Management Console & Live Demo Studio
+## 6. Web Console: Demo Mode & Workspace Mode
 
-Akasic-Hybrid includes an offline-first, dependency-free database management console and presentation studio designed for university faculty evaluations and live production telemetry.
+Akasic-Hybrid includes a 100% offline, zero-CDN web console served at `http://127.0.0.1:8000` with two cleanly separated modes:
 
-### Key Console Capabilities:
-- **Linear/Grafana Aesthetic**: Dark technical engineering theme (`#0B0F14` base, `#11161D` surfaces, `#171E27` borders), system typography (`Inter`, `Segoe UI Variable`, `ui-monospace`), and tabular numbers.
-- **Left Navigation Rail**: 4 grouped workflows:
-  1. **PRESENT**: 1. Demo Studio (`#/demo`), 2. Overview & Architecture (`#/overview`)
-  2. **EXPLORE**: 3. Query Console (`#/query`), 4. Planner Lab (`#/planner`), 5. Storage & Buffer Lab (`#/storage`), 6. EV Fleet Map (`#/fleet`)
-  3. **EVIDENCE**: 7. Empirical Benchmarks (`#/benchmarks`), 8. Verification Gates (`#/verification`)
-  4. **REFERENCE**: 9. Schema & 3NF Proofs (`#/schema`)
-- **Persistent Top Status Bar**: Real-time WAL LSN (`LSN 1482`), 8KB page buffer pool hit rate (`95.6% HIT`), active ALQP physical strategy pill (`ALQP: STRATEGY B`), and database health status dot.
-- **9 Live Demo Scenes**:
-  - *Scene 1: One Engine, 3 Models* (interactive operator pipeline DAG with live execution).
-  - *Scene 2: Unified vs. Decoupled Race* (empirical benchmark RQ4 with candidate size selector and cross-store atomic rollback simulation).
-  - *Scene 3: The Unhappy Middle* (&sigma;_g &times; GLS regret curves and empirical CSV heatmap).
-  - *Scene 4: Declarative Recall* (interactive `WITH RECALL r*` slider with distance computation savings).
-  - *Scene 5: Ingestion & Compaction* (streaming insert simulator and geometric tombstone reclamation).
-  - *Scene 6: Crash & Recovery* (SIGKILL simulation with step-by-step CRC32 WAL replay).
-  - *Scene 7: Predictive Safety Mission* (Bengaluru operational map with 0.74 ms latency waterfall).
-  - *Scene 8: Why It Is Correct* (live soundness proofs for WCO join, MVCC snapshot isolation, and BCNF).
-  - *Scene 9: Free Command Bench* (interactive CLI emulator with presets).
-- **Keyboard Shortcuts**: `1` through `9` (direct tab switch), `P` (Presentation Mode full screen), `N` (Presenter Notes & Viva Q&A Drawer), `Ctrl+K` (Command Palette), `←` / `→` (Next/Prev Demo Scene).
-- **100% Offline & Zero-CDN**: Pure vanilla JS, CSS custom properties, and native SVG/Canvas charting with zero external font or script requests.
+- **Demo Mode (`Command Studio` + Interactive Labs)**:
+  - **17 Verified Catalog Commands** covering schema explore, relational predicates, CSR graph reachability & Dijkstra, vector search, 3-model hybrid joins, Unhappy Middle Regimes (`A`, `B`, `C`), declarative recall (`WITH RECALL r*`), atomic rollback, MVCC `AS OF` time travel, HNSW-LSM compaction, and `EXPLAIN ANALYZE`.
+  - **Three Baseline Modes**: compare Akasic-Hybrid against the local multi-process **Simulated Stack** (`SQLite + Graph TCP + Vector TCP`), the live **Real Stack** (`PostgreSQL 17.4 + Neo4j 5.26 + Qdrant 1.20`), or **3-Way Head-to-Head** simultaneously with Network RTT projections and exact result parity checks.
+  - **Live OS Crash Durability Test (`os._exit(1)`)**: kills child writers mid-transaction against both Akasic WAL and decoupled stores to inspect cross-store orphans vs atomic WAL rollback.
+  - **Visual Labs**: Overview & Architecture, Direct Query Console, ALQP 48-Regime Planner Lab, 8KB Buffer Pool & WAL Tail Storage Lab, Interactive EV Fleet Road Map, Empirical RQ1–RQ5 Dark SVG Charts, Verification Gates, and 3NF/BCNF Schema Catalog.
+  - **Shortcuts**: `P` (Presentation Mode `>=18px`), `R` (Reset DB `<10s`), `N` (Presenter Notes), `Ctrl+K` (Quick Jump).
+
+- **Workspace Mode (External Connectors & Import Wizard)**:
+  - Manage custom PostgreSQL, Neo4j, and Qdrant connection profiles (stored in git-ignored `config/connections.local.json` with secret masking).
+  - Run live **Test Connection** checks and **Schema Introspection** across remote tables, graph labels/relationships, and vector collections.
+  - Run **Dry-Run Import Plans** and **Batched WAL-Logged Imports** into an isolated `data/workspace_db/` instance with post-import count verification and Workspace SQL/Cypher querying.
 
 ---
 
@@ -218,8 +196,8 @@ Phase 9: Interactive Web Dashboard (8 Tabs)             | PASSED          |   0.
 - [docs/NORMALIZATION.md](docs/NORMALIZATION.md): Mathematical 3NF/BCNF audit across 23 database relations.
 - [docs/SCHEMA.md](docs/SCHEMA.md): Complete data dictionary and physical schema specifications.
 - [docs/QUERY_LANGUAGE.md](docs/QUERY_LANGUAGE.md): Grammar specification and 15+ example queries.
-- [docs/DEMO.md](docs/DEMO.md): 10-minute viva presentation script and faculty walkthrough cue track.
-- [docs/VIVA_QA.md](docs/VIVA_QA.md): 40+ rigorous viva technical questions and answers.
-- [docs/REPORT_DRAFT.md](docs/REPORT_DRAFT.md): Full BTech major project academic report draft.
-- [docs/SLIDES_OUTLINE.md](docs/SLIDES_OUTLINE.md): 15-slide deck outline.
+- [docs/DEMO.md](docs/DEMO.md): Live Demo & Workspace Console walkthrough script.
+- [docs/DEMO_QA.md](docs/DEMO_QA.md): Honest technical Q&A backed by measured benchmarks.
+- [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md): Operator launch, real-stack management, and recovery checklist.
+- [docs/CONNECTORS_SETUP.md](docs/CONNECTORS_SETUP.md): Local PostgreSQL + Neo4j + Qdrant connector setup & security guide.
 

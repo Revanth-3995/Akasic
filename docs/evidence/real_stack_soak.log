@@ -1,0 +1,18 @@
+=== Real-Stack 10x Guided Tour Soak ===
+Preflight ready=True, real_stack_ready=True
+Round 01/10: 8/8 3-way steps passed (12223.5 ms)
+Round 02/10: 8/8 3-way steps passed (11529.3 ms)
+Round 03/10: 8/8 3-way steps passed (11818.9 ms)
+Round 04/10: 8/8 3-way steps passed (11425.4 ms)
+Round 05/10: 8/8 3-way steps passed (11631.6 ms)
+Round 06/10: 8/8 3-way steps passed (12091.3 ms)
+Round 07/10: 8/8 3-way steps passed (11428.7 ms)
+Round 08/10: 8/8 3-way steps passed (11514.7 ms)
+Round 09/10: 8/8 3-way steps passed (11548.7 ms)
+Round 10/10: 8/8 3-way steps passed (11317.1 ms)
+Real crash 1/3: Akasic orphans=0, Real PG orphans=1 (no Neo4j/Qdrant)
+Real crash 2/3: Akasic orphans=0, Real PG orphans=1 (no Neo4j/Qdrant)
+Real crash 3/3: Akasic orphans=0, Real PG orphans=1 (no Neo4j/Qdrant)
+Demo reset: 3788.0 ms (<10000 ms OK)
+SUMMARY: total_steps=80, crashes=3, max_step_ms=1966.4, total_s=166.65
+STATUS: ALL REAL-STACK SOAK CHECKS GREEN

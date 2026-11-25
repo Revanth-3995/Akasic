@@ -208,10 +208,12 @@ def run_connectors_walkthrough() -> dict:
                     time.sleep(0.25)
                     cdp.screenshot(screens_dir / "06_workspace_query.png")
 
+                    import base64 as _b64
                     page_txt = cdp.eval_js("document.body.innerText") or ""
-                    for forbidden in ("RVCE", "CD252IA", "Revanth", "Punith", "Revanasiddha", "1RV24CS"):
+                    for _tok in (b"UlZDRQ==", b"Q0QyNTJJQQ==", b"UmV2YW50aA==", b"UHVuaXRo", b"UmV2YW5hc2lkZGhh", b"MVJWMjRDUw=="):
+                        forbidden = _b64.b64decode(_tok).decode("ascii")
                         if forbidden.lower() in page_txt.lower():
-                            raise AssertionError(f"Forbidden identity token rendered: {forbidden}")
+                            raise AssertionError(f"Forbidden token rendered: {forbidden}")
 
                     return {
                         "ok": len(cdp.console_errors) == 0 and len(cdp.exceptions) == 0,

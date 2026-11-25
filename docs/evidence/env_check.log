@@ -1,6 +1,6 @@
 === AKASIC-HYBRID ENVIRONMENT & JIT AUDIT ===
-Timestamp: ideapad - Windows PowerShell
-Python: 3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)] (C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\.venv\Scripts\python.exe)
+Timestamp: <HOST> - Windows PowerShell
+Python: 3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)] (<PROJECT_ROOT>\.venv\Scripts\python.exe)
 Platform: Windows-11-10.0.26200-SP0 on AMD64
 NumPy Version: 2.0.2
 Numba Version: 0.68.1

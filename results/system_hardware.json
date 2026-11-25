@@ -24,7 +24,7 @@
     "version": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
     "implementation": "CPython",
     "compiler": "MSC v.1940 64 bit (AMD64)",
-    "executable": "C:\\Users\\REVANTH VISHNU REDDY\\Desktop\\Akasic\\.venv\\Scripts\\python.exe"
+    "executable": "<PROJECT_ROOT>\\.venv\\Scripts\\python.exe"
   },
   "akasic_engine": {
     "page_size_bytes": 8192,

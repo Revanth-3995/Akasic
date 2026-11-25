@@ -1,6 +1,6 @@
 # Akasic-Hybrid: Database Schema & Physical Data Dictionary
 
-**Course**: Database Management Systems (CD252IA), RV College of Engineering, Bengaluru  
+**Course**: Database Systems Engineering  
 **Application Domain**: Spatial-Temporal Electric Vehicle (EV) Fleet & Smart-Grid Cyber-Physical Infrastructure  
 **Normalization Compliance**: 3NF & BCNF Verified (Zero Anomalies, Zero Functional Dependency Violations)  
 

@@ -1,8 +1,8 @@
 ============================= test session starts =============================
-platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\.venv\Scripts\python.exe
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- <PROJECT_ROOT>\.venv\Scripts\python.exe
 cachedir: .pytest_cache
 hypothesis profile 'default'
-rootdir: C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic
+rootdir: <PROJECT_ROOT>
 configfile: pyproject.toml
 plugins: anyio-4.16.0, hypothesis-6.170.15, cov-7.1.0
 collecting ... collected 53 items
@@ -63,4 +63,4 @@ tests/test_wco_join.py::test_find_triangles_property PASSED              [100%]
 
 ============================= 53 passed in 11.29s =============================
 === Akasic-Hybrid Test Suite ===
-[RUN] C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\.venv\Scripts\python.exe -m pytest tests -v -m not slow
+[RUN] <PROJECT_ROOT>\.venv\Scripts\python.exe -m pytest tests -v -m not slow

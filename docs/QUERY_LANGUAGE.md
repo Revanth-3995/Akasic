@@ -1,6 +1,6 @@
 # Akasic-Hybrid: Unified SQL/Cypher Query Language Reference
 
-**Course**: Database Management Systems (CD252IA), RV College of Engineering, Bengaluru  
+**Course**: Database Systems Engineering  
 **Grammar**: Unified Relational-Graph-Vector SQL/Cypher Extension  
 
 ---

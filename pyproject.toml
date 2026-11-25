@@ -9,9 +9,7 @@ description = "Native Spatial-Temporal Vector-Relational-Graph Engine with an Ad
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
-    { name = "Revanth Vishnu Reddy C B", email = "1RV24CS227@rvce.edu.in" },
-    { name = "Punith A M", email = "1RV24CS208@rvce.edu.in" },
-    { name = "Revanasiddha Bagali", email = "1RV24CS226@rvce.edu.in" }
+    { name = "Akasic-Hybrid Maintainers" }
 ]
 dependencies = [
     "numpy>=1.26.0,<2.1.0",

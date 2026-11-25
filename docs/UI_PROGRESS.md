@@ -1,8 +1,8 @@
 # Akasic-Hybrid UI Progress & Release Tracker
 
 **Project:** Akasic-Hybrid DBMS Console & Live Demo Studio  
-**Course:** CD252IA (Database Management Systems), RV College of Engineering  
-**Authors:** Revanth Vishnu Reddy C B (1RV24CS227), Punith A M (1RV24CS208), Revanasiddha Bagali (1RV24CS226)  
+**Course:** Database Systems Engineering  
+**Authors:** Contributor 1, Contributor 2, Contributor 3  
 **Last Updated:** 2026-11-23  
 
 ---

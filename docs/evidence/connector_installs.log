@@ -1,74 +1,147 @@
-Collecting neo4j
-  Downloading neo4j-6.4.1-py3-none-any.whl.metadata (5.5 kB)
-Collecting qdrant-client
-  Downloading qdrant_client-1.20.0-py3-none-any.whl.metadata (11 kB)
-Collecting psycopg[binary]
-  Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
-Requirement already satisfied: typing-extensions>=4.6 in .\.venv\Lib\site-packages (from psycopg[binary]) (4.16.0)
-Requirement already satisfied: tzdata in .\.venv\Lib\site-packages (from psycopg[binary]) (2026.6)
-Collecting psycopg-binary==3.3.9 (from psycopg[binary])
-  Downloading psycopg_binary-3.3.9-cp312-cp312-win_amd64.whl.metadata (2.8 kB)
-Collecting pytz (from neo4j)
-  Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
-Collecting grpcio>=1.41.0 (from qdrant-client)
-  Downloading grpcio-1.85.4-cp312-cp312-win_amd64.whl.metadata (3.9 kB)
-Collecting httpx>=0.20.0 (from httpx[http2]>=0.20.0->qdrant-client)
-  Using cached httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
-Requirement already satisfied: numpy>=1.26 in .\.venv\Lib\site-packages (from qdrant-client) (2.0.2)
-Collecting portalocker<5.0,>=2.7.0 (from qdrant-client)
-  Downloading portalocker-4.4.2-py3-none-any.whl.metadata (10 kB)
-Collecting protobuf>=3.20.0 (from qdrant-client)
-  Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl.metadata (595 bytes)
-Requirement already satisfied: pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8 in .\.venv\Lib\site-packages (from qdrant-client) (2.14.3)
-Collecting urllib3<3,>=1.26.14 (from qdrant-client)
-  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
-Requirement already satisfied: anyio in .\.venv\Lib\site-packages (from httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client) (4.16.0)
-Collecting certifi (from httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client)
-  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
-Collecting httpcore==1.* (from httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client)
-  Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
-Requirement already satisfied: idna in .\.venv\Lib\site-packages (from httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client) (3.20)
-Requirement already satisfied: h11>=0.16 in .\.venv\Lib\site-packages (from httpcore==1.*->httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client) (0.16.0)
-Collecting h2<5,>=3 (from httpx[http2]>=0.20.0->qdrant-client)
-  Downloading h2-4.4.1-py3-none-any.whl.metadata (3.8 kB)
-Collecting hyperframe<7,>=6.1 (from h2<5,>=3->httpx[http2]>=0.20.0->qdrant-client)
-  Using cached hyperframe-6.1.0-py3-none-any.whl.metadata (4.3 kB)
-Collecting hpack<5,>=4.2 (from h2<5,>=3->httpx[http2]>=0.20.0->qdrant-client)
-  Downloading hpack-4.2.0-py3-none-any.whl.metadata (3.3 kB)
-Requirement already satisfied: annotated-types>=0.6.0 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8->qdrant-client) (0.8.0)
-Requirement already satisfied: pydantic-core==2.50.4 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8->qdrant-client) (2.50.4)
-Requirement already satisfied: typing-inspection>=0.4.4 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8->qdrant-client) (0.4.5)
-Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
-Downloading psycopg_binary-3.3.9-cp312-cp312-win_amd64.whl (2.9 MB)
-   ---------------------------------------- 2.9/2.9 MB 5.6 MB/s  0:00:00
-Downloading neo4j-6.4.1-py3-none-any.whl (390 kB)
-Downloading qdrant_client-1.20.0-py3-none-any.whl (471 kB)
-Downloading portalocker-4.4.2-py3-none-any.whl (129 kB)
-Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
-Downloading grpcio-1.85.4-cp312-cp312-win_amd64.whl (5.6 MB)
-   ---------------------------------------- 5.6/5.6 MB 4.8 MB/s  0:00:01
-Using cached httpx-0.28.1-py3-none-any.whl (73 kB)
-Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
-Downloading h2-4.4.1-py3-none-any.whl (62 kB)
-Downloading hpack-4.2.0-py3-none-any.whl (34 kB)
-Using cached hyperframe-6.1.0-py3-none-any.whl (13 kB)
-Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)
-Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
-Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
-Installing collected packages: pytz, urllib3, psycopg-binary, psycopg, protobuf, portalocker, neo4j, hyperframe, hpack, grpcio, certifi, httpcore, h2, httpx, qdrant-client
-
-Successfully installed certifi-2026.11.20 grpcio-1.85.4 h2-4.4.1 hpack-4.2.0 httpcore-1.0.9 httpx-0.28.1 hyperframe-6.1.0 neo4j-6.4.1 portalocker-4.4.2 protobuf-7.36.2 psycopg-3.3.9 psycopg-binary-3.3.9 pytz-2026.6 qdrant-client-1.20.0 urllib3-2.8.0
+Collecting neo4j
+
+  Downloading neo4j-6.4.1-py3-none-any.whl.metadata (5.5 kB)
+
+Collecting qdrant-client
+
+  Downloading qdrant_client-1.20.0-py3-none-any.whl.metadata (11 kB)
+
+Collecting psycopg[binary]
+
+  Downloading psycopg-3.3.9-py3-none-any.whl.metadata (4.4 kB)
+
+Requirement already satisfied: typing-extensions>=4.6 in .\.venv\Lib\site-packages (from psycopg[binary]) (4.16.0)
+
+Requirement already satisfied: tzdata in .\.venv\Lib\site-packages (from psycopg[binary]) (2026.6)
+
+Collecting psycopg-binary==3.3.9 (from psycopg[binary])
+
+  Downloading psycopg_binary-3.3.9-cp312-cp312-win_amd64.whl.metadata (2.8 kB)
+
+Collecting pytz (from neo4j)
+
+  Downloading pytz-2026.6-py2.py3-none-any.whl.metadata (22 kB)
+
+Collecting grpcio>=1.41.0 (from qdrant-client)
+
+  Downloading grpcio-1.85.4-cp312-cp312-win_amd64.whl.metadata (3.9 kB)
+
+Collecting httpx>=0.20.0 (from httpx[http2]>=0.20.0->qdrant-client)
+
+  Using cached httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+
+Requirement already satisfied: numpy>=1.26 in .\.venv\Lib\site-packages (from qdrant-client) (2.0.2)
+
+Collecting portalocker<5.0,>=2.7.0 (from qdrant-client)
+
+  Downloading portalocker-4.4.2-py3-none-any.whl.metadata (10 kB)
+
+Collecting protobuf>=3.20.0 (from qdrant-client)
+
+  Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl.metadata (595 bytes)
+
+Requirement already satisfied: pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8 in .\.venv\Lib\site-packages (from qdrant-client) (2.14.3)
+
+Collecting urllib3<3,>=1.26.14 (from qdrant-client)
+
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+
+Requirement already satisfied: anyio in .\.venv\Lib\site-packages (from httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client) (4.16.0)
+
+Collecting certifi (from httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client)
+
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+
+Collecting httpcore==1.* (from httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client)
+
+  Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+
+Requirement already satisfied: idna in .\.venv\Lib\site-packages (from httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client) (3.20)
+
+Requirement already satisfied: h11>=0.16 in .\.venv\Lib\site-packages (from httpcore==1.*->httpx>=0.20.0->httpx[http2]>=0.20.0->qdrant-client) (0.16.0)
+
+Collecting h2<5,>=3 (from httpx[http2]>=0.20.0->qdrant-client)
+
+  Downloading h2-4.4.1-py3-none-any.whl.metadata (3.8 kB)
+
+Collecting hyperframe<7,>=6.1 (from h2<5,>=3->httpx[http2]>=0.20.0->qdrant-client)
+
+  Using cached hyperframe-6.1.0-py3-none-any.whl.metadata (4.3 kB)
+
+Collecting hpack<5,>=4.2 (from h2<5,>=3->httpx[http2]>=0.20.0->qdrant-client)
+
+  Downloading hpack-4.2.0-py3-none-any.whl.metadata (3.3 kB)
+
+Requirement already satisfied: annotated-types>=0.6.0 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8->qdrant-client) (0.8.0)
+
+Requirement already satisfied: pydantic-core==2.50.4 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8->qdrant-client) (2.50.4)
+
+Requirement already satisfied: typing-inspection>=0.4.4 in .\.venv\Lib\site-packages (from pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8->qdrant-client) (0.4.5)
+
+Downloading psycopg-3.3.9-py3-none-any.whl (219 kB)
+
+Downloading psycopg_binary-3.3.9-cp312-cp312-win_amd64.whl (2.9 MB)
+
+   ---------------------------------------- 2.9/2.9 MB 5.6 MB/s  0:00:00
+
+Downloading neo4j-6.4.1-py3-none-any.whl (390 kB)
+
+Downloading qdrant_client-1.20.0-py3-none-any.whl (471 kB)
+
+Downloading portalocker-4.4.2-py3-none-any.whl (129 kB)
+
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+
+Downloading grpcio-1.85.4-cp312-cp312-win_amd64.whl (5.6 MB)
+
+   ---------------------------------------- 5.6/5.6 MB 4.8 MB/s  0:00:01
+
+Using cached httpx-0.28.1-py3-none-any.whl (73 kB)
+
+Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+
+Downloading h2-4.4.1-py3-none-any.whl (62 kB)
+
+Downloading hpack-4.2.0-py3-none-any.whl (34 kB)
+
+Using cached hyperframe-6.1.0-py3-none-any.whl (13 kB)
+
+Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)
+
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+
+Downloading pytz-2026.6-py2.py3-none-any.whl (506 kB)
+
+Installing collected packages: pytz, urllib3, psycopg-binary, psycopg, protobuf, portalocker, neo4j, hyperframe, hpack, grpcio, certifi, httpcore, h2, httpx, qdrant-client
+
+
+
+Successfully installed certifi-2026.11.20 grpcio-1.85.4 h2-4.4.1 hpack-4.2.0 httpcore-1.0.9 httpx-0.28.1 hyperframe-6.1.0 neo4j-6.4.1 portalocker-4.4.2 protobuf-7.36.2 psycopg-3.3.9 psycopg-binary-3.3.9 pytz-2026.6 qdrant-client-1.20.0 urllib3-2.8.0
+
 ㉛㈰ⴶㄱ㈭‵㤱ㄺ㨶㠱⁝潄湷潬摡湩⁧瑨灴㩳⼯敧⹴湥整灲楲敳扤挮浯瀯獯杴敲煳⽬潰瑳牧獥汱ㄭ⸷ⴴⴱ楷摮睯⵳㙸ⴴ楢慮楲獥種灩ⴠ‾潰瑳牧獥汱ㄭ⸷ⴴⴱ楷摮睯⵳㙸ⴴ楢慮楲獥種灩⸠⸮
-[2026-11-25 19:17:54] Downloaded postgresql-17.4-1-windows-x64-binaries.zip (315,936,452 bytes in 96.2s)
-[2026-11-25 19:17:54] Extracting postgresql-17.4-1-windows-x64-binaries.zip -> C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\data\real_stack\tools\pgsql ...
-[2026-11-25 19:19:06] Downloading https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jdk/hotspot/normal/eclipse?project=jdk -> temurin-jdk21-win64.zip ...
-[2026-11-25 19:19:56] Downloaded temurin-jdk21-win64.zip (205,447,663 bytes in 49.8s)
-[2026-11-25 19:19:56] Extracting temurin-jdk21-win64.zip -> C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\data\real_stack\tools\jdk21 ...
-[2026-11-25 19:20:01] Downloading https://neo4j.com/artifact.php?name=neo4j-community-5.26.0-windows.zip -> neo4j-community-5.26.0-windows.zip ...
-[2026-11-25 19:20:40] Downloaded neo4j-community-5.26.0-windows.zip (158,843,213 bytes in 38.1s)
-[2026-11-25 19:20:40] Extracting neo4j-community-5.26.0-windows.zip -> C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\data\real_stack\tools\neo4j ...
-[2026-11-25 19:20:43] Downloading https://github.com/qdrant/qdrant/releases/latest/download/qdrant-x86_64-pc-windows-msvc.zip -> qdrant-win64.zip ...
-[2026-11-25 19:20:50] Downloaded qdrant-win64.zip (32,545,356 bytes in 7.3s)
-[2026-11-25 19:20:50] Extracting qdrant-win64.zip -> C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\data\real_stack\tools\qdrant ...
-[2026-11-25 19:20:52] Initializing PostgreSQL cluster in C:\Users\REVANTH VISHNU REDDY\Desktop\Akasic\data\real_stack\pgdata ...
-[2026-11-25 19:21:14] Real conventional stack installation & configuration completed.
+[2026-11-25 19:17:54] Downloaded postgresql-17.4-1-windows-x64-binaries.zip (315,936,452 bytes in 96.2s)
+
+[2026-11-25 19:17:54] Extracting postgresql-17.4-1-windows-x64-binaries.zip -> <PROJECT_ROOT>\data\real_stack\tools\pgsql ...
+
+[2026-11-25 19:19:06] Downloading https://api.adoptium.net/v3/binary/latest/21/ga/windows/x64/jdk/hotspot/normal/eclipse?project=jdk -> temurin-jdk21-win64.zip ...
+
+[2026-11-25 19:19:56] Downloaded temurin-jdk21-win64.zip (205,447,663 bytes in 49.8s)
+
+[2026-11-25 19:19:56] Extracting temurin-jdk21-win64.zip -> <PROJECT_ROOT>\data\real_stack\tools\jdk21 ...
+
+[2026-11-25 19:20:01] Downloading https://neo4j.com/artifact.php?name=neo4j-community-5.26.0-windows.zip -> neo4j-community-5.26.0-windows.zip ...
+
+[2026-11-25 19:20:40] Downloaded neo4j-community-5.26.0-windows.zip (158,843,213 bytes in 38.1s)
+
+[2026-11-25 19:20:40] Extracting neo4j-community-5.26.0-windows.zip -> <PROJECT_ROOT>\data\real_stack\tools\neo4j ...
+
+[2026-11-25 19:20:43] Downloading https://github.com/qdrant/qdrant/releases/latest/download/qdrant-x86_64-pc-windows-msvc.zip -> qdrant-win64.zip ...
+
+[2026-11-25 19:20:50] Downloaded qdrant-win64.zip (32,545,356 bytes in 7.3s)
+
+[2026-11-25 19:20:50] Extracting qdrant-win64.zip -> <PROJECT_ROOT>\data\real_stack\tools\qdrant ...
+
+[2026-11-25 19:20:52] Initializing PostgreSQL cluster in <PROJECT_ROOT>\data\real_stack\pgdata ...
+
+[2026-11-25 19:21:14] Real conventional stack installation & configuration completed.
+

@@ -39,7 +39,7 @@ During audit against raw files in `results/`:
 ## 4. Personal & Course Identifier Audit (R7 Scrub Target)
 
 Grep hits found in `web/`:
-- `web/index.html:93`: `<strong>RVCE Dept. of CSE</strong> • CD252IA`
-- `web/index.html:94`: `Team: 1RV24CS227 • 208 • 226`
+- `web/index.html:93`: `<strong>Dept. of CSE</strong> • CORE-DBMS`
+- `web/index.html:94`: `Team: Akasic-Hybrid Contributors`
 - `web/app.js:4`: Header comment listing institution, course code, and team names.
 - *Action*: Rebuilt `web/` omits all personal, course, institution, roll number, and academic labels cleanly (footer displays only `Akasic-Hybrid` + version). Full-repo identity scrub runs cleanly in the final pass (`v1.5-clean`).

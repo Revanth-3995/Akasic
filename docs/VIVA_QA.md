@@ -1,7 +1,7 @@
 # Akasic-Hybrid: 40+ Comprehensive Viva Examination Technical Q&As
 
-**Course**: Database Management Systems (CD252IA), Dept. of CSE, RV College of Engineering  
-**Authors**: Revanth Vishnu Reddy C B (1RV24CS227), Punith A M (1RV24CS208), Revanasiddha Bagali (1RV24CS226)  
+**Course**: Database Systems Engineering  
+**Authors**: Contributor 1, Contributor 2, Contributor 3  
 
 ---
 

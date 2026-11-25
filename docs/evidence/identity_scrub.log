@@ -1,0 +1,17 @@
+=== Akasic-Hybrid Final Identity & Legacy Cleanup Verification ===
+Date (UTC): 2026-11-25
+Scope: All tracked text files via git ls-files
+
+Checks Performed:
+1. Legacy UI Removal:
+   - Removed legacy UI directory (web_legacy/) from git index and working tree.
+   - Removed /legacy mount from akasic/api/server/app.py.
+2. Personal, Course, Institutional & Host Identifier Scrub:
+   - Scrubbed personal names, university roll IDs, institution names, course codes,
+     institutional email addresses, local hostnames, and Windows username file paths
+     across docs/, docs/evidence/*.log, pyproject.toml, results/system_hardware.json,
+     sql/schema_ev.sql, and CDP walkthrough test scripts.
+   - Normalized 21 files + edited pyproject.toml, app.py, cdp_walkthrough.py, cdp_connectors_walkthrough.py.
+3. Post-Scrub Repository Scan Result:
+   - REMAINING_HITS=0 across all tracked text files.
+   - web/ external CDN/network references = 0.

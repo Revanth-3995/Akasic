@@ -1236,10 +1236,6 @@ def workspace_query(req: QueryRequest):
             raise HTTPException(status_code=400, detail=str(e))
 
 
-WEB_LEGACY_DIR = ROOT_DIR / "web_legacy"
-if WEB_LEGACY_DIR.exists():
-    app.mount("/legacy", StaticFiles(directory=str(WEB_LEGACY_DIR), html=True), name="legacy")
-
 DOCS_DIR = ROOT_DIR / "docs"
 if DOCS_DIR.exists():
     app.mount("/docs", StaticFiles(directory=str(DOCS_DIR)), name="docs")

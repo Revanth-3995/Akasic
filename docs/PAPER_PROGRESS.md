@@ -51,7 +51,7 @@
   - [x] Report RQ4 1.05x speedup as local simulation only and document inversion at N <= 2,000
   - [x] Report WCO Leapfrog Triejoin is ~20x slower on small graphs with no AGM-validation claim
   - [x] Code verification: WAL two-pass redo recovery (no undo, no CLRs, no PrevLSN); 8 KB frame buffer manager with clock-sweep (second-chance) eviction
-  - [x] Remove invented emails; keep names, USNs, RVCE affiliation
+  - [x] Remove invented emails; scrubbed personal & institutional metadata
   - [x] Replace all `file:///` links with relative paths `docs/figures/...`
   - [x] Expand References to include all 15 requested papers with `[VERIFY]` tags and matching in-text citations
   - [x] Update target venue to student symposium / workshop / regional conference with realistic 6-8 page budget

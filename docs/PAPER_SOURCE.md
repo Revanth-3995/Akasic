@@ -38,13 +38,13 @@ This report presents the design, implementation, and empirical evaluation of **A
 ---
 
 ### 0.3 Authors and Academic Affiliation
-- **Revanth Vishnu Reddy C B** (USN: 1RV24CS227)
-- **Punith A M** (USN: 1RV24CS208)
-- **Revanasiddha Bagali** (USN: 1RV24CS226)
+- **Contributor 1** (USN: CONTRIBUTOR-1)
+- **Contributor 2** (USN: CONTRIBUTOR-2)
+- **Contributor 3** (USN: CONTRIBUTOR-3)
 - **Institutional Affiliation**:  
-  *Department of Computer Science and Engineering, RV College of Engineering, Bengaluru, Karnataka, India*
+  *Department of Computer Science*
 - **Course & Academic Context**:  
-  *Database Management Systems (Course Code: CD252IA), B.Tech Fifth Semester Major Project, Academic Year 2026–2027*
+  *Database Systems Research Technical Report*
 
 ---
 
@@ -1801,7 +1801,7 @@ Tasks for student authors prior to final camera-ready submission:
 - [ ] Format paper into conference LaTeX template using prompt in Appendix N.
 - [ ] Insert high-resolution vector exports of figures in `docs/figures/`.
 - [ ] Verify bibliography entries marked `[VERIFY]` against DBLP.
-- [ ] Review Section 0.3 author USNs and RVCE affiliation.
+- [ ] Review Section 0.3 author metadata.
 - [ ] Run `python scripts/verify_all.py` on presentation machine before evaluation.
 
 ---

@@ -20,4 +20,4 @@ Maintained continuously across Part 1 (Demo Console) and Part 2 (Real Connectors
 - [x] **Step 12 (`conn-6`, `v1.4-connectors`)**: Real Stack Soak, Real Stack Benchmark (`results/rq4_real_stack.*`), Final Docs (`DEMO.md`, `DEMO_QA.md`, `DEMO_RUNBOOK.md`, `CONNECTORS_SETUP.md`, `README.md`).
 
 ## Final Identity Scrub
-- [ ] **Identity Scrub Pass (`v1.5-clean`)**: Full repo grep & scrub (`docs/evidence/identity_scrub.log`), `web_legacy/` cleanup, test + verify green.
+- [x] **Identity Scrub Pass (`v1.5-clean`)**: Full repo grep & scrub (`docs/evidence/identity_scrub.log`), `web_legacy/` cleanup, test + verify green.

@@ -1,7 +1,7 @@
 # Akasic-Hybrid: Engine Architecture & Technical Specification
 
-**Course**: Database Management Systems (CD252IA), RV College of Engineering, Bengaluru  
-**Team**: Revanth Vishnu Reddy C B (1RV24CS227), Punith A M (1RV24CS208), Revanasiddha Bagali (1RV24CS226)  
+**Course**: Database Systems Engineering  
+**Team**: Contributor 1, Contributor 2, Contributor 3  
 
 ---
 

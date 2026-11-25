@@ -1,9 +1,9 @@
 # Akasic-Hybrid: Final Verification & Status Report (v1.1-verified)
 
-**Course**: Database Management Systems (CD252IA), RV College of Engineering, Bengaluru  
+**Course**: Database Systems Engineering  
 **Department**: Computer Science & Engineering  
 **Project**: *Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads*  
-**Team**: Revanth Vishnu Reddy C B (1RV24CS227), Punith A M (1RV24CS226), Punith A M (1RV24CS208)  
+**Team**: Contributor 1, Contributor 2, Contributor 2  
 **Date**: November 19, 2026  
 **Final Status**: **PASSED ALL GATES — 100% DEMO & VIVA READY**  
 
@@ -59,4 +59,4 @@ All verification statements, benchmarks, and smoke tests are backed by physical 
 
 ## 4. Final Sign-Off
 
-The Akasic-Hybrid engine is **100% verified, scientifically honest, and demo-ready** for defense before the RVCE Department of Computer Science & Engineering review board.
+The Akasic-Hybrid engine is **100% verified, scientifically honest, and demo-ready** for defense for technical review.

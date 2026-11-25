@@ -1,9 +1,9 @@
 # Akasic-Hybrid: Viva Presentation & Defense Cheat Sheet
 
-**Course**: Database Management Systems (CD252IA), RV College of Engineering, Bengaluru  
+**Course**: Database Systems Engineering  
 **Department**: Computer Science & Engineering  
 **Project**: *Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads*  
-**Team**: Revanth Vishnu Reddy C B (1RV24CS227), Punith A M (1RV24CS208), Revanasiddha Bagali (1RV24CS226)  
+**Team**: Contributor 1, Contributor 2, Contributor 3  
 
 ---
 

@@ -1,7 +1,7 @@
 -- ============================================================================
 -- Akasic-Hybrid: Physical Relational Schema (EV Smart-Grid Profile)
--- Course: Database Management Systems (CD252IA), RV College of Engineering
--- Authors: Revanth Vishnu Reddy C B, Punith A M, Revanasiddha Bagali
+-- Project Technical Specification
+-- Authors: Contributor 1, Contributor 2, Contributor 3
 -- ============================================================================
 
 -- 1. Regions / Zones

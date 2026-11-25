@@ -1,18 +1,18 @@
 # Akasic-Hybrid: 15-Slide Presentation Deck Outline
 
-**Course**: Database Management Systems (CD252IA), Dept. of CSE, RV College of Engineering  
+**Course**: Database Systems Engineering  
 **Title**: *Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads*  
-**Team**: Revanth Vishnu Reddy C B (1RV24CS227), Punith A M (1RV24CS208), Revanasiddha Bagali (1RV24CS226)  
+**Team**: Contributor 1, Contributor 2, Contributor 3  
 
 ---
 
 ### Slide 1: Title & Academic Credentials
 - **Header**: Akasic-Hybrid
 - **Subtitle**: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads
-- **Course**: CD252IA — Database Management Systems (B.Tech Major Project)
-- **Institution**: RV College of Engineering, Bengaluru – Department of Computer Science & Engineering
-- **Authors**: Revanth Vishnu Reddy C B (1RV24CS227), Punith A M (1RV24CS208), Revanasiddha Bagali (1RV24CS226)
-- **Visual**: RVCE Logo + Akasic Engine Tripartite Icon
+- **Course**: Database Systems Engineering Project
+- **Institution**: Department of Computer Science
+- **Authors**: Contributor 1, Contributor 2, Contributor 3
+- **Visual**: Akasic Engine Tripartite Icon
 
 ---
 

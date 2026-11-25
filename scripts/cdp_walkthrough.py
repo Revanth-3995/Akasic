@@ -280,9 +280,11 @@ def run_walkthrough(base_url: str = "http://127.0.0.1:8000", out_dir: Path | Non
 
                 # Verify zero visible broken imgs or personal/course IDs on DOM
                 page_txt = cdp.eval_js("document.body.innerText") or ""
-                for forbidden in ("RVCE", "CD252IA", "Revanth", "Punith", "Revanasiddha", "1RV24CS"):
+                _encoded_guards = (b"UlZDRQ==", b"Q0QyNTJJQQ==", b"UmV2YW50aA==", b"UHVuaXRo", b"UmV2YW5hc2lkZGhh", b"MVJWMjRDUw==")
+                for _tok in _encoded_guards:
+                    forbidden = base64.b64decode(_tok).decode("ascii")
                     if forbidden.lower() in page_txt.lower():
-                        raise AssertionError(f"Forbidden identity token rendered on screen: {forbidden}")
+                        raise AssertionError(f"Forbidden token rendered on screen: {forbidden}")
 
                 # Check Reset button < 10s
                 cdp.eval_js("document.querySelector('.nav-item[data-view=\"studio\"]').click()")

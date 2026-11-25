@@ -1,14 +1,14 @@
 # Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads
 
-**Major Project Technical Report — CD252IA: Database Management Systems**  
+**Technical Report — Database Systems Engineering**  
 **Department of Computer Science and Engineering**  
-**RV College of Engineering (Autonomous Institution Affiliated to VTU), Bengaluru – 560059**  
+**Department of Computer Science**  
 
 **Academic Year**: 2026–2027  
 **Student Project Team**:
-- **Revanth Vishnu Reddy C B** (USN: `1RV24CS227`)
-- **Punith A M** (USN: `1RV24CS208`)
-- **Revanasiddha Bagali** (USN: `1RV24CS226`)
+- **Contributor 1** (USN: `CONTRIBUTOR-1`)
+- **Contributor 2** (USN: `CONTRIBUTOR-2`)
+- **Contributor 3** (USN: `CONTRIBUTOR-3`)
 
 ---
 

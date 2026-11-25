@@ -1,11 +1,11 @@
 # Akasic-Hybrid: System Architecture Analysis and Requirement Inventory
 
 **Project Title**: Akasic-Hybrid: A Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner for Next-Generation RAG Workloads  
-**Course**: Database Management Systems (CD252IA), RV College of Engineering, Bengaluru, Dept. of CSE  
+**Course**: Database Systems Engineering  
 **Team**:
-- Revanth Vishnu Reddy C B (1RV24CS227)
-- Punith A M (1RV24CS208)
-- Revanasiddha Bagali (1RV24CS226)
+- Contributor 1
+- Contributor 2
+- Contributor 3
 
 ---
 

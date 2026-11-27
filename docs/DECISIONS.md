@@ -169,3 +169,10 @@ This document records all formal design decisions, alternatives considered, just
 
 - **Decision**: Implemented `akasic/connectors/` (`PostgresConnector`, `Neo4jConnector`, `QdrantConnector`, `ConnectorManager`, `importer.py`) and `akasic/demo/real_stack_adapter.py`. Credentials are persisted exclusively in git-ignored `config/connections.local.json` with secret masking (`"********"`) in API responses. Imported external datasets live cleanly in `data/workspace_db/` (isolated from `data/demo_pristine/`), while `POST /api/demo/run` supports `baseline_mode = auto | simulated | real | three_way`.
 - **Justification**: Keeps Demo Mode deterministic and zero-config when external servers are stopped, while enabling genuine 3-way network benchmarking and real PostgreSQL partial-commit crash verification when running locally.
+
+---
+
+## Decision D-016: SaaS-Grade Bright Front End Architecture (Step 0 Audit)
+
+- **Decision**: Front-end only reconstruction into three cohesive routes (`#/` Landing Page, `#/app` Product Workspace, and always-accessible `#/demo` Presenter Overlay). Replaced dark/purple themes with a bright, crisp, confident SaaS design system (`#FFFFFF` background, `#F7F8FA` surfaces, `#0B1220` typography, `#2563EB` primary accent, zero CDN dependencies, pure inline SVGs). Existing UI preserved in `web_old/` for reference and deleted upon Step 5 completion. Backend API contracts remain completely frozen.
+- **Justification**: Elevates the product presentation to top-tier enterprise database console standards (Stripe/Linear/Vercel quality) while strictly maintaining honest benchmark provenance, live execution realism, and zero identity markers.

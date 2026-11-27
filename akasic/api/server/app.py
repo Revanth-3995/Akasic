@@ -1293,3 +1293,17 @@ if WEB_DIR.exists():
             return FileResponse(js_file, media_type="application/javascript", headers=NO_CACHE_HEADERS)
         raise HTTPException(status_code=404, detail="charts.js not found")
 
+    @app.get("/ds.css")
+    def serve_ds_css():
+        css_file = WEB_DIR / "ds.css"
+        if css_file.exists():
+            return FileResponse(css_file, media_type="text/css", headers=NO_CACHE_HEADERS)
+        raise HTTPException(status_code=404, detail="ds.css not found")
+
+    @app.get("/ds.js")
+    def serve_ds_js():
+        js_file = WEB_DIR / "ds.js"
+        if js_file.exists():
+            return FileResponse(js_file, media_type="application/javascript", headers=NO_CACHE_HEADERS)
+        raise HTTPException(status_code=404, detail="ds.js not found")
+

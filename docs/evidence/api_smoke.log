@@ -1,9 +1,9 @@
 # Akasic-Hybrid API Smoke Test Verification Log
-# Timestamp: 2026-11-25 18:50:50
+# Timestamp: 2026-11-27 22:51:41
 
 [
   {
-    "timestamp": "2026-11-25 18:50:45",
+    "timestamp": "2026-11-27 22:51:36",
     "method": "GET",
     "endpoint": "/health",
     "status_code": 200,
@@ -13,11 +13,11 @@
       "status": "healthy",
       "engine": "Akasic-Hybrid",
       "version": "0.1.0",
-      "timestamp": 1795612845.1312985
+      "timestamp": 1795800096.2616549
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "GET",
     "endpoint": "/stats",
     "status_code": 200,
@@ -69,14 +69,14 @@
         "allocated_pages": 0
       },
       "hardware": {
-        "l3_saturation": 0.48179999999999995,
-        "mem_bandwidth_gbps": 18.9775,
-        "ram_used_pct": 80.3
+        "l3_saturation": 0.4638,
+        "mem_bandwidth_gbps": 19.2025,
+        "ram_used_pct": 77.3
       }
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "GET",
     "endpoint": "/api/stats/buffer",
     "status_code": 200,
@@ -97,7 +97,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "GET",
     "endpoint": "/api/stats/vector",
     "status_code": 200,
@@ -133,7 +133,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "GET",
     "endpoint": "/api/stats/graph",
     "status_code": 200,
@@ -155,7 +155,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "GET",
     "endpoint": "/schema",
     "status_code": 200,
@@ -166,7 +166,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "GET",
     "endpoint": "/telemetry",
     "status_code": 200,
@@ -177,7 +177,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "POST",
     "endpoint": "/query [CREATE TABLE]",
     "status_code": 200,
@@ -194,12 +194,12 @@
         }
       ],
       "total_count": 1,
-      "execution_time_ms": 0.04769999941345304,
+      "execution_time_ms": 0.04410000110510737,
       "explain_output": null
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "POST",
     "endpoint": "/query [INSERT]",
     "status_code": 200,
@@ -218,12 +218,12 @@
         }
       ],
       "total_count": 1,
-      "execution_time_ms": 4.418900003656745,
+      "execution_time_ms": 4.871599994658027,
       "explain_output": null
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:39",
     "method": "POST",
     "endpoint": "/query [SELECT]",
     "status_code": 200,
@@ -234,7 +234,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:40",
     "method": "POST",
     "endpoint": "/explain",
     "status_code": 200,
@@ -245,7 +245,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:40",
     "method": "POST",
     "endpoint": "/checkpoint",
     "status_code": 200,
@@ -257,7 +257,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:40",
     "method": "POST",
     "endpoint": "/compact",
     "status_code": 200,
@@ -269,7 +269,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:49",
+    "timestamp": "2026-11-27 22:51:40",
     "method": "GET",
     "endpoint": "/api/scenarios/predictive_safety",
     "status_code": 200,
@@ -280,7 +280,7 @@
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:50",
+    "timestamp": "2026-11-27 22:51:40",
     "method": "GET",
     "endpoint": "/ (Dashboard Index)",
     "status_code": 200,
@@ -289,7 +289,7 @@
     "response_sample": "HTML page served"
   },
   {
-    "timestamp": "2026-11-25 18:50:50",
+    "timestamp": "2026-11-27 22:51:41",
     "method": "GET",
     "endpoint": "/styles.css",
     "status_code": 200,
@@ -298,7 +298,7 @@
     "response_sample": "CSS stylesheet served"
   },
   {
-    "timestamp": "2026-11-25 18:50:50",
+    "timestamp": "2026-11-27 22:51:41",
     "method": "GET",
     "endpoint": "/app.js",
     "status_code": 200,
@@ -307,7 +307,7 @@
     "response_sample": "JS controller served"
   },
   {
-    "timestamp": "2026-11-25 18:50:50",
+    "timestamp": "2026-11-27 22:51:41",
     "method": "POST",
     "endpoint": "/v1/query",
     "status_code": 200,
@@ -320,17 +320,17 @@
       ],
       "rows": [
         {
-          "n.id": 2849075,
-          "id": 2849075
+          "n.id": 99953,
+          "id": 99953
         }
       ],
       "total_count": 1,
-      "execution_time_ms": 2.927000001363922,
+      "execution_time_ms": 1.4231999957701191,
       "explain_output": null
     }
   },
   {
-    "timestamp": "2026-11-25 18:50:50",
+    "timestamp": "2026-11-27 22:51:41",
     "method": "GET",
     "endpoint": "/design-system.css",
     "status_code": 200,
@@ -339,7 +339,7 @@
     "response_sample": "Design system CSS served"
   },
   {
-    "timestamp": "2026-11-25 18:50:50",
+    "timestamp": "2026-11-27 22:51:41",
     "method": "GET",
     "endpoint": "/charts.js",
     "status_code": 200,
@@ -348,7 +348,25 @@
     "response_sample": "Charts JS served"
   },
   {
-    "timestamp": "2026-11-25 18:50:50",
+    "timestamp": "2026-11-27 22:51:41",
+    "method": "GET",
+    "endpoint": "/ds.css",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": "SaaS Design System CSS served"
+  },
+  {
+    "timestamp": "2026-11-27 22:51:41",
+    "method": "GET",
+    "endpoint": "/ds.js",
+    "status_code": 200,
+    "result": "PASS",
+    "notes": "",
+    "response_sample": "SaaS Design System JS served"
+  },
+  {
+    "timestamp": "2026-11-27 22:51:41",
     "method": "GET",
     "endpoint": "/docs/figures/er_diagram.png",
     "status_code": 200,

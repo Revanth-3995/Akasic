@@ -74,3 +74,4 @@ Every numeric measurement on the user interface carries a designated provenance 
 | Buffer Manager Frame Count | 256 / 512 Frames | `DESIGN` / `LIVE` | `akasic/storage/buffer/buffer_pool.py` |
 | WAL LSN Number | Integer counter (e.g. 2395) | `LIVE` | Live atomic sequence from WAL file header (`akasic.wal`) |
 | Network RTT Delay Slider | 0 – 50 ms | `PROJECTION` | Interactive UI slider projecting hypothetical cross-host WAN latency |
+

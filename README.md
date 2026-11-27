@@ -146,21 +146,28 @@ WITH RECALL 0.95;
 
 ---
 
-## 6. Web Console: Demo Mode & Workspace Mode
+## 6. SaaS Web Interface: Landing Page, Product App & Presenter Demo
 
-Akasic-Hybrid includes a 100% offline, zero-CDN web console served at `http://127.0.0.1:8000` with two cleanly separated modes:
+Akasic-Hybrid includes a 100% offline, zero-CDN, bright SaaS product console served at `http://127.0.0.1:8000` with three cohesive surfaces:
 
-- **Demo Mode (`Command Studio` + Interactive Labs)**:
-  - **17 Verified Catalog Commands** covering schema explore, relational predicates, CSR graph reachability & Dijkstra, vector search, 3-model hybrid joins, Unhappy Middle Regimes (`A`, `B`, `C`), declarative recall (`WITH RECALL r*`), atomic rollback, MVCC `AS OF` time travel, HNSW-LSM compaction, and `EXPLAIN ANALYZE`.
-  - **Three Baseline Modes**: compare Akasic-Hybrid against the local multi-process **Simulated Stack** (`SQLite + Graph TCP + Vector TCP`), the live **Real Stack** (`PostgreSQL 17.4 + Neo4j 5.26 + Qdrant 1.20`), or **3-Way Head-to-Head** simultaneously with Network RTT projections and exact result parity checks.
-  - **Live OS Crash Durability Test (`os._exit(1)`)**: kills child writers mid-transaction against both Akasic WAL and decoupled stores to inspect cross-store orphans vs atomic WAL rollback.
-  - **Visual Labs**: Overview & Architecture, Direct Query Console, ALQP 48-Regime Planner Lab, 8KB Buffer Pool & WAL Tail Storage Lab, Interactive EV Fleet Road Map, Empirical RQ1–RQ5 Dark SVG Charts, Verification Gates, and 3NF/BCNF Schema Catalog.
-  - **Shortcuts**: `P` (Presentation Mode `>=18px`), `R` (Reset DB `<10s`), `N` (Presenter Notes), `Ctrl+K` (Quick Jump).
+- **SaaS Marketing & Technical Landing Page (`#/`)**:
+  - **Hero Multi-Store Convergence SVG**: Interactive animation illustrating 3 disconnected databases merging into Akasic's unified memory substrate with shared 64-bit entity IDs.
+  - **"The Usual Way" Problem Breakdown**: Structural visualization of decoupled glue code, 4 network serialization hops, and cross-store partial failure risks (carrying honest `DESIGN` provenance tags).
+  - **Empirical Measured Benchmarks**: Grouped bar visualization and side-by-side comparison table showing real latency ($9.92\text{ ms}$ Akasic vs $881.63\text{ ms}$ Real Stack, $88.9\times$ speedup) alongside transparent disclosures of cases where in-process C-compiled SQLite is faster on trivial relational scans.
+  - **Interactive FAQ Accordion**: 10 comprehensive technical questions covering prototype status, data privacy, ALQP local micro-probing, and storage mechanics.
 
-- **Workspace Mode (External Connectors & Import Wizard)**:
-  - Manage custom PostgreSQL, Neo4j, and Qdrant connection profiles (stored in git-ignored `config/connections.local.json` with secret masking).
-  - Run live **Test Connection** checks and **Schema Introspection** across remote tables, graph labels/relationships, and vector collections.
-  - Run **Dry-Run Import Plans** and **Batched WAL-Logged Imports** into an isolated `data/workspace_db/` instance with post-import count verification and Workspace SQL/Cypher querying.
+- **Product Workspace App (`#/app`)**:
+  - **3-Step Onboarding Stepper**: Connect external database engines (PostgreSQL, Neo4j, Qdrant) or click **"Use Local Sample Stack"** to auto-fill and connect all three instantaneously.
+  - **Schema Mapping & Ingestion Wizard**: Visual entity tree showing relational tables, CSR graph edges, and HNSW-LSM vector collections with batch-import progress tracking.
+  - **Interactive Query Console**: Syntax-highlighted SQL/Cypher editor, sample presets, results grid, and visual **"How it ran"** ALQP operator execution tree.
+  - **Data Browser**: In-depth inspection of loaded entity schemas, column data types, row counts, and graph topology.
+  - **Performance Compare**: Head-to-head execution comparing Akasic-Hybrid against decoupled simulation and real production servers with stage waterfalls.
+
+- **Presenter Demo Studio (`#/demo` or Hotkey `D`)**:
+  - **17-Command Catalog**: Interactive execution across 6 categories (Tripartite pipeline, Traversal-joins, ALQP filtered vector search, Declarative recall, Crash recovery, Real-stack comparison).
+  - **One-Click Guided Tours**: Automated 2-minute quick walkthrough and 8-minute comprehensive presentation.
+  - **Live OS Crash Recovery (`os._exit(1)`)**: Mid-transaction child writer kill inspecting Akasic atomic WAL recovery vs decoupled cross-store orphan records.
+  - **Presenter Controls**: Toggle Presentation Mode (`P` for $\ge 18\text{px}$ text), Presenter Talking Notes drawer (`N`), DB Reset in $<10\text{s}$ (`R`), and instant dismissal (`Esc`).
 
 ---
 

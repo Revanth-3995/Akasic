@@ -1,7 +1,10 @@
 # Akasic-Hybrid: Live Console Walkthrough & Presentation Script
 
 **Console URL**: `http://127.0.0.1:8000` (`python run.py demo`)  
-**Modes**: **Demo Mode** (17 verified catalog commands + live OS crash tests + 3-way baseline) & **Workspace Mode** (connect PostgreSQL / Neo4j / Qdrant and import into `data/workspace_db/`)
+**Surfaces**:
+- **Landing Page (`#/`)**: Product overview, hero multi-store convergence SVG, honest benchmark comparison, and FAQ.
+- **Product Workspace (`#/app`)**: 3-step onboarding stepper (PostgreSQL / Neo4j / Qdrant + sample data shortcut), Data Browser, and Query Workspace.
+- **Presenter Demo Studio (`#/demo` or Hotkey `D`)**: 17 catalog commands, 2-min & 8-min tours, 3-way head-to-head, live crash recovery, and <10s reset.
 
 ---
 
@@ -15,7 +18,7 @@
    ```powershell
    .\.venv\Scripts\python.exe run.py demo
    ```
-3. Open `http://127.0.0.1:8000`. Press `P` for **Presentation Mode** (`>=18px` font scale), `N` for **Presenter Notes**, or `Ctrl+K` for **Quick Jump**.
+3. Open `http://127.0.0.1:8000`. Press `D` to open the **Presenter Demo Studio**, `P` for **Presentation Mode** (`>=18px` font scale), `N` for **Presenter Notes**, or `Esc` to close.
 
 ---
 

@@ -1,0 +1,17 @@
+# Akasic-Hybrid SaaS UI3 Soak Test (10x Full Tour + Crash + Reset)
+# Timestamp: 2026-11-27 22:59:03
+# Platform: Windows PowerShell / Python 3.12.6
+
+[PREFLIGHT] ready=True tour_steps=8 catalog_total=17
+[ITER 01/10] 8/8 tour steps OK (2.34s)
+[ITER 02/10] 8/8 tour steps OK (26.84s) | crash+reset OK (4669.2ms)
+[ITER 03/10] 8/8 tour steps OK (2.80s)
+[ITER 04/10] 8/8 tour steps OK (27.71s) | crash+reset OK (5479.7ms)
+[ITER 05/10] 8/8 tour steps OK (3.53s)
+[ITER 06/10] 8/8 tour steps OK (27.26s) | crash+reset OK (4567.5ms)
+[ITER 07/10] 8/8 tour steps OK (2.69s)
+[ITER 08/10] 8/8 tour steps OK (25.82s) | crash+reset OK (4582.1ms)
+[ITER 09/10] 8/8 tour steps OK (2.83s)
+[ITER 10/10] 8/8 tour steps OK (25.41s) | crash+reset OK (4640.2ms)
+
+[PASS] UI3 Soak Completed: 80 tour steps across 10 runs + 5 crash simulations + 5 pristine resets in 147.23s (max reset=5479.7ms, avg reset=4787.7ms).

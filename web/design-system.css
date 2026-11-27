@@ -22,8 +22,8 @@
   --amber-dim: rgba(245, 158, 11, 0.15);
   --red: #ef4444;
   --red-dim: rgba(239, 68, 68, 0.15);
-  --purple: #a78bfa;
-  --purple-dim: rgba(167, 139, 250, 0.15);
+  --design-tag: #0284c7;
+  --design-dim: rgba(2, 132, 199, 0.15);
 
   --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Code", "Consolas", ui-monospace, SFMono-Regular, monospace;
@@ -59,8 +59,8 @@
   --amber-dim: rgba(217, 119, 6, 0.12);
   --red: #dc2626;
   --red-dim: rgba(220, 38, 38, 0.12);
-  --purple: #7c3aed;
-  --purple-dim: rgba(124, 58, 237, 0.12);
+  --design-tag: #0369a1;
+  --design-dim: rgba(3, 105, 161, 0.12);
 }
 
 *, *::before, *::after {
@@ -332,7 +332,7 @@ body.present-mode code {
 
 .prov-live { background: var(--green-dim); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
 .prov-cached { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
-.prov-design { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167, 139, 250, 0.3); }
+.prov-design { background: var(--design-dim); color: var(--design-tag); border: 1px solid rgba(2, 132, 199, 0.3); }
 .prov-projection { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
 
 /* Status & Health Pills */

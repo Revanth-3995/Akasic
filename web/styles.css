@@ -102,7 +102,7 @@
 }
 
 .lane-card.real-winner {
-  border-color: var(--purple, #a855f7);
+  border-color: var(--color-real-stack, #dc2626);
 }
 
 .ws-grid {

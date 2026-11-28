@@ -176,3 +176,11 @@ This document records all formal design decisions, alternatives considered, just
 
 - **Decision**: Front-end only reconstruction into three cohesive routes (`#/` Landing Page, `#/app` Product Workspace, and always-accessible `#/demo` Presenter Overlay). Replaced dark/purple themes with a bright, crisp, confident SaaS design system (`#FFFFFF` background, `#F7F8FA` surfaces, `#0B1220` typography, `#2563EB` primary accent, zero CDN dependencies, pure inline SVGs). Existing UI preserved in `web_old/` for reference and deleted upon Step 5 completion. Backend API contracts remain completely frozen.
 - **Justification**: Elevates the product presentation to top-tier enterprise database console standards (Stripe/Linear/Vercel quality) while strictly maintaining honest benchmark provenance, live execution realism, and zero identity markers.
+
+---
+
+## Decision D-017: Pixel-Specific Paper Design System & Empirical Token Extraction
+
+- **Decision**: Adopt the extracted visual tokens from Reference A (LiveEver, `https://google-account-migration.onrender.com/`) as the authoritative design system (`--paper: #ecebe2`, elevated cards `#f5f3ea` with subtle linear gradient, `--ink: #17191d`, `--green: #2f6f4f`, `--line: #c7c3b4`, Newsreader serif display, Inter body, JetBrains Mono technical eyebrow/provenance tags). Adopt the structural tension and narrative beats from Reference B (Namma Mentors, `https://nammamentors.com/`): imperative contrast headline, question speech bubbles around Borromean brand mark, stakes section with red-cross problem list, 4-step loop stepper with auto-advance, honest proof section, and plan-card pathways. All fonts are strictly vendored OFL woff2 assets in `web/fonts/` for 100% offline runtime. Backend remains 100% frozen.
+- **Justification**: Creates a distinctive, authoritative, editorial-grade database console aesthetic directly aligned with the author's reference vision while strictly respecting copyright and academic integrity (zero copied copy/images, zero fake social proof).
+

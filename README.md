@@ -146,28 +146,31 @@ WITH RECALL 0.95;
 
 ---
 
-## 6. SaaS Web Interface: Landing Page, Product App & Presenter Demo
+## 6. Editorial Paper Web Interface: Landing Page, Product App & Presenter Demo (v2.2)
 
-Akasic-Hybrid includes a 100% offline, zero-CDN, bright SaaS product console served at `http://127.0.0.1:8000` with three cohesive surfaces:
+Akasic-Hybrid includes a 100% offline, zero-CDN, editorial paper-aesthetic console served at `http://127.0.0.1:8000` with three cohesive surfaces based on Reference A (LiveEver warm beige paper `#ecebe2`, elevated `#f5f3ea`, dark ink `#17191d`, green brand `#2f6f4f`) and Reference B (Namma Mentors tension structure):
 
-- **SaaS Marketing & Technical Landing Page (`#/`)**:
-  - **Hero Multi-Store Convergence SVG**: Interactive animation illustrating 3 disconnected databases merging into Akasic's unified memory substrate with shared 64-bit entity IDs.
-  - **"The Usual Way" Problem Breakdown**: Structural visualization of decoupled glue code, 4 network serialization hops, and cross-store partial failure risks (carrying honest `DESIGN` provenance tags).
-  - **Empirical Measured Benchmarks**: Grouped bar visualization and side-by-side comparison table showing real latency ($9.92\text{ ms}$ Akasic vs $881.63\text{ ms}$ Real Stack, $88.9\times$ speedup) alongside transparent disclosures of cases where in-process C-compiled SQLite is faster on trivial relational scans.
-  - **Interactive FAQ Accordion**: 10 comprehensive technical questions covering prototype status, data privacy, ALQP local micro-probing, and storage mechanics.
+- **Technical Landing Page (`#/`)**:
+  - **LiveEver Hero Layout**: Left huge serif display H1 (*"Your data is connected. Your databases aren't."*), calm two-sentence tension subhead; Right LiveEver-style "Akasic Control Center" card with live query execution widget and rotating 260px Borromean brand mark.
+  - **Namma Mentors Questions Band**: 5 conversational speech bubbles popping in around central Borromean mark addressing architectural tradeoffs.
+  - **Stakes Problem Section**: "Three islands" technical illustration paired with a red-cross problem list detailing serialization penalties and network round-trip costs.
+  - **"One Engine" Morphing Section**: Segmented interactive toggle (`[The usual way | With Akasic]`) with 3 tagged feature cards.
+  - **The Loop 4-Step Stepper**: Auto-advancing stepper ("Step 01 of 04") illustrating query, plan, execute, and crash-safe commit.
+  - **Honest Proof & Marquee**: Paper SVG grouped bar chart, 4 verification count-up metric tiles, technology strip, FAQ accordion, and deep ink `#17191d` closing band.
 
 - **Product Workspace App (`#/app`)**:
-  - **3-Step Onboarding Stepper**: Connect external database engines (PostgreSQL, Neo4j, Qdrant) or click **"Use Local Sample Stack"** to auto-fill and connect all three instantaneously.
-  - **Schema Mapping & Ingestion Wizard**: Visual entity tree showing relational tables, CSR graph edges, and HNSW-LSM vector collections with batch-import progress tracking.
-  - **Interactive Query Console**: Syntax-highlighted SQL/Cypher editor, sample presets, results grid, and visual **"How it ran"** ALQP operator execution tree.
-  - **Data Browser**: In-depth inspection of loaded entity schemas, column data types, row counts, and graph topology.
-  - **Performance Compare**: Head-to-head execution comparing Akasic-Hybrid against decoupled simulation and real production servers with stage waterfalls.
+  - **LiveEver Single-Row Nav Shell**: Sticky top navigation with line icons (Home, Connect, Import, Data, Ask, Compare, History, Help, About) and live status chips (`ENGINE LIVE`, `SETUP REQUIRED`).
+  - **Home Control Center**: Hero block (*"Connect once. Ask anything."*) with 3-step control center card featuring rounded-square line icons and progress checkmarks.
+  - **Connect Deck**: Refined paper cards for PostgreSQL, Neo4j, Qdrant, and auxiliary files (CSV, SQLite 3NF, NumPy) with "Use sample data" shortcut.
+  - **Import Wizard**: Introspected schema tree with dry-run planning and WAL-logged batch import progress animation.
+  - **Ask Query Console**: Syntax-highlighted SQL/Cypher editor, plain-English presets, results table, Export CSV, and "How it ran" ALQP operator execution tree.
+  - **Compare & Sensitivity Slider**: Head-to-head comparison cards and interactive Network RTT slider (0–50 ms) showing projected multi-store latency degradation.
 
 - **Presenter Demo Studio (`#/demo` or Hotkey `D`)**:
-  - **17-Command Catalog**: Interactive execution across 6 categories (Tripartite pipeline, Traversal-joins, ALQP filtered vector search, Declarative recall, Crash recovery, Real-stack comparison).
-  - **One-Click Guided Tours**: Automated 2-minute quick walkthrough and 8-minute comprehensive presentation.
-  - **Live OS Crash Recovery (`os._exit(1)`)**: Mid-transaction child writer kill inspecting Akasic atomic WAL recovery vs decoupled cross-store orphan records.
-  - **Presenter Controls**: Toggle Presentation Mode (`P` for $\ge 18\text{px}$ text), Presenter Talking Notes drawer (`N`), DB Reset in $<10\text{s}$ (`R`), and instant dismissal (`Esc`).
+  - **17-Command Catalog**: Verified catalog across 6 categories with 3-stopwatch latency comparison and provenance tags (`LIVE`, `CACHED`, `DESIGN`, `PROJECTION`).
+  - **Automated Guided Tours**: 2-minute quick walkthrough and 8-minute comprehensive presentation.
+  - **Live OS Crash Recovery (`os._exit(1)`)**: Mid-transaction writer kill demonstrating zero-orphan atomic single-WAL rollback.
+  - **Presenter Hotkeys**: Toggle Presentation Mode (`P` for 120% scale on projectors), Talking Notes drawer (`N`), DB Reset in $<10\text{s}$ (`R`), and exit (`Esc`).
 
 ---
 

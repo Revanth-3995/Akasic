@@ -1,10 +1,11 @@
 # Akasic-Hybrid: Live Console Walkthrough & Presentation Script
 
 **Console URL**: `http://127.0.0.1:8000` (`python run.py demo`)  
+**Design Theme**: Editorial Paper Edition (LiveEver warm beige `#ecebe2` + Namma Mentors tension structure)  
 **Surfaces**:
-- **Landing Page (`#/`)**: Product overview, hero multi-store convergence SVG, honest benchmark comparison, and FAQ.
-- **Product Workspace (`#/app`)**: 3-step onboarding stepper (PostgreSQL / Neo4j / Qdrant + sample data shortcut), Data Browser, and Query Workspace.
-- **Presenter Demo Studio (`#/demo` or Hotkey `D`)**: 17 catalog commands, 2-min & 8-min tours, 3-way head-to-head, live crash recovery, and <10s reset.
+- **Landing Page (`#/`)**: Product overview, LiveEver hero with live mini console, Namma Mentors questions band, stakes problem breakdown, morphing engine toggle, 4-step loop stepper, and honest proof chart.
+- **Product Workspace (`#/app`)**: LiveEver single-row navigation (Home, Connect, Import, Data, Ask, Compare, History, Help, About) with PostgreSQL / Neo4j / Qdrant + sample data shortcut, Data Browser, and Ask query console.
+- **Presenter Demo Studio (`#/demo` or Hotkey `D`)**: 17 catalog commands, 2-min & 8-min tours, 3-stopwatch head-to-head, live crash recovery, and <10s pristine reset.
 
 ---
 

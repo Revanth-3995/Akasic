@@ -1,7 +1,7 @@
 # Pixel-Specific Redesign Progress & Provenance Register
 
 **Milestone**: v2.2-specific Pixel-Specific Redesign  
-**Current Tag**: `sp-5`  
+**Current Tag**: `v2.2-specific`  
 **Theme**: Warm editorial paper aesthetic (LiveEver Reference A) + Conversational tension structure (Namma Mentors Reference B)  
 
 ---
@@ -50,15 +50,15 @@
   - [x] 17-command catalog, 2-min & 8-min tours, 3-card latency comparison, crash panel, and reset in <10s.
   - [x] Hotkeys (`D`, `P`, `E`, `R`, `Esc`, `N`) and presentation mode.
   - [x] Commit and tag `sp-5`.
-- [ ] **Step 6: Visual QA, Verification and Release** (`sp-6` / `v2.2-specific`)
-  - [ ] Side-by-side visual check against Reference A screenshots.
-  - [ ] Copy pass against Rule R3.
-  - [ ] Static UI checker and API smoke tests.
-  - [ ] CDP walkthrough generating `docs/figures/screens/sp_after/`.
-  - [ ] 10x tour soak test to `docs/evidence/sp_soak.log`.
-  - [ ] Clean clone verification check.
-  - [ ] Update README, DEMO.md, DEMO_QA.md, DEMO_RUNBOOK.md.
-  - [ ] Commit and tag `sp-6` and `v2.2-specific`.
+- [x] **Step 6: Visual QA, Verification and Release** (`sp-6` / `v2.2-specific`)
+  - [x] Side-by-side visual check against Reference A screenshots.
+  - [x] Copy pass against Rule R3 (no fake metrics, all numbers provenance-tagged).
+  - [x] Static UI checker and API smoke tests GREEN.
+  - [x] CDP walkthrough generating `docs/figures/screens/sp_after/` (0 console errors, 0 uncaught exceptions).
+  - [x] 10x tour soak test to `docs/evidence/sp_soak.log` (10/10 iterations pass, 0 orphans).
+  - [x] Clean clone verification check cleanly passed.
+  - [x] Update README, DEMO.md, DEMO_QA.md, DEMO_RUNBOOK.md.
+  - [x] Commit and tag `sp-6` and `v2.2-specific`.
 
 ---
 

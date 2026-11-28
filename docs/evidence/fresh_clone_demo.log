@@ -1,10 +1,10 @@
 # Akasic-Hybrid Fresh Clone & Offline Verification Log
-# Timestamp: 2026-11-27 23:07:27
+# Timestamp: 2026-11-28 10:10:16
 
-[STEP 1] git clone -> C:\Users\REVANT~1\AppData\Local\Temp\tmpmvwpwq2a\akasic_fresh (exit 0)
+[STEP 1] git clone -> C:\Users\REVANT~1\AppData\Local\Temp\tmpv7by2s49\akasic_fresh (exit 0)
 [STEP 2] Offline audit on fresh clone web/: 0 external HTTP(S)/CDN references
-[STEP 3] Fresh offline venv created cleanly (C:\Users\REVANT~1\AppData\Local\Temp\tmpmvwpwq2a\fresh_venv\Scripts\python.exe)
-[STEP 4] init_pristine_demo.py completed in 27.85s
-[STEP 5] Fresh clone runtime check output: {"import_from_clone": true, "preflight": true, "hybrid_ms": 15.241, "conv_ms": 2.994, "reset_ms": 4731.48}
+[STEP 3] Fresh offline venv created cleanly (C:\Users\REVANT~1\AppData\Local\Temp\tmpv7by2s49\fresh_venv\Scripts\python.exe)
+[STEP 4] init_pristine_demo.py completed in 22.75s
+[STEP 5] Fresh clone runtime check output: {"import_from_clone": true, "preflight": true, "hybrid_ms": 15.627, "conv_ms": 3.502, "reset_ms": 3829.48}
 
 [PASS] Fresh clone verification PASSED cleanly from zero initial data/.

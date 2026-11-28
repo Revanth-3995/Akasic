@@ -1,399 +1,442 @@
-/**
- * Akasic-Hybrid Design System Toolkit (ds.js)
- * Light-theme SVG charts, hand-crafted SVG icon set, toast system,
- * modal manager, count-up animations, and scroll reveal.
- * Zero external dependencies. 100% offline.
- */
+/* ==========================================================================
+   AKASIC-HYBRID DESIGN SYSTEM TOOLKIT (ds.js)
+   Thin Line SVG Icons • Paper SVG Charts • Motion Observers • Stepper Controller
+   100% Offline • Zero External Dependencies • Pure Vanilla JavaScript
+   ========================================================================== */
 
-const DS = (() => {
-  // Respect user preference for reduced motion
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function(global) {
+  "use strict";
 
-  // --------------------------------------------------------------------------
-  // 1. INLINE SVG ICONS (stroke 1.5 - 1.75, round caps, neutral palette)
-  // --------------------------------------------------------------------------
-  const Icons = {
-    database: (size = 20, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  const DS = {};
+
+  // ------------------------------------------------------------------------
+  // 1. HAND-WRITTEN INLINE SVG ICON SET (1.5px stroke, rounded caps, 24x24)
+  // Matching LiveEver's minimalist, elegant thin-line aesthetic
+  // ------------------------------------------------------------------------
+  DS.icons = {
+    dashboard: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+        <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+        <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+        <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+      </svg>`,
+
+    database: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
         <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
         <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
       </svg>`,
-    table: (size = 20, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 3v18"></path>
-        <rect width="18" height="18" x="3" y="3" rx="2"></rect>
-        <path d="M3 9h18"></path>
-        <path d="M3 15h18"></path>
-      </svg>`,
-    graph: (size = 20, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+
+    graph: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="18" cy="5" r="3"></circle>
         <circle cx="6" cy="12" r="3"></circle>
         <circle cx="18" cy="19" r="3"></circle>
         <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
         <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
       </svg>`,
-    vector: (size = 20, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+
+    vector: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="2"></circle>
+        <circle cx="12" cy="4" r="2"></circle>
+        <circle cx="19" cy="8" r="2"></circle>
+        <circle cx="19" cy="16" r="2"></circle>
+        <circle cx="12" cy="20" r="2"></circle>
+        <circle cx="5" cy="16" r="2"></circle>
+        <circle cx="5" cy="8" r="2"></circle>
+        <line x1="12" y1="6" x2="12" y2="10"></line>
+        <line x1="17.27" y1="9" x2="13.73" y2="11"></line>
       </svg>`,
-    play: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">
+
+    play: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <polygon points="5 3 19 12 5 21 5 3"></polygon>
       </svg>`,
-    check: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="20 6 9 17 4 12"></polyline>
-      </svg>`,
-    cross: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>`,
-    arrowRight: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-        <polyline points="12 5 19 12 12 19"></polyline>
-      </svg>`,
-    chevronDown: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"></polyline>
-      </svg>`,
-    copy: (size = 16, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-      </svg>`,
-    refresh: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="23 4 23 10 17 10"></polyline>
-        <polyline points="1 20 1 14 7 14"></polyline>
-        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-      </svg>`,
-    zap: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-      </svg>`,
-    shield: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+    shieldCheck: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <path d="M9 12l2 2 4-4"></path>
       </svg>`,
-    info: (size = 18, cls = '') => `
-      <svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+    history: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>`,
+
+    settings: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>`,
+
+    help: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>`,
+
+    info: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="12" y1="16" x2="12" y2="12"></line>
         <line x1="12" y1="8" x2="12.01" y2="8"></line>
       </svg>`,
+
+    arrowCircle: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 16 16 12 12 8"></polyline>
+        <line x1="8" y1="12" x2="16" y2="12"></line>
+      </svg>`,
+
+    linkChain: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+      </svg>`,
+
+    check: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>`,
+
+    cross: (w = 20, h = 20) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>`,
+
+    starGlyph: (w = 18, h = 18) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>`,
+
+    arrowRight: (w = 18, h = 18) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>`,
+
+    zap: (w = 18, h = 18) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>`,
+
+    chevronDown: (w = 18, h = 18) => `
+      <svg width="${w}" height="${h}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>`
   };
 
-  // --------------------------------------------------------------------------
-  // 2. TOAST NOTIFICATIONS
-  // --------------------------------------------------------------------------
-  function showToast(message, type = 'info', duration = 3500) {
-    let container = document.getElementById('ds-toast-container');
+  // ------------------------------------------------------------------------
+  // 2. TOAST NOTIFICATION MANAGER
+  // ------------------------------------------------------------------------
+  DS.toast = function(message, type = "info", duration = 3500) {
+    let container = document.getElementById("ds-toast-container");
     if (!container) {
-      container = document.createElement('div');
-      container.id = 'ds-toast-container';
-      container.className = 'toast-container';
+      container = document.createElement("div");
+      container.id = "ds-toast-container";
+      container.className = "toast-container";
       document.body.appendChild(container);
     }
 
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    
-    let iconSvg = Icons.info(20, 'text-primary');
-    let borderCol = 'var(--border-subtle)';
-    if (type === 'success') {
-      iconSvg = Icons.check(20, 'text-success');
-      borderCol = 'var(--color-success-border)';
-    } else if (type === 'error') {
-      iconSvg = Icons.cross(20, 'text-danger');
-      borderCol = 'var(--color-danger-border)';
-    } else if (type === 'warning') {
-      iconSvg = Icons.zap(20, 'text-warning');
-      borderCol = 'var(--color-warning-border)';
-    }
+    const toast = document.createElement("div");
+    toast.className = "toast";
 
-    toast.style.borderColor = borderCol;
-    toast.innerHTML = `
-      <div style="flex-shrink: 0; margin-top: 1px;">${iconSvg}</div>
-      <div style="flex: 1; font-size: 0.875rem; color: var(--text-primary);">${message}</div>
-    `;
+    let icon = DS.icons.info(18, 18);
+    if (type === "success") icon = DS.icons.check(18, 18);
+    if (type === "error") icon = DS.icons.cross(18, 18);
+    if (type === "warning") icon = DS.icons.zap(18, 18);
 
+    toast.innerHTML = `<span style="color:var(--green);">${icon}</span><span>${message}</span>`;
     container.appendChild(toast);
 
-    setTimeout(() => {
-      toast.style.transition = 'all 200ms ease-out';
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(10px)';
-      setTimeout(() => toast.remove(), 250);
-    }, duration);
-  }
+    requestAnimationFrame(() => {
+      toast.classList.add("show");
+    });
 
-  // --------------------------------------------------------------------------
-  // 3. COUNT-UP ANIMATION (Reveals actual numbers on scroll)
-  // --------------------------------------------------------------------------
-  function countUp(el, endVal, suffix = '', decimals = 1, duration = 1200) {
-    if (prefersReducedMotion) {
-      el.textContent = `${endVal.toFixed(decimals)}${suffix}`;
-      return;
-    }
-    const start = performance.now();
-    function tick(now) {
-      const elapsed = now - start;
+    setTimeout(() => {
+      toast.classList.remove("show");
+      setTimeout(() => toast.remove(), 350);
+    }, duration);
+  };
+
+  // ------------------------------------------------------------------------
+  // 3. NUMERIC COUNT-UP ANIMATION
+  // ------------------------------------------------------------------------
+  DS.countUp = function(el, target, duration = 900, suffix = "", prefix = "") {
+    if (!el) return;
+    const start = 0;
+    const startTime = performance.now();
+    const isFloat = String(target).includes(".");
+    const decimals = isFloat ? String(target).split(".")[1].length : 0;
+    const targetVal = parseFloat(target);
+
+    function update(now) {
+      const elapsed = now - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      // Ease out expo
-      const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      const current = endVal * ease;
-      el.textContent = `${current.toFixed(decimals)}${suffix}`;
+      // Ease-out cubic
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const current = start + (targetVal - start) * ease;
+
+      el.textContent = prefix + (isFloat ? current.toFixed(decimals) : Math.round(current).toLocaleString()) + suffix;
+
       if (progress < 1) {
-        requestAnimationFrame(tick);
+        requestAnimationFrame(update);
       } else {
-        el.textContent = `${endVal.toFixed(decimals)}${suffix}`;
+        el.textContent = prefix + (isFloat ? targetVal.toFixed(decimals) : targetVal.toLocaleString()) + suffix;
       }
     }
-    requestAnimationFrame(tick);
-  }
 
-  // --------------------------------------------------------------------------
-  // 4. SCROLL REVEAL OBSERVER
-  // --------------------------------------------------------------------------
-  function initScrollReveal() {
-    if (prefersReducedMotion) return;
-    const elements = document.querySelectorAll('.reveal-on-scroll');
-    const observer = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-          // If has countup children, trigger them
-          const counts = entry.target.querySelectorAll('[data-countup]');
-          counts.forEach(c => {
-            const val = parseFloat(c.getAttribute('data-countup'));
-            const suffix = c.getAttribute('data-suffix') || '';
-            const dec = parseInt(c.getAttribute('data-decimals') || '1', 10);
-            countUp(c, val, suffix, dec);
-          });
-          obs.unobserve(entry.target);
+    requestAnimationFrame(update);
+  };
+
+  // ------------------------------------------------------------------------
+  // 4. SCROLL & MOTION OBSERVERS
+  // ------------------------------------------------------------------------
+  DS.initScrollObserver = function() {
+    // Top scroll progress hairline
+    const progress = document.getElementById("scroll-progress-bar");
+    const nav = document.querySelector(".top-nav");
+
+    window.addEventListener("scroll", () => {
+      const scrollY = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress && docHeight > 0) {
+        const pct = (scrollY / docHeight) * 100;
+        progress.style.width = pct + "%";
+      }
+
+      if (nav) {
+        if (scrollY > 24) {
+          nav.classList.add("scrolled");
+        } else {
+          nav.classList.remove("scrolled");
         }
-      });
-    }, { threshold: 0.15 });
-
-    elements.forEach(el => observer.observe(el));
-  }
-
-  // --------------------------------------------------------------------------
-  // 5. ACCORDION CONTROLLER
-  // --------------------------------------------------------------------------
-  function initAccordions() {
-    document.querySelectorAll('.accordion-header').forEach(header => {
-      header.addEventListener('click', () => {
-        const item = header.closest('.accordion-item');
-        const isOpen = item.classList.contains('open');
-        // Close siblings if inside same accordion
-        const parent = item.closest('.accordion');
-        if (parent) {
-          parent.querySelectorAll('.accordion-item').forEach(sibling => {
-            if (sibling !== item) sibling.classList.remove('open');
-          });
-        }
-        item.classList.toggle('open', !isOpen);
-      });
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // 6. STICKY NAV BLUR & SHADOW
-  // --------------------------------------------------------------------------
-  function initStickyNav() {
-    const nav = document.querySelector('.site-nav');
-    if (!nav) return;
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 20) {
-        nav.classList.add('scrolled');
-      } else {
-        nav.classList.remove('scrolled');
       }
     }, { passive: true });
-  }
 
-  // --------------------------------------------------------------------------
-  // 7. LIGHT THEME SVG CHARTS (Zero CDN)
-  // --------------------------------------------------------------------------
-  const Charts = {
-    /**
-     * Grouped bar chart for 3-way comparison (Akasic vs Simulated vs Real Stack)
-     */
-    groupedBar({ containerId, data, height = 320, title = '', yAxisTitle = 'Latency (ms, log scale)' }) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-
-      const w = container.clientWidth || 700;
-      const h = height;
-      const margin = { top: 40, right: 30, bottom: 65, left: 60 };
-      const innerW = w - margin.left - margin.right;
-      const innerH = h - margin.top - margin.bottom;
-
-      // Group categories
-      const groups = data.map(d => d.group);
-      const seriesKeys = ['akasic', 'simulated', 'real'];
-      const seriesColors = {
-        akasic: 'var(--accent-blue)',
-        simulated: 'var(--color-simulated)',
-        real: 'var(--color-real-stack)'
-      };
-      const seriesLabels = {
-        akasic: 'Akasic-Hybrid (1 Process)',
-        simulated: 'Decoupled Simulation (SQLite)',
-        real: 'PostgreSQL + Neo4j + Qdrant (Real)'
-      };
-
-      // Max value for log scale
-      let maxVal = 1;
-      data.forEach(d => {
-        seriesKeys.forEach(k => {
-          if (d[k] && d[k] > maxVal) maxVal = d[k];
+    // Scroll reveal observer
+    const revealEls = document.querySelectorAll(".reveal-on-scroll");
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            // If element has data-count-target, trigger countUp
+            const countTarget = entry.target.getAttribute("data-count-target");
+            if (countTarget !== null) {
+              const suffix = entry.target.getAttribute("data-count-suffix") || "";
+              const prefix = entry.target.getAttribute("data-count-prefix") || "";
+              DS.countUp(entry.target, countTarget, 900, suffix, prefix);
+            }
+            observer.unobserve(entry.target);
+          }
         });
-      });
-      maxVal = Math.max(maxVal * 1.5, 1000);
+      }, { threshold: 0.15 });
 
-      const groupBand = innerW / groups.length;
-      const barW = Math.min((groupBand - 18) / seriesKeys.length, 26);
-
-      // Log Y mapping (from 0.1 to maxVal)
-      const minLog = 0.1;
-      function logScaleY(val) {
-        const clamped = Math.max(val || minLog, minLog);
-        const logMin = Math.log10(minLog);
-        const logMax = Math.log10(maxVal);
-        const norm = (Math.log10(clamped) - logMin) / (logMax - logMin);
-        return innerH - norm * innerH;
-      }
-
-      // Y-axis grid lines (powers of 10)
-      const yTicks = [0.1, 1, 10, 100, 1000];
-      let yGridSvg = '';
-      yTicks.forEach(tick => {
-        if (tick <= maxVal) {
-          const yPos = logScaleY(tick);
-          yGridSvg += `
-            <line x1="0" y1="${yPos}" x2="${innerW}" y2="${yPos}" stroke="var(--border-subtle)" stroke-dasharray="3,3" />
-            <text x="-10" y="${yPos + 4}" fill="var(--text-muted)" font-size="11" text-anchor="end" font-family="var(--font-mono)">${tick} ms</text>
-          `;
-        }
-      });
-
-      // Bars SVG
-      let barsSvg = '';
-      data.forEach((d, i) => {
-        const groupX = i * groupBand + (groupBand - barW * seriesKeys.length) / 2;
-        
-        seriesKeys.forEach((key, j) => {
-          const val = d[key];
-          if (val === undefined || val === null) return;
-          const barX = groupX + j * barW;
-          const barY = logScaleY(val);
-          const barH = Math.max(innerH - barY, 3);
-          const fill = seriesColors[key];
-
-          barsSvg += `
-            <rect x="${barX}" y="${barY}" width="${barW - 3}" height="${barH}" fill="${fill}" rx="3" opacity="0.9">
-              <title>${seriesLabels[key]}: ${val.toFixed(2)} ms</title>
-            </rect>
-          `;
-        });
-
-        // X-axis label
-        const centerX = i * groupBand + groupBand / 2;
-        barsSvg += `
-          <text x="${centerX}" y="${innerH + 20}" fill="var(--text-secondary)" font-size="11.5" font-weight="500" text-anchor="middle">
-            ${d.label || d.group}
-          </text>
-        `;
-      });
-
-      // Legend SVG
-      let legendSvg = `
-        <g transform="translate(0, -25)">
-          <rect x="0" y="0" width="12" height="12" rx="2" fill="${seriesColors.akasic}" />
-          <text x="18" y="10" font-size="11.5" font-weight="600" fill="var(--text-primary)">Akasic-Hybrid</text>
-          
-          <rect x="140" y="0" width="12" height="12" rx="2" fill="${seriesColors.simulated}" />
-          <text x="158" y="10" font-size="11.5" fill="var(--text-secondary)">Decoupled Simulation</text>
-          
-          <rect x="310" y="0" width="12" height="12" rx="2" fill="${seriesColors.real}" />
-          <text x="328" y="10" font-size="11.5" fill="var(--text-secondary)">PostgreSQL + Neo4j + Qdrant (Real)</text>
-        </g>
-      `;
-
-      container.innerHTML = `
-        <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow: visible;">
-          <g transform="translate(${margin.left}, ${margin.top})">
-            ${legendSvg}
-            ${yGridSvg}
-            <line x1="0" y1="${innerH}" x2="${innerW}" y2="${innerH}" stroke="var(--border-strong)" />
-            ${barsSvg}
-          </g>
-        </svg>
-      `;
-    },
-
-    /**
-     * Latency breakdown waterfall chart
-     */
-    waterfall({ containerId, stages, height = 240 }) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-
-      const w = container.clientWidth || 550;
-      const h = height;
-      const margin = { top: 25, right: 30, bottom: 45, left: 140 };
-      const innerW = w - margin.left - margin.right;
-      const innerH = h - margin.top - margin.bottom;
-
-      const totalTime = stages.reduce((acc, s) => acc + s.latency_ms, 0) || 1;
-      const barH = Math.min(innerH / stages.length - 8, 22);
-
-      let runningX = 0;
-      let barsSvg = '';
-
-      stages.forEach((s, idx) => {
-        const y = idx * (innerH / stages.length);
-        const wPct = (s.latency_ms / totalTime) * innerW;
-        const xPos = runningX;
-        runningX += wPct;
-
-        barsSvg += `
-          <text x="-12" y="${y + barH/2 + 4}" fill="var(--text-primary)" font-size="11.5" font-weight="500" text-anchor="end">
-            ${s.name}
-          </text>
-          <rect x="${xPos}" y="${y}" width="${Math.max(wPct, 2)}" height="${barH}" fill="${s.color || 'var(--accent-blue)'}" rx="3">
-            <title>${s.name}: ${s.latency_ms.toFixed(2)} ms</title>
-          </rect>
-          <text x="${xPos + wPct + 8}" y="${y + barH/2 + 4}" fill="var(--text-secondary)" font-size="11" font-family="var(--font-mono)">
-            ${s.latency_ms.toFixed(2)} ms
-          </text>
-        `;
-      });
-
-      container.innerHTML = `
-        <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}">
-          <g transform="translate(${margin.left}, ${margin.top})">
-            ${barsSvg}
-          </g>
-        </svg>
-      `;
+      revealEls.forEach(el => obs.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add("revealed"));
     }
   };
 
-  return {
-    Icons,
-    Charts,
-    showToast,
-    countUp,
-    initScrollReveal,
-    initAccordions,
-    initStickyNav,
+  // ------------------------------------------------------------------------
+  // 5. FIRST PAINT SPLASH REVEAL
+  // ------------------------------------------------------------------------
+  DS.initSplash = function() {
+    const splash = document.getElementById("splash-overlay");
+    if (!splash) return;
+
+    if (sessionStorage.getItem("akasic_splash_seen")) {
+      splash.style.display = "none";
+      return;
+    }
+
+    setTimeout(() => {
+      splash.classList.add("hidden");
+      sessionStorage.setItem("akasic_splash_seen", "true");
+      setTimeout(() => splash.remove(), 450);
+    }, 750);
   };
-})();
+
+  // ------------------------------------------------------------------------
+  // 6. THE LOOP STEPPER CONTROLLER ("Step 01 of 04")
+  // ------------------------------------------------------------------------
+  DS.initStepper = function(containerId, options = {}) {
+    const root = document.getElementById(containerId);
+    if (!root) return;
+
+    const steps = root.querySelectorAll(".stepper-tab-btn");
+    const panels = root.querySelectorAll(".stepper-panel");
+    const fill = root.querySelector(".stepper-progress-fill");
+    const stepLabel = root.querySelector(".stepper-indicator-label");
+
+    let current = 0;
+    let timer = null;
+    let isPaused = false;
+    const intervalMs = options.interval || 6000;
+
+    function goTo(idx) {
+      current = idx % steps.length;
+      steps.forEach((btn, i) => btn.classList.toggle("active", i === current));
+      panels.forEach((p, i) => {
+        p.style.display = i === current ? "block" : "none";
+      });
+      if (fill) fill.style.width = ((current + 1) / steps.length * 100) + "%";
+      if (stepLabel) stepLabel.textContent = `Step 0${current + 1} of 0${steps.length}`;
+    }
+
+    steps.forEach((btn, i) => {
+      btn.addEventListener("click", () => {
+        goTo(i);
+        restartTimer();
+      });
+    });
+
+    root.addEventListener("mouseenter", () => { isPaused = true; });
+    root.addEventListener("mouseleave", () => { isPaused = false; });
+
+    function tick() {
+      if (!isPaused) {
+        goTo(current + 1);
+      }
+    }
+
+    function restartTimer() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(tick, intervalMs);
+    }
+
+    goTo(0);
+    restartTimer();
+  };
+
+  // ------------------------------------------------------------------------
+  // 7. SEGMENTED MORPH TOGGLE [The usual way | With Akasic]
+  // ------------------------------------------------------------------------
+  DS.initMorphToggle = function(toggleContainerId, onToggleCallback) {
+    const root = document.getElementById(toggleContainerId);
+    if (!root) return;
+
+    const btns = root.querySelectorAll("button");
+    btns.forEach(b => {
+      b.addEventListener("click", () => {
+        btns.forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        const val = b.getAttribute("data-val");
+        if (typeof onToggleCallback === "function") {
+          onToggleCallback(val);
+        }
+      });
+    });
+  };
+
+  // ------------------------------------------------------------------------
+  // 8. FAQ ACCORDION CONTROLLER
+  // ------------------------------------------------------------------------
+  DS.initAccordion = function(containerId) {
+    const root = document.getElementById(containerId);
+    if (!root) return;
+
+    const items = root.querySelectorAll(".faq-item");
+    items.forEach(item => {
+      const trigger = item.querySelector(".faq-trigger");
+      if (trigger) {
+        trigger.addEventListener("click", () => {
+          const isOpen = item.classList.contains("open");
+          items.forEach(it => it.classList.remove("open"));
+          if (!isOpen) item.classList.add("open");
+        });
+      }
+    });
+  };
+
+  // ------------------------------------------------------------------------
+  // 9. PAPER-THEMED SVG BENCHMARK CHART (GROUPED BAR & HONEST WATERFALL)
+  // ------------------------------------------------------------------------
+  DS.Charts = {
+    groupedBar: function(opts) {
+      const container = document.getElementById(opts.containerId);
+      if (!container) return;
+
+      const data = opts.data || [];
+      const showSimulation = opts.showSimulation !== false;
+      const W = opts.width || container.clientWidth || 700;
+      const H = opts.height || 360;
+      const padLeft = 140;
+      const padRight = 40;
+      const padTop = 30;
+      const padBottom = 40;
+      const chartW = W - padLeft - padRight;
+      const chartH = H - padTop - padBottom;
+
+      // Colors
+      const colAka = "#2f6f4f";
+      const colSim = "#6f7467";
+      const colReal = "#a43b2d";
+
+      // Max value for log scale or linear scale
+      const maxVal = Math.max(...data.map(d => Math.max(d.akasic, d.real, showSimulation ? d.sim : 0)));
+      const groupCount = data.length;
+      const groupH = chartH / groupCount;
+      const barH = showSimulation ? groupH * 0.22 : groupH * 0.32;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="font-family:var(--font-mono); font-size:11px;">`;
+
+      // Hairline Gridlines
+      const ticks = [0.1, 1, 10, 100, 1000];
+      ticks.forEach(t => {
+        if (t <= maxVal * 1.5) {
+          // Log scale projection
+          const norm = Math.log10(Math.max(t, 0.05)) / Math.log10(maxVal * 1.2);
+          const x = padLeft + Math.max(0, norm) * chartW;
+          svg += `<line x1="${x}" y1="${padTop}" x2="${x}" y2="${H - padBottom}" stroke="#c7c3b4" stroke-dasharray="3,3" stroke-width="1"/>`;
+          svg += `<text x="${x}" y="${H - padBottom + 16}" fill="#6f7467" text-anchor="middle">${t}ms</text>`;
+        }
+      });
+
+      // Render Groups
+      data.forEach((d, i) => {
+        const yBase = padTop + i * groupH + groupH * 0.15;
+
+        // Label
+        svg += `<text x="${padLeft - 12}" y="${yBase + groupH * 0.4}" fill="#17191d" font-weight="600" text-anchor="end" font-family="var(--font-body)">${d.name}</text>`;
+
+        // 1. Akasic Bar
+        const akaNorm = Math.log10(Math.max(d.akasic, 0.05)) / Math.log10(maxVal * 1.2);
+        const akaW = Math.max(8, akaNorm * chartW);
+        const yAka = yBase;
+        svg += `<rect x="${padLeft}" y="${yAka}" width="${akaW}" height="${barH}" rx="3" fill="${colAka}"><title>Akasic: ${d.akasic} ms</title></rect>`;
+        svg += `<text x="${padLeft + akaW + 6}" y="${yAka + barH * 0.75}" fill="${colAka}" font-weight="600">${d.akasic}ms</text>`;
+
+        // 2. Simulated Bar (Optional)
+        if (showSimulation) {
+          const simNorm = Math.log10(Math.max(d.sim, 0.05)) / Math.log10(maxVal * 1.2);
+          const simW = Math.max(8, simNorm * chartW);
+          const ySim = yBase + barH + 4;
+          svg += `<rect x="${padLeft}" y="${ySim}" width="${simW}" height="${barH}" rx="3" fill="${colSim}" opacity="0.85"><title>Simulation: ${d.sim} ms</title></rect>`;
+          svg += `<text x="${padLeft + simW + 6}" y="${ySim + barH * 0.75}" fill="${colSim}">${d.sim}ms</text>`;
+        }
+
+        // 3. Real Stack Bar
+        const realNorm = Math.log10(Math.max(d.real, 0.05)) / Math.log10(maxVal * 1.2);
+        const realW = Math.max(8, realNorm * chartW);
+        const yReal = showSimulation ? yBase + (barH + 4) * 2 : yBase + barH + 4;
+        svg += `<rect x="${padLeft}" y="${yReal}" width="${realW}" height="${barH}" rx="3" fill="${colReal}"><title>Real Stack: ${d.real} ms</title></rect>`;
+        svg += `<text x="${padLeft + realW + 6}" y="${yReal + barH * 0.75}" fill="${colReal}" font-weight="600">${d.real}ms</text>`;
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+  };
+
+  global.DS = DS;
+})(window);

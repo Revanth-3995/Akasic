@@ -1,0 +1,16 @@
+# Akasic-Hybrid Font Installation Log
+# Timestamp: 2026-11-28 09:39:12
+
+[STEP 1] Temp directory created: C:\Users\REVANT~1\AppData\Local\Temp\tmp9v21fmon
+[STEP 2] npm install packages: @fontsource/newsreader, @fontsource/inter, @fontsource/jetbrains-mono
+[OK] Vendored newsreader-latin-400-normal.woff2 (21.0 KB) from newsreader-latin-400-normal.woff2
+[OK] Vendored newsreader-latin-500-normal.woff2 (22.1 KB) from newsreader-latin-500-normal.woff2
+[OK] Vendored newsreader-latin-400-italic.woff2 (22.9 KB) from newsreader-latin-400-italic.woff2
+[OK] Vendored inter-latin-400-normal.woff2 (16.3 KB) from inter-latin-400-normal.woff2
+[OK] Vendored inter-latin-500-normal.woff2 (17.1 KB) from inter-latin-500-normal.woff2
+[OK] Vendored inter-latin-600-normal.woff2 (17.2 KB) from inter-latin-600-normal.woff2
+[OK] Vendored jetbrains-mono-latin-400-normal.woff2 (20.3 KB) from jetbrains-mono-latin-400-normal.woff2
+[OK] Vendored jetbrains-mono-latin-500-normal.woff2 (20.9 KB) from jetbrains-mono-latin-500-normal.woff2
+[OK] Vendored jetbrains-mono-latin-600-normal.woff2 (21.0 KB) from jetbrains-mono-latin-600-normal.woff2
+
+[SUMMARY] Successfully vendored 9 woff2 fonts to web/fonts/.

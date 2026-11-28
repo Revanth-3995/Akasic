@@ -1247,6 +1247,9 @@ if RESULTS_DIR.exists():
 # Mount static assets if web directory exists
 if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+    fonts_dir = WEB_DIR / "fonts"
+    if fonts_dir.exists():
+        app.mount("/fonts", StaticFiles(directory=str(fonts_dir)), name="fonts")
 
     NO_CACHE_HEADERS = {
         "Cache-Control": "no-cache, no-store, must-revalidate",

@@ -54,6 +54,9 @@
           <li><a href="#app-data" class="nav-link" data-app-tab="data">Data</a></li>
           <li><a href="#app-ask" class="nav-link" data-app-tab="ask">Ask</a></li>
           <li><a href="#app-compare" class="nav-link" data-app-tab="compare">Compare</a></li>
+          <li><a href="#app-history" class="nav-link" data-app-tab="history">History</a></li>
+          <li><a href="#app-help" class="nav-link" data-app-tab="help">Help</a></li>
+          <li><a href="#app-about" class="nav-link" data-app-tab="about">About</a></li>
         </ul>
       </nav>
 
@@ -838,6 +841,31 @@
             </div>
           </div>
         </div>
+
+        <!-- Small Auxiliary Source Cards: CSV, SQLite, NumPy -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+          <div class="card" style="padding: 18px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-weight: 600;">CSV Files</span>
+              <span class="chip chip-live" style="font-size: 0.65rem; height: 20px;">READY</span>
+            </div>
+            <p class="body-small" style="margin-top: 4px;">Delimited tabular rows parsed directly into columnar arrays.</p>
+          </div>
+          <div class="card" style="padding: 18px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-weight: 600;">SQLite 3NF</span>
+              <span class="chip chip-live" style="font-size: 0.65rem; height: 20px;">READY</span>
+            </div>
+            <p class="body-small" style="margin-top: 4px;">Direct normalized disk tables with B-tree row IDs.</p>
+          </div>
+          <div class="card" style="padding: 18px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-weight: 600;">NumPy Float32</span>
+              <span class="chip chip-live" style="font-size: 0.65rem; height: 20px;">READY</span>
+            </div>
+            <p class="body-small" style="margin-top: 4px;">Zero-copy binary vector embedding memory dumps.</p>
+          </div>
+        </div>
       </div>
 
       <!-- Sub-View 3: Import Wizard -->
@@ -847,16 +875,49 @@
         <p class="body-small" style="margin-bottom: 24px;">Select the tables, graph edge labels, and vector collections to map into Akasic's unified entity ID space.</p>
         
         <div class="card" style="padding: 24px; margin-bottom: 24px;">
-          <div style="font-weight: 600; margin-bottom: 12px;">Introspected External Schemas:</div>
+          <div style="font-weight: 600; margin-bottom: 12px;">Map Entities to Unified Substrates:</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">PostgreSQL Table:</label>
+              <select class="btn btn-secondary btn-sm" style="width: 100%; text-align: left;" id="map-select-rel">
+                <option value="vehicles">public.vehicles → Columnar Store</option>
+              </select>
+            </div>
+            <div>
+              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">Neo4j Relationship:</label>
+              <select class="btn btn-secondary btn-sm" style="width: 100%; text-align: left;" id="map-select-graph">
+                <option value="CAN_REACH">[:CAN_REACH] → CSR Graph</option>
+              </select>
+            </div>
+            <div>
+              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">Qdrant Collection:</label>
+              <select class="btn btn-secondary btn-sm" style="width: 100%; text-align: left;" id="map-select-vector">
+                <option value="vehicle_embeddings">vehicle_embeddings → HNSW-LSM</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="font-weight: 600; margin-bottom: 8px; margin-top: 16px;">Introspected External Schemas:</div>
           <div id="import-schema-tree" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-soft); line-height: 1.8;">
             ✔ PostgreSQL: public.vehicles (300 rows) → Relational Columnar Table<br>
             ✔ Neo4j: (:Vehicle)-[:CAN_REACH*1..3]->(:ChargingStation) (1,566 edges) → CSR Graph Store<br>
             ✔ Qdrant: collection 'vehicle_embeddings' (300 vectors, 64-dim float32) → HNSW-LSM Vector Store
           </div>
+
+          <div id="import-progress-wrap" style="display: none; margin-top: 16px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.8rem; font-family: var(--font-mono);">
+              <span>Importing batched entities into single WAL...</span>
+              <span id="import-progress-pct">100%</span>
+            </div>
+            <div class="stepper-progress-bar" style="margin-bottom: 0;">
+              <div class="stepper-progress-fill" id="import-progress-fill" style="width: 100%;"></div>
+            </div>
+          </div>
         </div>
 
         <div style="display: flex; gap: 12px;">
-          <button class="btn btn-primary" id="btn-execute-import">Execute WAL-Logged Import</button>
+          <button class="btn btn-secondary" id="btn-dry-run-import">1. Dry-Run Plan</button>
+          <button class="btn btn-primary" id="btn-execute-import">2. Execute WAL-Logged Import</button>
           <span class="chip chip-live" id="import-result-badge" style="display: none; align-self: center;">IMPORT VERIFIED</span>
         </div>
       </div>
@@ -876,6 +937,7 @@
               <option value="preset-3">Regime B: Graph-Guided Traversal (60%)</option>
               <option value="preset-4">Regime C: Post-Filter Top-K (GLS Trap)</option>
             </select>
+            <button class="btn btn-secondary btn-sm" id="btn-export-results-csv">Export CSV</button>
             <button class="btn btn-primary btn-sm" id="btn-run-workspace-query">Execute Query</button>
           </div>
         </div>
@@ -994,23 +1056,149 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
         <h2 class="h2-section" style="margin-bottom: 8px;">Compare vs Conventional Stacks</h2>
         <p class="body-small" style="margin-bottom: 24px;">Live measured execution comparison across single-engine and multi-process stacks.</p>
 
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px;">
           <div class="card" style="border-left: 4px solid var(--green);">
             <div class="eyebrow" style="color: var(--green);">AKASIC-HYBRID</div>
-            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;">9.92 ms</div>
+            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;" id="compare-aka-ms">9.92 ms</div>
             <div class="body-small">0 wire bytes • 0 network hops • 1 single process</div>
           </div>
 
           <div class="card" style="border-left: 4px solid var(--muted);">
             <div class="eyebrow">SIMULATED STACK</div>
-            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;">1.57 ms</div>
+            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;" id="compare-sim-ms">1.57 ms</div>
             <div class="body-small">In-process SQLite + graph worker + hnswlib</div>
           </div>
 
           <div class="card" style="border-left: 4px solid var(--red);">
             <div class="eyebrow" style="color: var(--red);">REAL PRODUCTION STACK</div>
-            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;">881.63 ms</div>
+            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;" id="compare-real-ms">881.63 ms</div>
             <div class="body-small">2,281 bytes • 4 TCP/Bolt/HTTP hops • 3 servers</div>
+          </div>
+        </div>
+
+        <!-- Projected Network RTT Interactive Slider -->
+        <div class="card" style="padding: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div>
+              <div class="eyebrow" style="margin-bottom: 2px;">PROJECTED DECOUPLED LATENCY SENSITIVITY</div>
+              <div style="font-weight: 600;">Simulate Inter-Process Network Round-Trip Time (RTT)</div>
+            </div>
+            <div style="text-align: right;">
+              <span class="eyebrow" style="margin-bottom: 0;">NETWORK RTT</span>
+              <div style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 600; color: var(--green);" id="compare-rtt-val">5.0 ms</div>
+            </div>
+          </div>
+          <p class="body-small" style="margin-bottom: 16px;">
+            Decoupled multi-store architectures require coordinating queries across 3 separate server processes (PostgreSQL, Neo4j, Qdrant) over loopback or LAN. As network latency increases, cross-store hops compound: \(T_{\text{total}} = T_{\text{compute}} + (4 \times \text{RTT})\). Akasic remains flat at zero network hops.
+          </p>
+          <input type="range" id="compare-rtt-slider" min="0" max="50" step="0.5" value="5" style="width: 100%; accent-color: var(--green); cursor: pointer; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft);">
+            <span>0 ms (Local IPC)</span>
+            <span>5 ms (Same Datacenter)</span>
+            <span>20 ms (Cross-Region)</span>
+            <span>50 ms (Cloud / WAN)</span>
+          </div>
+          <div style="margin-top: 16px; padding: 12px 16px; background: var(--paper-3); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+            <span>Projected Decoupled Stack Response Time:</span>
+            <span style="font-family: var(--font-mono); font-weight: 700; color: var(--red);" id="projected-decoupled-total">901.63 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-View 7: History Log -->
+      <div id="app-view-history" class="app-sub-view" style="display: none;">
+        <div class="eyebrow">QUERY AUDIT TRAIL</div>
+        <h2 class="h2-section" style="margin-bottom: 8px;">Query Execution History</h2>
+        <p class="body-small" style="margin-bottom: 24px;">Audit log of recent queries executed against the unified storage engine.</p>
+        <div class="card" style="padding: 20px;">
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>TIMESTAMP</th>
+                  <th>QUERY TYPE</th>
+                  <th>PLAN STRATEGY</th>
+                  <th>LATENCY</th>
+                  <th>WIRE BYTES</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-tbody">
+                <tr>
+                  <td class="tabular-num">Just now</td>
+                  <td>Flagship 3-Model Join</td>
+                  <td><span class="chip chip-tag-solid">Strategy B</span></td>
+                  <td class="tabular-num" style="color: var(--green);">9.92 ms</td>
+                  <td class="tabular-num">0 B (Zero-Copy)</td>
+                  <td><span class="chip chip-live">SUCCESS</span></td>
+                </tr>
+                <tr>
+                  <td class="tabular-num">1 min ago</td>
+                  <td>Regime A Inline Filter</td>
+                  <td><span class="chip chip-tag-solid">Strategy A</span></td>
+                  <td class="tabular-num" style="color: var(--green);">1.12 ms</td>
+                  <td class="tabular-num">0 B (Zero-Copy)</td>
+                  <td><span class="chip chip-live">SUCCESS</span></td>
+                </tr>
+                <tr>
+                  <td class="tabular-num">3 mins ago</td>
+                  <td>Dijkstra CSR Traversal</td>
+                  <td><span class="chip chip-tag-solid">CSR Heap</span></td>
+                  <td class="tabular-num" style="color: var(--green);">0.68 ms</td>
+                  <td class="tabular-num">0 B (Zero-Copy)</td>
+                  <td><span class="chip chip-live">SUCCESS</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-View 8: Help & Operator Guide -->
+      <div id="app-view-help" class="app-sub-view" style="display: none;">
+        <div class="eyebrow">DOCUMENTATION & SHORTCUTS</div>
+        <h2 class="h2-section" style="margin-bottom: 8px;">Operator Guide & Keyboard Shortcuts</h2>
+        <p class="body-small" style="margin-bottom: 24px;">Quick reference for navigating Akasic-Hybrid and writing unified SQL/Cypher statements.</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div class="card">
+            <h3 class="h3-card" style="margin-bottom: 12px;">Global Keyboard Shortcuts</h3>
+            <ul style="list-style: none; padding: 0; margin: 0; line-height: 2; font-family: var(--font-mono); font-size: 0.85rem;">
+              <li><kbd style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">D</kbd> Toggle Presenter Demo Studio</li>
+              <li><kbd style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">E</kbd> Execute Active Command (in Demo)</li>
+              <li><kbd style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">N</kbd> Toggle Talking Notes (in Demo)</li>
+              <li><kbd style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">Esc</kbd> Exit Presenter Demo Studio</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="h3-card" style="margin-bottom: 12px;">Tripartite SQL/Cypher Syntax</h3>
+            <p class="body-small" style="margin-bottom: 8px;">Combine tables, relationships, and similarity in a single query:</p>
+            <pre class="code-box" style="font-size: 0.78rem; padding: 12px;">SELECT v.id, c.name, distance(i.emb, $q) AS sim
+FROM vehicles v
+JOIN stations c ON (v)-[:CAN_REACH*1..3]->(c)
+JOIN incidents i ON i.vid = v.id
+WHERE v.soc &lt; 0.20
+ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-View 9: About Architecture Statement -->
+      <div id="app-view-about" class="app-sub-view" style="display: none;">
+        <div class="eyebrow">RESEARCH PROTOTYPE STATEMENT</div>
+        <h2 class="h2-section" style="margin-bottom: 8px;">Akasic-Hybrid Architecture</h2>
+        <p class="body-small" style="margin-bottom: 24px;">A native vector-relational-graph database engine with an Adaptive Learned Query Planner.</p>
+        <div class="card" style="padding: 24px; line-height: 1.7;">
+          <h3 class="h3-card" style="margin-bottom: 12px;">Core Architectural Tenets</h3>
+          <p class="body-small" style="margin-bottom: 12px;">
+            Akasic-Hybrid unifies three traditionally disparate data models into a single memory-mapped address space:
+          </p>
+          <ul class="body-small" style="padding-left: 20px; margin-bottom: 16px;">
+            <li><strong>Single 64-bit Entity Address Space:</strong> Table ID (16 bits) + Row Offset (48 bits). Every vertex, table record, and vector embedding shares the exact same pointer format.</li>
+            <li><strong>Single Buffer Pool &amp; WAL:</strong> No distributed two-phase commit (2PC) or cross-engine synchronization lag. All modifications log to a unified write-ahead log with CRC32 frame checksums.</li>
+            <li><strong>Adaptive Learned Query Planner (ALQP):</strong> Dynamically chooses between pre-filtering (Strategy A), graph-guided pruning (Strategy B), and post-filtering (Strategy C) via empirical selectivity probing.</li>
+          </ul>
+          <div class="body-small" style="color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 12px;">
+            Designed and evaluated as a research prototype. All benchmarks measured locally on test hardware or verified from reproducibility evidence in <code style="font-family: var(--font-mono);">results/</code>.
           </div>
         </div>
       </div>

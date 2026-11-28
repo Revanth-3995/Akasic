@@ -1,7 +1,7 @@
 # Pixel-Specific Redesign Progress & Provenance Register
 
 **Milestone**: v2.2-specific Pixel-Specific Redesign  
-**Current Tag**: `sp-0`  
+**Current Tag**: `sp-4`  
 **Theme**: Warm editorial paper aesthetic (LiveEver Reference A) + Conversational tension structure (Namma Mentors Reference B)  
 
 ---
@@ -15,36 +15,36 @@
   - [x] Write `docs/DESIGN_SPEC.md` and `docs/SP_AUDIT.md`.
   - [x] Copy pre-redesign screenshots to `docs/figures/screens/sp_before/`.
   - [x] Commit and tag `sp-0`.
-- [ ] **Step 1: Design System** (`sp-1`)
-  - [ ] Vendor OFL fonts (Newsreader, Inter, JetBrains Mono) into `web/fonts/` with `@font-face` declarations.
-  - [ ] Log font installation to `docs/evidence/font_install.log`.
-  - [ ] Rebuild `web/ds.css` with exact extracted paper tokens (`--paper: #ecebe2`, `--paper-2: #f5f3ea`, `--ink: #17191d`, `--green: #2f6f4f`, `--line: #c7c3b4`).
-  - [ ] Rebuild `web/ds.js` with thin line SVG icons, paper SVG charts, count-up animations, stepper controller, and toast manager.
-  - [ ] Commit and tag `sp-1`.
-- [ ] **Step 2: Brand, Imagery and Illustration** (`sp-2`)
-  - [ ] Craft Borromean interlocked 3-ring brand mark in inline SVG (glossy ink stroke `#17191d` with inner highlight and faint drop shadow).
-  - [ ] Build rotating 260px hero mark with orbit chips (TABLES, GRAPHS, VECTORS).
-  - [ ] Build original flat line illustrations: "Three islands", "One engine", loop step glyphs, empty states, and crash scene.
-  - [ ] Commit and tag `sp-2`.
-- [ ] **Step 3: Landing Page (`#/`) Rebuild** (`sp-3`)
-  - [ ] Sticky 72px paper nav with brand lockup, links, and chips.
-  - [ ] Two-column hero with editorial serif H1 (*"Your data is connected. Your databases aren't."*) and LiveEver-style "Akasic Control Center" live mini console.
-  - [ ] Questions band with 5 speech bubbles in an arc around the brand mark.
-  - [ ] Stakes section with "Three islands" illustration and red-cross problem list.
-  - [ ] One Engine section with segmented toggle and 3 tagged feature cards.
-  - [ ] The Loop 4-step auto-advancing stepper ("Step 01 of 04").
-  - [ ] Proof section with honest grouped bars and 4 verification count-up tiles.
-  - [ ] Choose Your Path (3 cards: WATCH, TRY, CONNECT) and marquee strip.
-  - [ ] FAQ accordion and deep ink closing band with paper footer.
-  - [ ] Commit and tag `sp-3`.
-- [ ] **Step 4: Product App (`#/app`) in LiveEver Shell** (`sp-4`)
-  - [ ] Top nav in single row with line icons and live status chips.
-  - [ ] Home view with hero block and 3-step control center card.
-  - [ ] Connect deck with PostgreSQL, Neo4j, Qdrant cards and "Use sample data" shortcut.
-  - [ ] Import wizard with schema tree and progress bar.
-  - [ ] Ask query console with presets, results grid, and "How it ran" ALQP operator tree.
-  - [ ] Data browser and Compare view with stage waterfalls.
-  - [ ] Commit and tag `sp-4`.
+- [x] **Step 1: Design System** (`sp-1`)
+  - [x] Vendor OFL fonts (Newsreader, Inter, JetBrains Mono) into `web/fonts/` with `@font-face` declarations.
+  - [x] Log font installation to `docs/evidence/font_install.log`.
+  - [x] Rebuild `web/ds.css` with exact extracted paper tokens (`--paper: #ecebe2`, `--paper-2: #f5f3ea`, `--ink: #17191d`, `--green: #2f6f4f`, `--line: #c7c3b4`).
+  - [x] Rebuild `web/ds.js` with thin line SVG icons, paper SVG charts, count-up animations, stepper controller, and toast manager.
+  - [x] Commit and tag `sp-1`.
+- [x] **Step 2: Brand, Imagery and Illustration** (`sp-2`)
+  - [x] Craft Borromean interlocked 3-ring brand mark in inline SVG (glossy ink stroke `#17191d` with inner highlight and faint drop shadow).
+  - [x] Build rotating 260px hero mark with orbit chips (TABLES, GRAPHS, VECTORS).
+  - [x] Build original flat line illustrations: "Three islands", "One engine", loop step glyphs, empty states, and crash scene.
+  - [x] Commit and tag `sp-2`.
+- [x] **Step 3: Landing Page (`#/`) Rebuild** (`sp-3`)
+  - [x] Sticky 72px paper nav with brand lockup, links, and chips.
+  - [x] Two-column hero with editorial serif H1 (*"Your data is connected. Your databases aren't."*) and LiveEver-style "Akasic Control Center" live mini console.
+  - [x] Questions band with 5 speech bubbles in an arc around the brand mark.
+  - [x] Stakes section with "Three islands" illustration and red-cross problem list.
+  - [x] One Engine section with segmented toggle and 3 tagged feature cards.
+  - [x] The Loop 4-step auto-advancing stepper ("Step 01 of 04").
+  - [x] Proof section with honest grouped bars and 4 verification count-up tiles.
+  - [x] Choose Your Path (3 cards: WATCH, TRY, CONNECT) and marquee strip.
+  - [x] FAQ accordion and deep ink closing band with paper footer.
+  - [x] Commit and tag `sp-3`.
+- [x] **Step 4: Product App (`#/app`) in LiveEver Shell** (`sp-4`)
+  - [x] Top nav in single row with line icons and live status chips.
+  - [x] Home view with hero block and 3-step control center card.
+  - [x] Connect deck with PostgreSQL, Neo4j, Qdrant cards and "Use sample data" shortcut.
+  - [x] Import wizard with schema tree and progress bar.
+  - [x] Ask query console with presets, results grid, and "How it ran" ALQP operator tree.
+  - [x] Data browser and Compare view with stage waterfalls and RTT sensitivity slider.
+  - [x] Commit and tag `sp-4`.
 - [ ] **Step 5: Presenter Demo Studio Restyle** (`sp-5`)
   - [ ] Restyle full-screen Demo Studio into paper theme.
   - [ ] 17-command catalog, 2-min & 8-min tours, 3-card latency comparison, crash panel, and reset in <10s.

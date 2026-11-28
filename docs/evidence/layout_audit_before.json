@@ -1,3336 +1,3718 @@
 {
-  "timestamp": "2026-11-28 10:32:32",
-  "phase": "before",
-  "totalRuns": 88,
-  "failingRuns": 53,
   "results": [
     {
       "route": "#/",
-      "routeName": "landing",
+      "name": "landing",
       "width": 1024,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1024x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1024x768.png",
-      "audit": {
-        "viewportWidth": 1024,
-        "viewportHeight": 768,
+      "scale": 1.0,
+      "screenshot": "landing_1024px_s10.png",
+      "metrics": {
+        "vw": 1024,
+        "vh": 1080,
+        "hasHScroll": true,
         "scrollWidth": 1049,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
+        "overflowCount": 9,
+        "overflowSamples": [
           {
-            "desc": "div",
+            "tag": "DIV",
+            "id": null,
+            "className": null,
             "right": 1049,
-            "width": 308
+            "vw": 1024
           },
           {
-            "desc": "div",
+            "tag": "DIV",
+            "id": null,
+            "className": null,
             "right": 1033,
-            "width": 85
+            "vw": 1024
           },
           {
-            "desc": "span.chip.chip-live",
+            "tag": "SPAN",
+            "id": null,
+            "className": "chip chip-live",
             "right": 1033,
-            "width": 85
+            "vw": 1024
+          },
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1660,
+            "vw": 1024
           }
         ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 58,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1049px) exceeds window.innerWidth (1024px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app",
-      "routeName": "app_home",
-      "width": 1024,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1024x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1024x768.png",
-      "audit": {
-        "viewportWidth": 1024,
-        "viewportHeight": 768,
-        "scrollWidth": 1024,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1024,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1024x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1024x768.png",
-      "audit": {
-        "viewportWidth": 1024,
-        "viewportHeight": 768,
-        "scrollWidth": 1009,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1024,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1024x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1024x768.png",
-      "audit": {
-        "viewportWidth": 1024,
-        "viewportHeight": 768,
-        "scrollWidth": 1024,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1024,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1024x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1024x768.png",
-      "audit": {
-        "viewportWidth": 1024,
-        "viewportHeight": 768,
-        "scrollWidth": 1024,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1024,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1024x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1024x768.png",
-      "audit": {
-        "viewportWidth": 1024,
-        "viewportHeight": 768,
-        "scrollWidth": 1009,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": true,
         "orphanHeadings": [
           {
-            "tag": "h2",
-            "text": "Ask Your First Question",
-            "orphanWord": "Question"
-          }
-        ],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "1 headings have single-word orphan line: 'Question' in <h2>"
-        ]
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1024,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1024x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1024x768.png",
-      "audit": {
-        "viewportWidth": 1024,
-        "viewportHeight": 768,
-        "scrollWidth": 1009,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1024,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1024x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1024x768.png",
-      "audit": {
-        "viewportWidth": 1024,
-        "viewportHeight": 768,
-        "scrollWidth": 1009,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
+          },
           {
-            "tag": "h2",
-            "text": "Guided Presenter Console",
-            "orphanWord": "Console"
+            "tag": "H2",
+            "text": "Real numbers. Including the ones that do...",
+            "lastWord": "us."
+          },
+          {
+            "tag": "H2",
+            "text": "Don't stitch three databases together. A...",
+            "lastWord": "one."
           }
         ],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "1 headings have single-word orphan line: 'Console' in <h2>"
-        ]
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/",
-      "routeName": "landing",
+      "name": "landing",
       "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1280x800",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1280x800.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
+      "scale": 1.0,
+      "screenshot": "landing_1280px_s10.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
         "scrollWidth": 1305,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
+        "overflowCount": 7,
+        "overflowSamples": [
           {
-            "desc": "div",
+            "tag": "DIV",
+            "id": null,
+            "className": null,
             "right": 1305,
-            "width": 308
+            "vw": 1280
           },
           {
-            "desc": "div",
+            "tag": "DIV",
+            "id": null,
+            "className": null,
             "right": 1289,
-            "width": 85
+            "vw": 1280
           },
           {
-            "desc": "span.chip.chip-live",
+            "tag": "SPAN",
+            "id": null,
+            "className": "chip chip-live",
             "right": 1289,
-            "width": 85
+            "vw": 1280
+          },
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1684,
+            "vw": 1280
           }
         ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
         "orphanHeadings": [
           {
-            "tag": "h2",
-            "text": "Ask your first question",
-            "orphanWord": "question"
+            "tag": "H2",
+            "text": "Ask your first question...",
+            "lastWord": "question"
           },
           {
-            "tag": "h2",
-            "text": "One engine. Everything you need to ask across your",
-            "orphanWord": "data."
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
           }
         ],
-        "firstScreenEmptyBottomPx": 138,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1305px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary",
-          "2 headings have single-word orphan line: 'question' in <h2>, 'data.' in <h2>"
-        ]
-      }
-    },
-    {
-      "route": "#/app",
-      "routeName": "app_home",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1280x800",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1280x800.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1413,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1413,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1413,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1396,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1413px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1280x800",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1280x800.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1413,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1413,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1413,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1396,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1413px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1280x800",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1280x800.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1413,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1413,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1413,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1396,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1413px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1280x800",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1280x800.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1413,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1413,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1413,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1396,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1413px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1280x800",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1280x800.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1406,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1406,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1406,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1389,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1406px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1280x800",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1280x800.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1406,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1406,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1406,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1389,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1406px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1280x800",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1280x800.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1406,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1406,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1406,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1389,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1406px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
+        "emptyRegionAtBottom": 199
       }
     },
     {
       "route": "#/",
-      "routeName": "landing",
+      "name": "landing",
+      "width": 1280,
+      "scale": 1.25,
+      "screenshot": "landing_1280px_s125.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1305,
+        "overflowCount": 7,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": null,
+            "right": 1305,
+            "vw": 1280
+          },
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": null,
+            "right": 1289,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "chip chip-live",
+            "right": 1289,
+            "vw": 1280
+          },
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1676,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
+        "orphanHeadings": [
+          {
+            "tag": "H2",
+            "text": "Ask your first question...",
+            "lastWord": "question"
+          },
+          {
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
+          }
+        ],
+        "emptyRegionAtBottom": 199
+      }
+    },
+    {
+      "route": "#/",
+      "name": "landing",
+      "width": 1280,
+      "scale": 1.5,
+      "screenshot": "landing_1280px_s15.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1305,
+        "overflowCount": 7,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": null,
+            "right": 1305,
+            "vw": 1280
+          },
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": null,
+            "right": 1289,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "chip chip-live",
+            "right": 1289,
+            "vw": 1280
+          },
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1665,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
+        "orphanHeadings": [
+          {
+            "tag": "H2",
+            "text": "Ask your first question...",
+            "lastWord": "question"
+          },
+          {
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
+          }
+        ],
+        "emptyRegionAtBottom": 199
+      }
+    },
+    {
+      "route": "#/",
+      "name": "landing",
       "width": 1366,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1366x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1366x768.png",
-      "audit": {
-        "viewportWidth": 1366,
-        "viewportHeight": 768,
+      "scale": 1.0,
+      "screenshot": "landing_1366px_s10.png",
+      "metrics": {
+        "vw": 1366,
+        "vh": 1080,
+        "hasHScroll": true,
         "scrollWidth": 1376,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
+        "overflowCount": 5,
+        "overflowSamples": [
           {
-            "desc": "div",
+            "tag": "DIV",
+            "id": null,
+            "className": null,
             "right": 1376,
-            "width": 308
+            "vw": 1366
+          },
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1696,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1406,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1538,
+            "vw": 1366
           }
         ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 114,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1376px) exceeds window.innerWidth (1366px)",
-          "1 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app",
-      "routeName": "app_home",
-      "width": 1366,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1366x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1366x768.png",
-      "audit": {
-        "viewportWidth": 1366,
-        "viewportHeight": 768,
-        "scrollWidth": 1456,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
+        "orphanHeadings": [
           {
-            "desc": "div.nav-actions",
-            "right": 1456,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1456,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1439,
-            "width": 12
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
           }
         ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1456px) exceeds window.innerWidth (1366px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1366,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1366x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1366x768.png",
-      "audit": {
-        "viewportWidth": 1366,
-        "viewportHeight": 768,
-        "scrollWidth": 1456,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1456,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1456,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1439,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1456px) exceeds window.innerWidth (1366px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1366,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1366x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1366x768.png",
-      "audit": {
-        "viewportWidth": 1366,
-        "viewportHeight": 768,
-        "scrollWidth": 1456,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1456,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1456,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1439,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1456px) exceeds window.innerWidth (1366px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1366,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1366x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1366x768.png",
-      "audit": {
-        "viewportWidth": 1366,
-        "viewportHeight": 768,
-        "scrollWidth": 1456,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1456,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1456,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1439,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1456px) exceeds window.innerWidth (1366px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1366,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1366x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1366x768.png",
-      "audit": {
-        "viewportWidth": 1366,
-        "viewportHeight": 768,
-        "scrollWidth": 1449,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1449,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1449,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1432,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1449px) exceeds window.innerWidth (1366px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1366,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1366x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1366x768.png",
-      "audit": {
-        "viewportWidth": 1366,
-        "viewportHeight": 768,
-        "scrollWidth": 1449,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1449,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1449,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1432,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1449px) exceeds window.innerWidth (1366px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1366,
-      "height": 768,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1366x768",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1366x768.png",
-      "audit": {
-        "viewportWidth": 1366,
-        "viewportHeight": 768,
-        "scrollWidth": 1449,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1449,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1449,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1432,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1449px) exceeds window.innerWidth (1366px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
+        "emptyRegionAtBottom": 215
       }
     },
     {
       "route": "#/",
-      "routeName": "landing",
+      "name": "landing",
       "width": 1440,
-      "height": 900,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1440x900",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1440x900.png",
-      "audit": {
-        "viewportWidth": 1440,
-        "viewportHeight": 900,
+      "scale": 1.0,
+      "screenshot": "landing_1440px_s10.png",
+      "metrics": {
+        "vw": 1440,
+        "vh": 1080,
+        "hasHScroll": false,
         "scrollWidth": 1425,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1725,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1566,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1725,
+            "vw": 1440
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
         "orphanHeadings": [
           {
-            "tag": "h2",
-            "text": "One loop. Four steps. Your answer.",
-            "orphanWord": "answer."
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
           }
         ],
-        "firstScreenEmptyBottomPx": 215,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "1 headings have single-word orphan line: 'answer.' in <h2>"
-        ]
-      }
-    },
-    {
-      "route": "#/app",
-      "routeName": "app_home",
-      "width": 1440,
-      "height": 900,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1440x900",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1440x900.png",
-      "audit": {
-        "viewportWidth": 1440,
-        "viewportHeight": 900,
-        "scrollWidth": 1493,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1493,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1493,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1476,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1493px) exceeds window.innerWidth (1440px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1440,
-      "height": 900,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1440x900",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1440x900.png",
-      "audit": {
-        "viewportWidth": 1440,
-        "viewportHeight": 900,
-        "scrollWidth": 1493,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1493,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1493,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1476,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1493px) exceeds window.innerWidth (1440px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1440,
-      "height": 900,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1440x900",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1440x900.png",
-      "audit": {
-        "viewportWidth": 1440,
-        "viewportHeight": 900,
-        "scrollWidth": 1493,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1493,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1493,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1476,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1493px) exceeds window.innerWidth (1440px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1440,
-      "height": 900,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1440x900",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1440x900.png",
-      "audit": {
-        "viewportWidth": 1440,
-        "viewportHeight": 900,
-        "scrollWidth": 1493,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1493,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1493,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1476,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1493px) exceeds window.innerWidth (1440px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1440,
-      "height": 900,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1440x900",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1440x900.png",
-      "audit": {
-        "viewportWidth": 1440,
-        "viewportHeight": 900,
-        "scrollWidth": 1493,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1493,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1493,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1476,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1493px) exceeds window.innerWidth (1440px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1440,
-      "height": 900,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1440x900",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1440x900.png",
-      "audit": {
-        "viewportWidth": 1440,
-        "viewportHeight": 900,
-        "scrollWidth": 1493,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1493,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1493,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1476,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1493px) exceeds window.innerWidth (1440px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1440,
-      "height": 900,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1440x900",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1440x900.png",
-      "audit": {
-        "viewportWidth": 1440,
-        "viewportHeight": 900,
-        "scrollWidth": 1493,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1493,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1493,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1476,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1493px) exceeds window.innerWidth (1440px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
+        "emptyRegionAtBottom": 215
       }
     },
     {
       "route": "#/",
-      "routeName": "landing",
+      "name": "landing",
       "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1536x864",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1536x864.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
+      "scale": 1.0,
+      "screenshot": "landing_1536px_s10.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": false,
         "scrollWidth": 1521,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1764,
+            "vw": 1536
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1606,
+            "vw": 1536
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1764,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
         "orphanHeadings": [
           {
-            "tag": "h2",
-            "text": "One loop. Four steps. Your answer.",
-            "orphanWord": "answer."
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
           }
         ],
-        "firstScreenEmptyBottomPx": 189,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "1 headings have single-word orphan line: 'answer.' in <h2>"
-        ]
-      }
-    },
-    {
-      "route": "#/app",
-      "routeName": "app_home",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1536x864",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1536x864.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1536x864",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1536x864.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1536x864",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1536x864.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1536x864",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1536x864.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1536x864",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1536x864.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1536x864",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1536x864.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1536x864",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1536x864.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 215
       }
     },
     {
       "route": "#/",
-      "routeName": "landing",
+      "name": "landing",
+      "width": 1536,
+      "scale": 1.25,
+      "screenshot": "landing_1536px_s125.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1521,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1754,
+            "vw": 1536
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1596,
+            "vw": 1536
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1754,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
+        "orphanHeadings": [
+          {
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
+          }
+        ],
+        "emptyRegionAtBottom": 215
+      }
+    },
+    {
+      "route": "#/",
+      "name": "landing",
+      "width": 1536,
+      "scale": 1.5,
+      "screenshot": "landing_1536px_s15.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1521,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "marquee-content",
+            "right": 1743,
+            "vw": 1536
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1585,
+            "vw": 1536
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "eyebrow-chip",
+            "right": 1743,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
+        "orphanHeadings": [
+          {
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
+          }
+        ],
+        "emptyRegionAtBottom": 215
+      }
+    },
+    {
+      "route": "#/",
+      "name": "landing",
       "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1920x1080",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1920x1080.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
+      "scale": 1.0,
+      "screenshot": "landing_1920px_s10.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
         "scrollWidth": 1905,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
         "orphanHeadings": [
           {
-            "tag": "h2",
-            "text": "One loop. Four steps. Your answer.",
-            "orphanWord": "answer."
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
           }
         ],
-        "firstScreenEmptyBottomPx": 297,
-        "firstScreenHasExcessEmpty": true,
-        "issues": [
-          "1 headings have single-word orphan line: 'answer.' in <h2>",
-          "First screen has 297px empty space at bottom (> 280px)"
-        ]
-      }
-    },
-    {
-      "route": "#/app",
-      "routeName": "app_home",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1920x1080",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1920x1080.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1920x1080",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1920x1080.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1920x1080",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1920x1080.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1920x1080",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1920x1080.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1920x1080",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1920x1080.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1920x1080",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1920x1080.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "1920x1080",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1920x1080.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 215
       }
     },
     {
       "route": "#/",
-      "routeName": "landing",
+      "name": "landing",
+      "width": 1920,
+      "scale": 1.25,
+      "screenshot": "landing_1920px_s125.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1905,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
+        "orphanHeadings": [
+          {
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
+          }
+        ],
+        "emptyRegionAtBottom": 215
+      }
+    },
+    {
+      "route": "#/",
+      "name": "landing",
+      "width": 1920,
+      "scale": 1.5,
+      "screenshot": "landing_1920px_s15.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1905,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
+        "orphanHeadings": [
+          {
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
+          }
+        ],
+        "emptyRegionAtBottom": 215
+      }
+    },
+    {
+      "route": "#/",
+      "name": "landing",
       "width": 2560,
-      "height": 1440,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "2560x1440",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_2560x1440.png",
-      "audit": {
-        "viewportWidth": 2560,
-        "viewportHeight": 1440,
+      "scale": 1.0,
+      "screenshot": "landing_2560px_s10.png",
+      "metrics": {
+        "vw": 2560,
+        "vh": 1080,
+        "hasHScroll": false,
         "scrollWidth": 2545,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": false,
         "orphanHeadings": [
           {
-            "tag": "h2",
-            "text": "One loop. Four steps. Your answer.",
-            "orphanWord": "answer."
+            "tag": "H2",
+            "text": "One stitched-together stack can cost you...",
+            "lastWord": "months."
           }
         ],
-        "firstScreenEmptyBottomPx": 477,
-        "firstScreenHasExcessEmpty": true,
-        "issues": [
-          "1 headings have single-word orphan line: 'answer.' in <h2>",
-          "First screen has 477px empty space at bottom (> 280px)"
-        ]
+        "emptyRegionAtBottom": 215
       }
     },
     {
       "route": "#/app",
-      "routeName": "app_home",
-      "width": 2560,
-      "height": 1440,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "2560x1440",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_2560x1440.png",
-      "audit": {
-        "viewportWidth": 2560,
-        "viewportHeight": 1440,
-        "scrollWidth": 2560,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+      "name": "app_home",
+      "width": 1024,
+      "scale": 1.0,
+      "screenshot": "app_home_1024px_s10.png",
+      "metrics": {
+        "vw": 1024,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1024,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": true,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 2560,
-      "height": 1440,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "2560x1440",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_2560x1440.png",
-      "audit": {
-        "viewportWidth": 2560,
-        "viewportHeight": 1440,
-        "scrollWidth": 2560,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 2560,
-      "height": 1440,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "2560x1440",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_2560x1440.png",
-      "audit": {
-        "viewportWidth": 2560,
-        "viewportHeight": 1440,
-        "scrollWidth": 2560,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 2560,
-      "height": 1440,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "2560x1440",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_2560x1440.png",
-      "audit": {
-        "viewportWidth": 2560,
-        "viewportHeight": 1440,
-        "scrollWidth": 2560,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 2560,
-      "height": 1440,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "2560x1440",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_2560x1440.png",
-      "audit": {
-        "viewportWidth": 2560,
-        "viewportHeight": 1440,
-        "scrollWidth": 2560,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 2560,
-      "height": 1440,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "2560x1440",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_2560x1440.png",
-      "audit": {
-        "viewportWidth": 2560,
-        "viewportHeight": 1440,
-        "scrollWidth": 2560,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 2560,
-      "height": 1440,
-      "deviceScaleFactor": 1.0,
-      "viewportLabel": "2560x1440",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_2560x1440.png",
-      "audit": {
-        "viewportWidth": 2560,
-        "viewportHeight": 1440,
-        "scrollWidth": 2560,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/",
-      "routeName": "landing",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1280_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1280_scale125.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1305,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div",
-            "right": 1305,
-            "width": 308
-          },
-          {
-            "desc": "div",
-            "right": 1289,
-            "width": 85
-          },
-          {
-            "desc": "span.chip.chip-live",
-            "right": 1289,
-            "width": 85
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [
-          {
-            "tag": "h2",
-            "text": "Ask your first question",
-            "orphanWord": "question"
-          },
-          {
-            "tag": "h2",
-            "text": "One engine. Everything you need to ask across your",
-            "orphanWord": "data."
-          }
-        ],
-        "firstScreenEmptyBottomPx": 138,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1305px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary",
-          "2 headings have single-word orphan line: 'question' in <h2>, 'data.' in <h2>"
-        ]
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app",
-      "routeName": "app_home",
+      "name": "app_home",
       "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1280_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1280_scale125.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
+      "scale": 1.0,
+      "screenshot": "app_home_1280px_s10.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
         "scrollWidth": 1413,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
+        "overflowCount": 3,
+        "overflowSamples": [
           {
-            "desc": "div.nav-actions",
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
             "right": 1413,
-            "width": 566
+            "vw": 1280
           },
           {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
             "right": 1413,
-            "width": 159
+            "vw": 1280
           },
           {
-            "desc": "span.btn-arrow",
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
             "right": 1396,
-            "width": 12
+            "vw": 1280
           }
         ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1413px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1280_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1280_scale125.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1413,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1413,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1413,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1396,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1413px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1280_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1280_scale125.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1413,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1413,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1413,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1396,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1413px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1280_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1280_scale125.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1413,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1413,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1413,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1396,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1413px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1280_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1280_scale125.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1406,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1406,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1406,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1389,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1406px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1280_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1280_scale125.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1406,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1406,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1406,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1389,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1406px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1280,
-      "height": 800,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1280_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1280_scale125.png",
-      "audit": {
-        "viewportWidth": 1280,
-        "viewportHeight": 800,
-        "scrollWidth": 1406,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1406,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1406,
-            "width": 159
-          },
-          {
-            "desc": "span.btn-arrow",
-            "right": 1389,
-            "width": 12
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1406px) exceeds window.innerWidth (1280px)",
-          "3 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/",
-      "routeName": "landing",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1536_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1536_scale125.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1521,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [
-          {
-            "tag": "h2",
-            "text": "One loop. Four steps. Your answer.",
-            "orphanWord": "answer."
-          }
-        ],
-        "firstScreenEmptyBottomPx": 189,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "1 headings have single-word orphan line: 'answer.' in <h2>"
-        ]
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app",
-      "routeName": "app_home",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1536_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1536_scale125.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
+      "name": "app_home",
+      "width": 1280,
+      "scale": 1.25,
+      "screenshot": "app_home_1280px_s125.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
           {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
           },
           {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1536_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1536_scale125.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
           },
           {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
           }
         ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1536_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1536_scale125.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1536_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1536_scale125.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1536_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1536_scale125.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1536_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1536_scale125.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.25,
-      "viewportLabel": "1536_scale125",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1536_scale125.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/",
-      "routeName": "landing",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1536_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1536_scale150.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1521,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [
-          {
-            "tag": "h2",
-            "text": "One loop. Four steps. Your answer.",
-            "orphanWord": "answer."
-          }
-        ],
-        "firstScreenEmptyBottomPx": 189,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "1 headings have single-word orphan line: 'answer.' in <h2>"
-        ]
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app",
-      "routeName": "app_home",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1536_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1536_scale150.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
+      "name": "app_home",
+      "width": 1280,
+      "scale": 1.5,
+      "screenshot": "app_home_1280px_s15.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
           {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
           },
           {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1536_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1536_scale150.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
           },
           {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
           }
         ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1536_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1536_scale150.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1536_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1536_scale150.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1541,
-        "hasHorizontalScroll": true,
-        "overflowingElements": [
-          {
-            "desc": "div.nav-actions",
-            "right": 1541,
-            "width": 566
-          },
-          {
-            "desc": "a#btn-nav-app.btn.btn-primary.btn-sm",
-            "right": 1541,
-            "width": 159
-          }
-        ],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": [
-          "Document scrollWidth (1541px) exceeds window.innerWidth (1536px)",
-          "2 elements extend beyond viewport right boundary"
-        ]
-      }
-    },
-    {
-      "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1536_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1536_scale150.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1536_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1536_scale150.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1536,
-      "height": 864,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1536_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1536_scale150.png",
-      "audit": {
-        "viewportWidth": 1536,
-        "viewportHeight": 864,
-        "scrollWidth": 1534,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
-      }
-    },
-    {
-      "route": "#/",
-      "routeName": "landing",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1920_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\landing_1920_scale150.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1905,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
-        "orphanHeadings": [
-          {
-            "tag": "h2",
-            "text": "One loop. Four steps. Your answer.",
-            "orphanWord": "answer."
-          }
-        ],
-        "firstScreenEmptyBottomPx": 297,
-        "firstScreenHasExcessEmpty": true,
-        "issues": [
-          "1 headings have single-word orphan line: 'answer.' in <h2>",
-          "First screen has 297px empty space at bottom (> 280px)"
-        ]
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app",
-      "routeName": "app_home",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1920_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_home_1920_scale150.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+      "name": "app_home",
+      "width": 1366,
+      "scale": 1.0,
+      "screenshot": "app_home_1366px_s10.png",
+      "metrics": {
+        "vw": 1366,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1456,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1439,
+            "vw": 1366
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app",
+      "name": "app_home",
+      "width": 1440,
+      "scale": 1.0,
+      "screenshot": "app_home_1440px_s10.png",
+      "metrics": {
+        "vw": 1440,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1493,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1476,
+            "vw": 1440
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app",
+      "name": "app_home",
+      "width": 1536,
+      "scale": 1.0,
+      "screenshot": "app_home_1536px_s10.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app",
+      "name": "app_home",
+      "width": 1536,
+      "scale": 1.25,
+      "screenshot": "app_home_1536px_s125.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app",
+      "name": "app_home",
+      "width": 1536,
+      "scale": 1.5,
+      "screenshot": "app_home_1536px_s15.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app",
+      "name": "app_home",
+      "width": 1920,
+      "scale": 1.0,
+      "screenshot": "app_home_1920px_s10.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app",
+      "name": "app_home",
+      "width": 1920,
+      "scale": 1.25,
+      "screenshot": "app_home_1920px_s125.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app",
+      "name": "app_home",
+      "width": 1920,
+      "scale": 1.5,
+      "screenshot": "app_home_1920px_s15.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app",
+      "name": "app_home",
+      "width": 2560,
+      "scale": 1.0,
+      "screenshot": "app_home_2560px_s10.png",
+      "metrics": {
+        "vw": 2560,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 2560,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app/connect",
-      "routeName": "app_connect",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1920_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_connect_1920_scale150.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+      "name": "app_connect",
+      "width": 1024,
+      "scale": 1.0,
+      "screenshot": "app_connect_1024px_s10.png",
+      "metrics": {
+        "vw": 1024,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1024,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": true,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1280,
+      "scale": 1.0,
+      "screenshot": "app_connect_1280px_s10.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1280,
+      "scale": 1.25,
+      "screenshot": "app_connect_1280px_s125.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1280,
+      "scale": 1.5,
+      "screenshot": "app_connect_1280px_s15.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1366,
+      "scale": 1.0,
+      "screenshot": "app_connect_1366px_s10.png",
+      "metrics": {
+        "vw": 1366,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1456,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1439,
+            "vw": 1366
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1440,
+      "scale": 1.0,
+      "screenshot": "app_connect_1440px_s10.png",
+      "metrics": {
+        "vw": 1440,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1493,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1476,
+            "vw": 1440
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1536,
+      "scale": 1.0,
+      "screenshot": "app_connect_1536px_s10.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1536,
+      "scale": 1.25,
+      "screenshot": "app_connect_1536px_s125.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1536,
+      "scale": 1.5,
+      "screenshot": "app_connect_1536px_s15.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1920,
+      "scale": 1.0,
+      "screenshot": "app_connect_1920px_s10.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1920,
+      "scale": 1.25,
+      "screenshot": "app_connect_1920px_s125.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 1920,
+      "scale": 1.5,
+      "screenshot": "app_connect_1920px_s15.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/connect",
+      "name": "app_connect",
+      "width": 2560,
+      "scale": 1.0,
+      "screenshot": "app_connect_2560px_s10.png",
+      "metrics": {
+        "vw": 2560,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 2560,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app/import",
-      "routeName": "app_import",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1920_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_import_1920_scale150.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+      "name": "app_import",
+      "width": 1024,
+      "scale": 1.0,
+      "screenshot": "app_import_1024px_s10.png",
+      "metrics": {
+        "vw": 1024,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1024,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": true,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1280,
+      "scale": 1.0,
+      "screenshot": "app_import_1280px_s10.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1280,
+      "scale": 1.25,
+      "screenshot": "app_import_1280px_s125.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1280,
+      "scale": 1.5,
+      "screenshot": "app_import_1280px_s15.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1366,
+      "scale": 1.0,
+      "screenshot": "app_import_1366px_s10.png",
+      "metrics": {
+        "vw": 1366,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1456,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1439,
+            "vw": 1366
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1440,
+      "scale": 1.0,
+      "screenshot": "app_import_1440px_s10.png",
+      "metrics": {
+        "vw": 1440,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1493,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1476,
+            "vw": 1440
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1536,
+      "scale": 1.0,
+      "screenshot": "app_import_1536px_s10.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1536,
+      "scale": 1.25,
+      "screenshot": "app_import_1536px_s125.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1536,
+      "scale": 1.5,
+      "screenshot": "app_import_1536px_s15.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1920,
+      "scale": 1.0,
+      "screenshot": "app_import_1920px_s10.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1920,
+      "scale": 1.25,
+      "screenshot": "app_import_1920px_s125.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 1920,
+      "scale": 1.5,
+      "screenshot": "app_import_1920px_s15.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/import",
+      "name": "app_import",
+      "width": 2560,
+      "scale": 1.0,
+      "screenshot": "app_import_2560px_s10.png",
+      "metrics": {
+        "vw": 2560,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 2560,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app/data",
-      "routeName": "app_data",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1920_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_data_1920_scale150.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+      "name": "app_data",
+      "width": 1024,
+      "scale": 1.0,
+      "screenshot": "app_data_1024px_s10.png",
+      "metrics": {
+        "vw": 1024,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1024,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": true,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1280,
+      "scale": 1.0,
+      "screenshot": "app_data_1280px_s10.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1280,
+      "scale": 1.25,
+      "screenshot": "app_data_1280px_s125.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1280,
+      "scale": 1.5,
+      "screenshot": "app_data_1280px_s15.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1366,
+      "scale": 1.0,
+      "screenshot": "app_data_1366px_s10.png",
+      "metrics": {
+        "vw": 1366,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1456,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1439,
+            "vw": 1366
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1440,
+      "scale": 1.0,
+      "screenshot": "app_data_1440px_s10.png",
+      "metrics": {
+        "vw": 1440,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1493,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1476,
+            "vw": 1440
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1536,
+      "scale": 1.0,
+      "screenshot": "app_data_1536px_s10.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1536,
+      "scale": 1.25,
+      "screenshot": "app_data_1536px_s125.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1536,
+      "scale": 1.5,
+      "screenshot": "app_data_1536px_s15.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1920,
+      "scale": 1.0,
+      "screenshot": "app_data_1920px_s10.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1920,
+      "scale": 1.25,
+      "screenshot": "app_data_1920px_s125.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 1920,
+      "scale": 1.5,
+      "screenshot": "app_data_1920px_s15.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/data",
+      "name": "app_data",
+      "width": 2560,
+      "scale": 1.0,
+      "screenshot": "app_data_2560px_s10.png",
+      "metrics": {
+        "vw": 2560,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 2560,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app/ask",
-      "routeName": "app_ask",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1920_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_ask_1920_scale150.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+      "name": "app_ask",
+      "width": 1024,
+      "scale": 1.0,
+      "screenshot": "app_ask_1024px_s10.png",
+      "metrics": {
+        "vw": 1024,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1024,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": true,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1280,
+      "scale": 1.0,
+      "screenshot": "app_ask_1280px_s10.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1280,
+      "scale": 1.25,
+      "screenshot": "app_ask_1280px_s125.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1280,
+      "scale": 1.5,
+      "screenshot": "app_ask_1280px_s15.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1366,
+      "scale": 1.0,
+      "screenshot": "app_ask_1366px_s10.png",
+      "metrics": {
+        "vw": 1366,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1456,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1439,
+            "vw": 1366
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1440,
+      "scale": 1.0,
+      "screenshot": "app_ask_1440px_s10.png",
+      "metrics": {
+        "vw": 1440,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1493,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1476,
+            "vw": 1440
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1536,
+      "scale": 1.0,
+      "screenshot": "app_ask_1536px_s10.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1536,
+      "scale": 1.25,
+      "screenshot": "app_ask_1536px_s125.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1536,
+      "scale": 1.5,
+      "screenshot": "app_ask_1536px_s15.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1920,
+      "scale": 1.0,
+      "screenshot": "app_ask_1920px_s10.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1920,
+      "scale": 1.25,
+      "screenshot": "app_ask_1920px_s125.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 1920,
+      "scale": 1.5,
+      "screenshot": "app_ask_1920px_s15.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/ask",
+      "name": "app_ask",
+      "width": 2560,
+      "scale": 1.0,
+      "screenshot": "app_ask_2560px_s10.png",
+      "metrics": {
+        "vw": 2560,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 2560,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/app/compare",
-      "routeName": "app_compare",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1920_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\app_compare_1920_scale150.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+      "name": "app_compare",
+      "width": 1024,
+      "scale": 1.0,
+      "screenshot": "app_compare_1024px_s10.png",
+      "metrics": {
+        "vw": 1024,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1024,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": true,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1280,
+      "scale": 1.0,
+      "screenshot": "app_compare_1280px_s10.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1280,
+      "scale": 1.25,
+      "screenshot": "app_compare_1280px_s125.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1280,
+      "scale": 1.5,
+      "screenshot": "app_compare_1280px_s15.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1366,
+      "scale": 1.0,
+      "screenshot": "app_compare_1366px_s10.png",
+      "metrics": {
+        "vw": 1366,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1456,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1439,
+            "vw": 1366
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1440,
+      "scale": 1.0,
+      "screenshot": "app_compare_1440px_s10.png",
+      "metrics": {
+        "vw": 1440,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1493,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1476,
+            "vw": 1440
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1536,
+      "scale": 1.0,
+      "screenshot": "app_compare_1536px_s10.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1536,
+      "scale": 1.25,
+      "screenshot": "app_compare_1536px_s125.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1536,
+      "scale": 1.5,
+      "screenshot": "app_compare_1536px_s15.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1920,
+      "scale": 1.0,
+      "screenshot": "app_compare_1920px_s10.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1920,
+      "scale": 1.25,
+      "screenshot": "app_compare_1920px_s125.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 1920,
+      "scale": 1.5,
+      "screenshot": "app_compare_1920px_s15.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/app/compare",
+      "name": "app_compare",
+      "width": 2560,
+      "scale": 1.0,
+      "screenshot": "app_compare_2560px_s10.png",
+      "metrics": {
+        "vw": 2560,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 2560,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
       }
     },
     {
       "route": "#/demo",
-      "routeName": "demo_overlay",
-      "width": 1920,
-      "height": 1080,
-      "deviceScaleFactor": 1.5,
-      "viewportLabel": "1920_scale150",
-      "screenshot": "docs\\figures\\screens\\fx_before\\demo_overlay_1920_scale150.png",
-      "audit": {
-        "viewportWidth": 1920,
-        "viewportHeight": 1080,
-        "scrollWidth": 1920,
-        "hasHorizontalScroll": false,
-        "overflowingElements": [],
-        "navAudit": {
-          "headerHeight": 0,
-          "headerHeightOk": true,
-          "wordmarkSingleLine": true,
-          "taglineSingleLine": true,
-          "itemsIntersecting": false,
-          "clippedItems": []
-        },
+      "name": "demo_overlay",
+      "width": 1024,
+      "scale": 1.0,
+      "screenshot": "demo_overlay_1024px_s10.png",
+      "metrics": {
+        "vw": 1024,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1024,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": true,
+        "taglineOneLine": true,
+        "orphanHeadings": [
+          {
+            "tag": "H2",
+            "text": "Guided Presenter Console...",
+            "lastWord": "Console"
+          }
+        ],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1280,
+      "scale": 1.0,
+      "screenshot": "demo_overlay_1280px_s10.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
         "orphanHeadings": [],
-        "firstScreenEmptyBottomPx": 0,
-        "firstScreenHasExcessEmpty": false,
-        "issues": []
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1280,
+      "scale": 1.25,
+      "screenshot": "demo_overlay_1280px_s125.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1280,
+      "scale": 1.5,
+      "screenshot": "demo_overlay_1280px_s15.png",
+      "metrics": {
+        "vw": 1280,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1413,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1413,
+            "vw": 1280
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1396,
+            "vw": 1280
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1366,
+      "scale": 1.0,
+      "screenshot": "demo_overlay_1366px_s10.png",
+      "metrics": {
+        "vw": 1366,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1456,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1456,
+            "vw": 1366
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1439,
+            "vw": 1366
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1440,
+      "scale": 1.0,
+      "screenshot": "demo_overlay_1440px_s10.png",
+      "metrics": {
+        "vw": 1440,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1493,
+        "overflowCount": 3,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1493,
+            "vw": 1440
+          },
+          {
+            "tag": "SPAN",
+            "id": null,
+            "className": "btn-arrow",
+            "right": 1476,
+            "vw": 1440
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1536,
+      "scale": 1.0,
+      "screenshot": "demo_overlay_1536px_s10.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1536,
+      "scale": 1.25,
+      "screenshot": "demo_overlay_1536px_s125.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1536,
+      "scale": 1.5,
+      "screenshot": "demo_overlay_1536px_s15.png",
+      "metrics": {
+        "vw": 1536,
+        "vh": 1080,
+        "hasHScroll": true,
+        "scrollWidth": 1541,
+        "overflowCount": 2,
+        "overflowSamples": [
+          {
+            "tag": "DIV",
+            "id": null,
+            "className": "nav-actions",
+            "right": 1541,
+            "vw": 1536
+          },
+          {
+            "tag": "A",
+            "id": "btn-nav-app",
+            "className": "btn btn-primary btn-sm",
+            "right": 1541,
+            "vw": 1536
+          }
+        ],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1920,
+      "scale": 1.0,
+      "screenshot": "demo_overlay_1920px_s10.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1920,
+      "scale": 1.25,
+      "screenshot": "demo_overlay_1920px_s125.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 1920,
+      "scale": 1.5,
+      "screenshot": "demo_overlay_1920px_s15.png",
+      "metrics": {
+        "vw": 1920,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 1920,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
+      }
+    },
+    {
+      "route": "#/demo",
+      "name": "demo_overlay",
+      "width": 2560,
+      "scale": 1.0,
+      "screenshot": "demo_overlay_2560px_s10.png",
+      "metrics": {
+        "vw": 2560,
+        "vh": 1080,
+        "hasHScroll": false,
+        "scrollWidth": 2560,
+        "overflowCount": 0,
+        "overflowSamples": [],
+        "navHeight": 72,
+        "navIntersects": [],
+        "navClipping": [],
+        "brandOneLine": false,
+        "taglineOneLine": false,
+        "orphanHeadings": [],
+        "emptyRegionAtBottom": 0
       }
     }
   ]

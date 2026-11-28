@@ -179,22 +179,12 @@ This document records all formal design decisions, alternatives considered, just
 
 ---
 
-## Decision D-017: Pixel-Specific Paper Design System & Empirical Token Extraction
+## Decision D-018: Layout Repair, Navigation Rebuild, and Landing/App Composition (Step 0 Audit)
 
-- **Decision**: Adopt the extracted visual tokens from Reference A (LiveEver, `https://google-account-migration.onrender.com/`) as the authoritative design system (`--paper: #ecebe2`, elevated cards `#f5f3ea` with subtle linear gradient, `--ink: #17191d`, `--green: #2f6f4f`, `--line: #c7c3b4`, Newsreader serif display, Inter body, JetBrains Mono technical eyebrow/provenance tags). Adopt the structural tension and narrative beats from Reference B (Namma Mentors, `https://nammamentors.com/`): imperative contrast headline, question speech bubbles around Borromean brand mark, stakes section with red-cross problem list, 4-step loop stepper with auto-advance, honest proof section, and plan-card pathways. All fonts are strictly vendored OFL woff2 assets in `web/fonts/` for 100% offline runtime. Backend remains 100% frozen.
-- **Justification**: Creates a distinctive, authoritative, editorial-grade database console aesthetic directly aligned with the author's reference vision while strictly respecting copyright and academic integrity (zero copied copy/images, zero fake social proof).
-
----
-
-## Decision D-018: Layout Repair, Responsive Nav Architecture & Landing Upgrade (v2.3)
-
-- **Decision**:
-  - Rebuilt navigation into two distinct specialized nav bars:
-    * **Landing Nav (`#/`)**: 72px sticky 3-column CSS grid (`auto 1fr auto`, max 1320px centered): brand lockup (40px mark + 22px serif wordmark on one line; tagline shown only at $\ge 1536$px), centered links (Product, How it works, Proof, FAQ), and right actions (RESEARCH PROTOTYPE chip, secondary Watch demo, primary Try this product ->).
-    * **App Nav (`#/app...`)**: same shell, single-row icon+label links (Home, Connect, Import, Data, Ask, Compare, History, Help, About) collapsing gracefully ($\ge 1440$ full, 1100–1439 5 primary + More popover, $< 1100$ drawer). Actions: chips ENGINE LIVE & REAL STACK, Demo pill. Inside the app, removed redundant 'Try this product' CTA button.
-  - Resolved root causes of horizontal overflow and heading orphans across all viewports (1024 to 2560 and 1.25x/1.5x scaling).
-  - Enforced `text-wrap: balance` and measured max-width to eliminate orphan single-word line breaks in all display headings.
-  - Restructured hero sections to guarantee minimum height `calc(100vh - 72px)` with vertical centering in a 12-column grid, eliminating empty space $> 280$px at screen bottom.
-- **Justification**: Fixes real layout clipping observed at 1881px and laptop scaling (1280px / 1.25x) while maintaining 100% frozen backend, zero external CDNs, and complete test suite integrity.
-
+- **Decision**: Identified and isolated concrete layout defects discovered during multi-viewport headless Chrome CDP audit (1024px to 2560px, scaling 1.0 to 1.5):
+  1. **Navigation Structure**: Single-line wordmark wrapped onto multiple lines and overlapped "Home" link. Navigation lacked 3-column CSS grid (`[lockup] [links] [actions]`), causing button clipping and horizontal scroll at 1280px. Rebuilding two distinct navigation modes (Landing Nav vs App Nav) with strict responsive collapse and removal of redundant "Try this product" button inside `#/app`.
+  2. **Hero Composition**: First screen (100vh) on `#/app` Home had an empty lower-half region (>280px). Correcting hero grid to `min-height: calc(100vh - 72px)` with vertically centered 12-column grid (7 cols copy, 5 cols card), 6 live Sources chips, and 280px Borromean mark.
+  3. **Below-The-Fold Completion**: Adding below-the-fold content on `#/app` Home (Try Something action cards, live workspace capacity counts from `/api/demo/state`, Last Measured benchmark tiles, and serene footer) so no screen is empty.
+  4. **Subroute Handling**: Enhancing router in `web/app.js` to parse `#/app/connect`, `#/app/import`, `#/app/data`, `#/app/ask`, `#/app/compare` cleanly into active tab switches.
+- **Justification**: Resolves root CSS structural causes across desktop and laptop scaling factors without arbitrary pixel offsets, keeping backend frozen and tests green.
 

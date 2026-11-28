@@ -1,58 +1,65 @@
-# Layout Repair & Landing Upgrade Progress (v2.3)
+# Layout Repair & Landing Upgrade Progress (FX)
 
-**Milestone**: v2.3-fixed Targeted Fix Pass  
+**Milestone**: v2.3-fixed Layout Repair & Landing Upgrade  
 **Current Tag**: `fx-0`  
-**Theme**: Paper & Ink Editorial Aesthetic (LiveEver Reference A + Namma Mentors Reference B)
+**Theme**: Warm editorial paper aesthetic (`#ecebe2`, elevated `#f5f3ea`, ink `#17191d`, green `#2f6f4f`)
 
 ---
 
 ## 1. Step Tracking Checklist
 
 - [x] **Step 0: Reproduce and Measure** (`fx-0`)
-  - [x] Write `scripts/layout_audit.py` with CDP headless Chrome tooling across 8 routes and 11 viewport configs (88 matrix runs).
-  - [x] Run baseline audit and save `docs/evidence/layout_audit_before.json` and 88 screenshots in `docs/figures/screens/fx_before/`.
-  - [x] Measured 53 failing runs out of 88 combinations (overflow in `.nav-actions` and `#btn-nav-app`, heading orphans in H2, and empty space > 280px at 1920/2560).
-  - [x] Verified route structure: `#/` is the 9-beat story landing page; `#/app` is the product control center / workspace.
+  - [x] Automated headless Chrome CDP audit script `scripts/layout_audit.py` across 8 routes, 7 widths (1024..2560), and 3 device scale factors (1.0, 1.25, 1.5).
+  - [x] Baseline measurements saved to `docs/evidence/layout_audit_before.json`.
+  - [x] Baseline screenshots saved to `docs/figures/screens/fx_before/`.
+  - [x] Visual inspection of baseline screenshots (`landing_1920px_s10.png`, `app_home_1920px_s10.png`, `app_home_1280px_s10.png`):
+    - Nav bar: "Akasic-Hybrid" wordmark wraps and overlaps "Home" link.
+    - App Nav contains extraneous "Try this product" button causing right-edge overflow and horizontal scroll at 1280px.
+    - Missing 3-column CSS grid in nav (`[lockup] [links] [actions]`).
+    - App home hero pushed to top-left with massive empty region (>280px) at the bottom of the first 100vh viewport.
+    - Missing Sources chips row (PostgreSQL, Neo4j, Qdrant, CSV, SQLite, NumPy) on left copy.
+    - Missing below-the-fold content on `#/app` (Try Something cards, Workspace stats, Last Measured tiles, footer).
+  - [x] Route structure confirmed: `#/` is 9-beat technical landing page; `#/app` is product control center.
   - [x] Commit and tag `fx-0`.
+
 - [ ] **Step 1: Navigation Rebuild** (`fx-1`)
-  - [ ] Rebuild landing nav (`#/`) as 72px sticky CSS grid (`auto 1fr auto`, max 1320px): lockup, 4 links (Product, How it works, Proof, FAQ), and actions (RESEARCH PROTOTYPE chip, Watch demo, Try this product ->).
-  - [ ] Rebuild app nav (`#/app`): icon+label links for Home, Connect, Import, Data, Ask, Compare, History, Help, About. Actions: ENGINE LIVE, REAL STACK, Demo pill. Remove "Try this product" inside app.
-  - [ ] Lockup single row: 40px mark + 22px serif wordmark nowrap; tagline shown only at >= 1536px.
-  - [ ] Nav links active state: ink color + 2px green underline offset 6px (no tinted block); hover underline.
-  - [ ] Responsive collapse: >= 1440 icon+label, 1100-1439 5 primary + More popover, < 1100 drawer. Chips shrink to dot-only below 1280.
-  - [ ] Nav background #E8E6DD with 1px hairline and soft scroll shadow.
+  - [ ] Distinct Landing Nav (`#/`) and App Nav (`#/app...`).
+  - [ ] 72px sticky CSS grid: `grid-template-columns: auto 1fr auto; column-gap: 32px; align-items: center; padding: 0 32px; max-width: 1320px;`.
+  - [ ] Lockup in ONE row: 40px Borromean mark + 22px serif wordmark (no-wrap); tagline visible only at >= 1536px.
+  - [ ] Nav links: 15px, active state = ink + 2px green underline offset 6px (no tinted block).
+  - [ ] Responsive collapse: >= 1440 icon+label, 1100-1439 5 primary items + "More" dropdown, < 1100 drawer.
+  - [ ] App Nav: remove "Try this product" button.
+  - [ ] Background `#E8E6DD` with 1px bottom hairline and soft scroll shadow.
   - [ ] Commit and tag `fx-1`.
-- [ ] **Step 2: Hero Composition for #/app Home and #/ Landing** (`fx-2`)
-  - [ ] Min-height `calc(100vh - 72px)` vertically centered in 12-column grid (7 cols copy, 5 cols card, max 1200px, 64px gap).
-  - [ ] Headings with `text-wrap: balance` and measured max-width (no orphan single-word line breaks).
-  - [ ] Updated copy for landing subhead and app home subhead.
-  - [ ] Buttons: primary [Use sample EV data ->], secondary [Connect databases]; mono row under them.
-  - [ ] Sources row with 6 chips (PostgreSQL, Neo4j, Qdrant, CSV, SQLite, NumPy) with live status dots.
-  - [ ] Rotating 280px Borromean mark sitting partly behind top-right corner of card.
-  - [ ] Control-center card with thin progress bar (0/3 to 3/3), clickable step rows, animated checks.
-  - [ ] Landing hero card: live ask widget fitting in first screen.
-  - [ ] Scroll cue: animated "Scroll" mono label fading out on scroll.
+
+- [ ] **Step 2: Hero Composition for `#/app` Home and `#/` Landing** (`fx-2`)
+  - [ ] Min-height `calc(100vh - 72px)`, 12-column grid (7 cols copy, 5 cols card), gap 64px, container max-width 1200px.
+  - [ ] Balanced headlines with `text-wrap: balance`:
+    - Landing H1: *"Your data is connected. Your databases aren't."*
+    - App Home H1: *"Connect once.<br>Ask anything."*
+  - [ ] Updated copy (no "unified memory domain").
+  - [ ] Primary button `[Use sample EV data ->]`, secondary `[Connect databases]`.
+  - [ ] Mono trust row: `RESEARCH PROTOTYPE - RUNS ON YOUR MACHINE - NOTHING LEAVES IT`.
+  - [ ] 6 Sources chips (PostgreSQL, Neo4j, Qdrant, CSV, SQLite, NumPy) with live status dots.
+  - [ ] 280px Borromean brand mark rotating slowly (60s) partly behind control-center card.
+  - [ ] Control-center card: top progress bar (0/3, 1/3, 2/3, 3/3), hoverable clickable step rows, animated checks.
+  - [ ] Landing hero: live ask widget with [Run it] button and measured execution result.
+  - [ ] Landing scroll cue: animated "Scroll" mono label with thin arrow.
   - [ ] Commit and tag `fx-2`.
-- [ ] **Step 3: Below-the-Fold Content** (`fx-3`)
-  - [ ] `#/app` Home below-the-fold: "TRY SOMETHING" 3 cards, "WHAT THIS WORKSPACE HOLDS" live store counts, "LAST MEASURED" 3 benchmark tiles with provenance chips, identical footer.
-  - [ ] `#/` Landing: verify all 9 beats in exact order with alternating tints #EBE9E1 / #E6E3D9 and hairline dividers.
+
+- [ ] **Step 3: Below-The-Fold Content** (`fx-3`)
+  - [ ] `#/app` Home below hero:
+    - "TRY SOMETHING" 3 cards (Run hybrid query, See unhappy middle, Crash write & recover).
+    - "WHAT THIS WORKSPACE HOLDS" live entity count tiles from `/api/demo/state`.
+    - "LAST MEASURED" 3 tiles from `results/` with CACHED chips.
+    - Serene paper footer matching landing.
+  - [ ] `#/` Landing: verify all 9 beats in exact order with 120px padding and alternating tints (`#EBE9E1` / `#E6E3D9`).
   - [ ] Commit and tag `fx-3`.
+
 - [ ] **Step 4: Verify and Polish** (`fx-4` / `v2.3-fixed`)
-  - [ ] Re-run `scripts/layout_audit.py after`; all 88 combinations pass.
-  - [ ] Save `docs/evidence/layout_audit_after.json` and screenshots in `docs/figures/screens/fx_after/`.
-  - [ ] Visual check of screenshots at 1280, 1536, 1920, and 150% scale.
-  - [ ] Smooth motion, zero console errors, zero uncaught exceptions.
-  - [ ] Grep audits: 0 student names/USNs, 0 external URLs, 0 purple/indigo hues.
+  - [ ] Re-run `scripts/layout_audit.py --after` and assert zero defects across all viewports.
+  - [ ] Motion check: hero reveal, nav underline, card hover, scroll reveal.
+  - [ ] Run static UI checker, API smoke tests, CDP walkthrough.
+  - [ ] Grep audits: zero student/college names, zero external URLs, zero purple/indigo.
   - [ ] Run `python run.py test` and `python run.py verify` (green).
   - [ ] Commit and tag `fx-4` and `v2.3-fixed`.
-
----
-
-## 2. Baseline Audit Defect Inventory (Step 0)
-
-From `docs/evidence/layout_audit_before.json`:
-- **53 failing combinations out of 88**:
-  - Horizontal overflow: `.nav-actions` and `#btn-nav-app` push document `scrollWidth` past `window.innerWidth` (e.g. 1413px vs 1280px, 1493px vs 1440px) at viewports <= 1440px and laptop scales (1.25x and 1.5x).
-  - Heading orphans: `<h2>One loop. Four steps. Your answer.</h2>` wraps `answer.` as a single word on the final line across multiple viewports.
-  - First-screen empty bottom region: At 1920x1080 and 2560x1440, hero content ends 297px to 477px above the viewport fold, creating an empty gap (> 280px threshold).
-  - Tagline & wordmark responsiveness: Tagline wraps or pushes actions off-screen at widths below 1536px.

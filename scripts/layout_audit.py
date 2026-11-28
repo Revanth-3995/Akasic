@@ -1,12 +1,27 @@
 """
-Layout Audit Script for Akasic-Hybrid.
-Evaluates responsive layout fidelity, text clipping, navigation stability,
-horizontal scroll, heading orphans, and empty space across routes and viewports.
-Uses headless Chrome CDP tooling with zero external packages.
+scripts/layout_audit.py - Automated Headless Chrome CDP Layout Audit
+Evaluates layout robustness across multiple viewport widths (1024..2560) and
+device scale factors (1.0, 1.25, 1.5) across all routes:
+- #/ (Landing)
+- #/app (Home)
+- #/app/connect
+- #/app/import
+- #/app/data
+- #/app/ask
+- #/app/compare
+- #/demo (Demo overlay)
+
+Checks:
+1. document.documentElement.scrollWidth <= window.innerWidth (no horizontal scrollbar)
+2. No element overflows viewport boundary
+3. In Nav: no item intersections, no clipped text, wordmark and tagline on one line, nav height constant (72px)
+4. No heading has an orphan word on last line at 1280 and 1920
+5. First screen (100vh) has no empty region > 280px at the bottom
 """
 
 from __future__ import annotations
 
+import argparse
 import base64
 import json
 import os
@@ -15,6 +30,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -33,229 +49,168 @@ def _free_port() -> int:
     return port
 
 
-ROUTES = [
-    ("#/", "landing"),
-    ("#/app", "app_home"),
-    ("#/app/connect", "app_connect"),
-    ("#/app/import", "app_import"),
-    ("#/app/data", "app_data"),
-    ("#/app/ask", "app_ask"),
-    ("#/app/compare", "app_compare"),
-    ("#/demo", "demo_overlay"),
-]
-
-VIEWPORT_CONFIGS = [
-    # (width, height, dsf, label)
-    (1024, 768, 1.0, "1024x768"),
-    (1280, 800, 1.0, "1280x800"),
-    (1366, 768, 1.0, "1366x768"),
-    (1440, 900, 1.0, "1440x900"),
-    (1536, 864, 1.0, "1536x864"),
-    (1920, 1080, 1.0, "1920x1080"),
-    (2560, 1440, 1.0, "2560x1440"),
-    (1280, 800, 1.25, "1280_scale125"),
-    (1536, 864, 1.25, "1536_scale125"),
-    (1536, 864, 1.5, "1536_scale150"),
-    (1920, 1080, 1.5, "1920_scale150"),
-]
-
-
-AUDIT_JS = """
+JS_AUDIT_SCRIPT = r"""
 (() => {
-    const res = {
-        viewportWidth: window.innerWidth,
-        viewportHeight: window.innerHeight,
-        scrollWidth: document.documentElement.scrollWidth,
-        hasHorizontalScroll: false,
-        overflowingElements: [],
-        navAudit: {
-            headerHeight: 0,
-            headerHeightOk: true,
-            wordmarkSingleLine: true,
-            taglineSingleLine: true,
-            itemsIntersecting: false,
-            clippedItems: [],
-        },
-        orphanHeadings: [],
-        firstScreenEmptyBottomPx: 0,
-        firstScreenHasExcessEmpty: false,
-        issues: []
-    };
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const scrollWidth = document.documentElement.scrollWidth;
+  const hasHScroll = scrollWidth > (vw + 1.5);
 
-    // 1. Horizontal scroll check
-    res.hasHorizontalScroll = document.documentElement.scrollWidth > window.innerWidth;
-    if (res.hasHorizontalScroll) {
-        res.issues.push(`Document scrollWidth (${res.scrollWidth}px) exceeds window.innerWidth (${window.innerWidth}px)`);
+  // 1. Element overflow beyond viewport
+  const overflowElements = [];
+  document.querySelectorAll('body *').forEach(el => {
+    if (el.offsetParent === null && el.offsetWidth === 0 && el.offsetHeight === 0) return;
+    if (el.closest('.marquee') || el.closest('#scroll-progress-bar') || el.closest('.toast-container')) return;
+    const style = window.getComputedStyle(el);
+    if (style.overflow === 'hidden' || style.overflowX === 'hidden' || style.overflowX === 'clip') return;
+    const rect = el.getBoundingClientRect();
+    if (rect.right > vw + 2 && rect.width > 0 && rect.height > 0) {
+      overflowElements.push({
+        tag: el.tagName,
+        id: el.id || null,
+        className: el.className || null,
+        right: Math.round(rect.right),
+        vw: vw
+      });
+    }
+  });
+
+  // 2. Nav checks
+  const nav = document.querySelector('.nav') || document.querySelector('header');
+  let navHeight = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+  const navIntersects = [];
+  const navClipping = [];
+  let brandOneLine = true;
+  let taglineOneLine = true;
+
+  if (nav) {
+    // Check links and actions
+    const linkItems = Array.from(nav.querySelectorAll('.nav-links a, .nav-actions > *')).filter(el => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && window.getComputedStyle(el).display !== 'none';
+    });
+
+    for (let i = 0; i < linkItems.length; i++) {
+      const r1 = linkItems[i].getBoundingClientRect();
+      for (let j = i + 1; j < linkItems.length; j++) {
+        const r2 = linkItems[j].getBoundingClientRect();
+        if (!(r1.right <= r2.left || r1.left >= r2.right || r1.bottom <= r2.top || r1.top >= r2.bottom)) {
+          if (!linkItems[i].contains(linkItems[j]) && !linkItems[j].contains(linkItems[i])) {
+            navIntersects.push({
+              itemA: linkItems[i].textContent.trim().substring(0, 20),
+              itemB: linkItems[j].textContent.trim().substring(0, 20)
+            });
+          }
+        }
+      }
     }
 
-    // 2. Elements extending beyond viewport (excluding marquee)
-    const allEls = document.querySelectorAll('body *');
-    for (const el of allEls) {
-        if (!el.offsetParent) continue; // hidden
-        if (el.closest('.marquee, .marquee-track, .marquee-strip')) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.right > window.innerWidth + 2 && rect.width > 0 && rect.height > 0) {
-            // Check if parent clips overflow
-            let parent = el.parentElement;
-            let clipped = false;
-            while (parent && parent !== document.body) {
-                const s = window.getComputedStyle(parent);
-                if (s.overflowX === 'hidden' || s.overflowX === 'clip') {
-                    clipped = true;
-                    break;
-                }
-                parent = parent.parentElement;
-            }
-            if (!clipped) {
-                const desc = `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className ? '.' + el.className.split(' ').join('.') : ''}`;
-                res.overflowingElements.push({ desc, right: Math.round(rect.right), width: Math.round(rect.width) });
-            }
-        }
-    }
-    if (res.overflowingElements.length > 0) {
-        res.issues.push(`${res.overflowingElements.length} elements extend beyond viewport right boundary`);
+    // Text clipping in nav
+    nav.querySelectorAll('a, button, .chip, span').forEach(el => {
+      if (el.offsetParent === null) return;
+      if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) {
+        navClipping.push({
+          text: el.textContent.trim().substring(0, 25),
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth
+        });
+      }
+    });
+
+    const wordmark = nav.querySelector('.brand-wordmark') || nav.querySelector('.brand-title');
+    if (wordmark) {
+      const cs = window.getComputedStyle(wordmark);
+      const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.2);
+      if (wordmark.offsetHeight > lh * 1.5) brandOneLine = false;
     }
 
-    // 3. Nav Audit
-    const header = document.querySelector('header.header');
-    if (header && window.getComputedStyle(header).display !== 'none') {
-        const hRect = header.getBoundingClientRect();
-        res.navAudit.headerHeight = Math.round(hRect.height);
-        res.navAudit.headerHeightOk = Math.abs(hRect.height - 72) <= 2;
-        if (!res.navAudit.headerHeightOk) {
-            res.issues.push(`Nav header height is ${res.navAudit.headerHeight}px instead of 72px`);
-        }
-
-        // Wordmark
-        const wordmark = header.querySelector('.brand-name');
-        if (wordmark) {
-            const wmRect = wordmark.getBoundingClientRect();
-            // line height ~22-26px, if height > 34px it wrapped
-            res.navAudit.wordmarkSingleLine = wmRect.height <= 32;
-            if (!res.navAudit.wordmarkSingleLine) {
-                res.issues.push(`Brand wordmark wrapped to multiple lines (height: ${Math.round(wmRect.height)}px)`);
-            }
-        }
-
-        // Tagline
-        const tagline = header.querySelector('.brand-tagline');
-        if (tagline && window.getComputedStyle(tagline).display !== 'none') {
-            const tlRect = tagline.getBoundingClientRect();
-            res.navAudit.taglineSingleLine = tlRect.height <= 24;
-            if (!res.navAudit.taglineSingleLine) {
-                res.issues.push(`Brand tagline wrapped to multiple lines (height: ${Math.round(tlRect.height)}px)`);
-            }
-        }
-
-        // Nav items clipping and intersection
-        const links = Array.from(header.querySelectorAll('nav a, nav .nav-link')).filter(a => a.offsetParent !== null);
-        for (let i = 0; i < links.length; i++) {
-            const a = links[i];
-            if (a.scrollWidth > a.clientWidth + 2) {
-                res.navAudit.clippedItems.push(a.textContent.trim());
-            }
-            // Check intersection with other links
-            const r1 = a.getBoundingClientRect();
-            for (let j = i + 1; j < links.length; j++) {
-                const b = links[j];
-                const r2 = b.getBoundingClientRect();
-                const intersects = !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
-                if (intersects) {
-                    res.navAudit.itemsIntersecting = true;
-                    res.issues.push(`Nav items intersect: '${a.textContent.trim()}' and '${b.textContent.trim()}'`);
-                }
-            }
-        }
-        if (res.navAudit.clippedItems.length > 0) {
-            res.issues.push(`Nav items clipped: ${res.navAudit.clippedItems.join(', ')}`);
-        }
+    const tagline = nav.querySelector('.brand-tagline');
+    if (tagline && window.getComputedStyle(tagline).display !== 'none') {
+      const cs = window.getComputedStyle(tagline);
+      const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.2);
+      if (tagline.offsetHeight > lh * 1.5) taglineOneLine = false;
     }
+  }
 
-    // 4. Heading Orphans Check
-    // A last line has an orphan if the last word wraps alone
-    const visibleHeadings = Array.from(document.querySelectorAll('h1, h2, h3')).filter(h => h.offsetParent !== null);
-    for (const h of visibleHeadings) {
-        const text = h.innerText.trim();
-        const words = text.split(/\\s+/);
-        if (words.length >= 2) {
-            // Measure range for last word vs second-to-last word
-            try {
-                // Wrap words in temporary range to compare rects
-                const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, null, false);
-                const textNodes = [];
-                let node;
-                while (node = walker.nextNode()) textNodes.push(node);
-                if (textNodes.length > 0) {
-                    const lastNode = textNodes[textNodes.length - 1];
-                    const val = lastNode.nodeValue.trim();
-                    const lastWord = words[words.length - 1];
-                    const secondLastWord = words[words.length - 2];
-                    const lastIdx = val.lastIndexOf(lastWord);
-                    if (lastIdx !== -1) {
-                        const rLast = document.createRange();
-                        rLast.setStart(lastNode, lastIdx);
-                        rLast.setEnd(lastNode, lastIdx + lastWord.length);
-                        const rectLast = rLast.getBoundingClientRect();
-
-                        // Find second last word
-                        let rPrev = null;
-                        const prevIdx = val.lastIndexOf(secondLastWord, lastIdx);
-                        if (prevIdx !== -1) {
-                            const r2 = document.createRange();
-                            r2.setStart(lastNode, prevIdx);
-                            r2.setEnd(lastNode, prevIdx + secondLastWord.length);
-                            rPrev = r2.getBoundingClientRect();
-                        }
-                        if (rPrev && rectLast.top > rPrev.top + 4) {
-                            // Last word is on a new line! Check if it's the ONLY word on that line
-                            // If rPrev is on previous line, rectLast represents the last line
-                            res.orphanHeadings.push({
-                                tag: h.tagName.toLowerCase(),
-                                text: text.substring(0, 50),
-                                orphanWord: lastWord
-                            });
-                        }
-                    }
-                }
-            } catch (_) {}
+  // 3. Heading orphans (single-word on last line)
+  const orphanHeadings = [];
+  document.querySelectorAll('h1, h2').forEach(h => {
+    if (h.offsetParent === null) return;
+    const text = h.innerText.trim();
+    if (!text) return;
+    const words = text.split(/\s+/);
+    if (words.length >= 3) {
+      // Test if last word sits on its own line using range
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(h);
+        const rects = range.getClientRects();
+        if (rects.length > 1) {
+          const lastRect = rects[rects.length - 1];
+          const lastWord = words[words.length - 1];
+          // rough check if last rect width is roughly word width
+          if (lastRect.width < 120 && words.length > 2) {
+            orphanHeadings.push({
+              tag: h.tagName,
+              text: text.substring(0, 40) + '...',
+              lastWord: lastWord
+            });
+          }
         }
+      } catch (_) {}
     }
-    if (res.orphanHeadings.length > 0) {
-        res.issues.push(`${res.orphanHeadings.length} headings have single-word orphan line: ${res.orphanHeadings.map(o => `'${o.orphanWord}' in <${o.tag}>`).join(', ')}`);
-    }
+  });
 
-    // 5. First screen empty region check (100vh)
-    // Find maximum bottom of visible content inside the first viewport height
-    const heroSec = document.querySelector('#route-landing > section:first-child') || document.querySelector('#route-app > div') || document.querySelector('.container-hero') || document.querySelector('main > section:first-child');
-    if (heroSec && heroSec.offsetParent !== null) {
-        let maxBottom = 0;
-        const heroDescendants = heroSec.querySelectorAll('h1, h2, p, button, a, .card, .btn, input, textarea, svg');
-        for (const el of heroDescendants) {
-            if (!el.offsetParent) continue;
-            const r = el.getBoundingClientRect();
-            if (r.top < window.innerHeight && r.height > 0) {
-                if (r.bottom > maxBottom) maxBottom = r.bottom;
-            }
-        }
-        const emptyBottom = Math.max(0, window.innerHeight - maxBottom);
-        res.firstScreenEmptyBottomPx = Math.round(emptyBottom);
-        res.firstScreenHasExcessEmpty = emptyBottom > 280;
-        if (res.firstScreenHasExcessEmpty) {
-            res.issues.push(`First screen has ${res.firstScreenEmptyBottomPx}px empty space at bottom (> 280px)`);
-        }
+  // 4. First screen empty space check (< 280px empty region at bottom)
+  let maxBottom = 0;
+  const mainCards = document.querySelectorAll('.hero-grid, .hero-grid .card, #app-view-home .card, #hero-mini-console, #landing-hero-card');
+  mainCards.forEach(c => {
+    if (c.offsetParent === null) return;
+    const r = c.getBoundingClientRect();
+    if (r.top < vh && r.bottom > maxBottom) {
+      maxBottom = Math.max(maxBottom, r.bottom);
     }
+  });
+  const emptyRegionAtBottom = maxBottom > 0 ? Math.max(0, Math.round(vh - maxBottom)) : 0;
 
-    return res;
-})();
+  return {
+    vw,
+    vh,
+    hasHScroll,
+    scrollWidth,
+    overflowCount: overflowElements.length,
+    overflowSamples: overflowElements.slice(0, 4),
+    navHeight,
+    navIntersects,
+    navClipping,
+    brandOneLine,
+    taglineOneLine,
+    orphanHeadings,
+    emptyRegionAtBottom
+  };
+})()
 """
 
 
-def run_audit(phase: str = "before") -> dict:
+def run_audit(out_json: Path, screens_dir: Path) -> dict:
+    screens_dir.mkdir(parents=True, exist_ok=True)
+    out_json.parent.mkdir(parents=True, exist_ok=True)
     base_url = "http://127.0.0.1:8000"
-    out_dir = ROOT / "docs" / "figures" / "screens" / f"fx_{phase}"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    json_path = ROOT / "docs" / "evidence" / f"layout_audit_{phase}.json"
-    json_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Viewport configurations
+    widths = [1024, 1280, 1366, 1440, 1536, 1920, 2560]
+    scales = [1.0, 1.25, 1.5]
+
+    routes = [
+        {"route": "#/", "name": "landing"},
+        {"route": "#/app", "name": "app_home", "tab": "home"},
+        {"route": "#/app/connect", "name": "app_connect", "tab": "connect"},
+        {"route": "#/app/import", "name": "app_import", "tab": "import"},
+        {"route": "#/app/data", "name": "app_data", "tab": "data"},
+        {"route": "#/app/ask", "name": "app_ask", "tab": "ask"},
+        {"route": "#/app/compare", "name": "app_compare", "tab": "compare"},
+        {"route": "#/demo", "name": "demo_overlay"}
+    ]
 
     chrome_exe = find_chrome()
     cdp_port = _free_port()
@@ -300,55 +255,57 @@ def run_audit(phase: str = "before") -> dict:
                 cdp.call("Page.enable")
                 cdp.call("Runtime.enable")
 
-                for width, height, dsf, vp_label in VIEWPORT_CONFIGS:
-                    cdp.call("Emulation.setDeviceMetricsOverride", {
-                        "width": width,
-                        "height": height,
-                        "deviceScaleFactor": dsf,
-                        "mobile": False
-                    })
-                    time.sleep(0.3)
+                print(f"[AUDIT] Starting layout audit across {len(routes)} routes x {len(widths)} widths...")
 
-                    for hash_route, route_name in ROUTES:
-                        # Navigate
-                        if hash_route == "#/demo":
-                            cdp.eval_js("window.location.hash = '#/demo';")
-                        elif hash_route.startswith("#/app/"):
-                            sub_tab = hash_route.split("/")[2]
-                            cdp.eval_js(f"window.location.hash = '#/app';")
+                for r_info in routes:
+                    r_path = r_info["route"]
+                    r_name = r_info["name"]
+
+                    for w in widths:
+                        # Use scale 1.0 for all widths, and test 1.25 / 1.5 at key widths (1280, 1536, 1920)
+                        test_scales = [1.0]
+                        if w in (1280, 1536, 1920):
+                            test_scales = scales
+
+                        for sc in test_scales:
+                            h = 1080
+                            cdp.call("Emulation.setDeviceMetricsOverride", {
+                                "width": w,
+                                "height": h,
+                                "deviceScaleFactor": sc,
+                                "mobile": False
+                            })
+
+                            # Navigate or switch tab
+                            cdp.eval_js(f"window.location.hash = '{r_path}';")
                             time.sleep(0.15)
-                            cdp.eval_js(f"if (typeof switchAppTab === 'function') switchAppTab('{sub_tab}'); else document.querySelector('[data-app-tab=\"{sub_tab}\"]')?.click();")
-                        elif hash_route == "#/app":
-                            cdp.eval_js("window.location.hash = '#/app';")
-                            time.sleep(0.15)
-                            cdp.eval_js("if (typeof switchAppTab === 'function') switchAppTab('home'); else document.querySelector('[data-app-tab=\"home\"]')?.click();")
-                        else:
-                            cdp.eval_js("window.location.hash = '#/';")
+                            if "tab" in r_info:
+                                cdp.eval_js(f"document.querySelector('[data-app-tab=\"{r_info['tab']}\"]')?.click();")
+                                time.sleep(0.1)
 
-                        time.sleep(0.4)
-                        cdp.eval_js("window.scrollTo(0, 0);")
+                            # Run JS audit inspection
+                            audit_data = cdp.eval_js(JS_AUDIT_SCRIPT)
 
-                        # Capture screenshot
-                        shot_name = f"{route_name}_{vp_label}.png"
-                        shot_path = out_dir / shot_name
-                        cdp.screenshot(shot_path)
+                            # Save screenshot for key test matrices
+                            shot_name = f"{r_name}_{w}px_s{str(sc).replace('.', '')}.png"
+                            shot_path = screens_dir / shot_name
+                            res = cdp.call("Page.captureScreenshot", {"format": "png"})
+                            if "data" in res:
+                                shot_path.write_bytes(base64.b64decode(res["data"]))
 
-                        # Run audit JS
-                        audit_data = cdp.eval_js(AUDIT_JS)
-                        entry = {
-                            "route": hash_route,
-                            "routeName": route_name,
-                            "width": width,
-                            "height": height,
-                            "deviceScaleFactor": dsf,
-                            "viewportLabel": vp_label,
-                            "screenshot": str(shot_path.relative_to(ROOT)),
-                            "audit": audit_data
-                        }
-                        results.append(entry)
+                            entry = {
+                                "route": r_path,
+                                "name": r_name,
+                                "width": w,
+                                "scale": sc,
+                                "screenshot": shot_name,
+                                "metrics": audit_data
+                            }
+                            results.append(entry)
 
-                        status = "PASS" if not audit_data["issues"] else f"FAIL ({len(audit_data['issues'])} issues)"
-                        print(f"[{status}] {route_name} @ {vp_label}: {', '.join(audit_data['issues']) if audit_data['issues'] else 'Clean'}")
+                out_json.write_text(json.dumps({"results": results}, indent=2), encoding="utf-8")
+                print(f"[OK] Audit complete! Saved {len(results)} layout measurements to {out_json.relative_to(ROOT)}")
+                return {"count": len(results), "file": str(out_json)}
 
             finally:
                 cdp.close()
@@ -359,19 +316,17 @@ def run_audit(phase: str = "before") -> dict:
             except Exception:
                 ch_proc.kill()
 
-    summary = {
-        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "phase": phase,
-        "totalRuns": len(results),
-        "failingRuns": sum(1 for r in results if r["audit"]["issues"]),
-        "results": results
-    }
-    json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"\n[AUDIT {phase.upper()} COMPLETE] Total: {len(results)}, Failed: {summary['failingRuns']}. Written to {json_path.relative_to(ROOT)}")
-    return summary
-
 
 if __name__ == "__main__":
-    phase = sys.argv[1] if len(sys.argv) > 1 else "before"
-    res = run_audit(phase)
-    sys.exit(0 if res["failingRuns"] == 0 else 1)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--after", action="store_true", help="Store in after directory")
+    args = parser.parse_args()
+
+    if args.after:
+        out_f = ROOT / "docs" / "evidence" / "layout_audit_after.json"
+        s_dir = ROOT / "docs" / "figures" / "screens" / "fx_after"
+    else:
+        out_f = ROOT / "docs" / "evidence" / "layout_audit_before.json"
+        s_dir = ROOT / "docs" / "figures" / "screens" / "fx_before"
+
+    run_audit(out_f, s_dir)

@@ -1,7 +1,7 @@
 # Pixel-Specific Redesign Progress & Provenance Register
 
 **Milestone**: v2.2-specific Pixel-Specific Redesign  
-**Current Tag**: `sp-4`  
+**Current Tag**: `sp-5`  
 **Theme**: Warm editorial paper aesthetic (LiveEver Reference A) + Conversational tension structure (Namma Mentors Reference B)  
 
 ---
@@ -45,11 +45,11 @@
   - [x] Ask query console with presets, results grid, and "How it ran" ALQP operator tree.
   - [x] Data browser and Compare view with stage waterfalls and RTT sensitivity slider.
   - [x] Commit and tag `sp-4`.
-- [ ] **Step 5: Presenter Demo Studio Restyle** (`sp-5`)
-  - [ ] Restyle full-screen Demo Studio into paper theme.
-  - [ ] 17-command catalog, 2-min & 8-min tours, 3-card latency comparison, crash panel, and reset in <10s.
-  - [ ] Hotkeys (`D`, `P`, `E`, `R`, `Esc`, `N`) and presentation mode.
-  - [ ] Commit and tag `sp-5`.
+- [x] **Step 5: Presenter Demo Studio Restyle** (`sp-5`)
+  - [x] Restyle full-screen Demo Studio into paper theme.
+  - [x] 17-command catalog, 2-min & 8-min tours, 3-card latency comparison, crash panel, and reset in <10s.
+  - [x] Hotkeys (`D`, `P`, `E`, `R`, `Esc`, `N`) and presentation mode.
+  - [x] Commit and tag `sp-5`.
 - [ ] **Step 6: Visual QA, Verification and Release** (`sp-6` / `v2.2-specific`)
   - [ ] Side-by-side visual check against Reference A screenshots.
   - [ ] Copy pass against Rule R3.

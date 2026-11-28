@@ -250,7 +250,19 @@
     if ($("demo-ms-sim")) $("demo-ms-sim").textContent = cmd.sim;
     if ($("demo-ms-real")) $("demo-ms-real").textContent = cmd.real;
     if ($("demo-notes-text")) {
-      $("demo-notes-text").textContent = `Executing ${cmd.title} in ${cmd.category}. ALQP selects ${cmd.strat} with zero IPC serialization.`;
+      let notes = `Executing ${cmd.title} (${cmd.category}). ALQP selects ${cmd.strat} with zero IPC serialization.`;
+      if (cmd.category === "Tripartite Pipeline") {
+        notes = "Point out to mentors: In conventional architectures, evaluating this query requires round-tripping across PostgreSQL, Neo4j, and Qdrant (over 2,200 bytes serialized and 880+ ms). In Akasic, the entire tripartite pipeline evaluates in 9.92 ms inside a single memory domain with zero wire hops.";
+      } else if (cmd.category === "ALQP Routing") {
+        notes = "Point out to mentors: Notice how the ALQP optimizer dynamically chooses Strategy A, B, or C depending on local selectivity estimates from micro-probing, avoiding the classic 'Global Low Selectivity trap'.";
+      } else if (cmd.category === "Graph Traversal") {
+        notes = "Point out to mentors: Graph traversals use Compressed Sparse Row (CSR) adjacency in memory-mapped buffers. Traversal-joins don't materialize intermediate relational tuples, executing leapfrog joins directly.";
+      } else if (cmd.category === "Recall Predictor") {
+        notes = "Point out to mentors: The WITH RECALL clause eliminates manual HNSW efSearch tuning. The engine's learned predictor estimates the required exploration depth dynamically to achieve exact target recall.";
+      } else if (cmd.category === "Transaction & Log" || cmd.category === "Durability") {
+        notes = "Point out to mentors: A single write-ahead log (WAL) and single buffer manager span relational rows, CSR edges, and HNSW vectors. Rollbacks and crash recovery are atomic with zero distributed commit overhead.";
+      }
+      $("demo-notes-text").textContent = notes;
     }
 
     document.querySelectorAll("#demo-catalog-list button").forEach((btn, idx) => {
@@ -772,6 +784,11 @@
     // Demo Studio Execution & Tours
     $("demo-btn-execute")?.addEventListener("click", executeActiveCommand);
     $("demo-btn-crash")?.addEventListener("click", triggerCrashTest);
+    $("btn-demo-present-mode")?.addEventListener("click", () => {
+      state.isPresentationMode = !state.isPresentationMode;
+      document.body.classList.toggle("presentation-mode", state.isPresentationMode);
+      DS.toast(state.isPresentationMode ? "Presentation Mode Enabled (120% scale)" : "Standard Mode", "info");
+    });
     $("btn-demo-reset-db")?.addEventListener("click", async () => {
       DS.toast("Resetting database to pristine state...", "info");
       try {
@@ -806,7 +823,8 @@
         if (!e.target.matches("input, textarea")) {
           e.preventDefault();
           state.isPresentationMode = !state.isPresentationMode;
-          DS.toast(state.isPresentationMode ? "Presentation Mode Enabled" : "Standard Mode", "info");
+          document.body.classList.toggle("presentation-mode", state.isPresentationMode);
+          DS.toast(state.isPresentationMode ? "Presentation Mode Enabled (120% scale)" : "Standard Mode", "info");
         }
       } else if ((e.key === "r" || e.key === "R") && state.route === "demo") {
         if (!e.target.matches("input, textarea")) {

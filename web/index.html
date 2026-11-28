@@ -1218,13 +1218,17 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
           <div id="demo-brand-slot" class="brand-mark-svg" style="width: 36px; height: 36px;"></div>
           <div>
             <div class="eyebrow" style="margin-bottom: 0;">PRESENTER STUDIO • PAPER EDITION</div>
-            <h2 class="serif-card-title" style="font-size: 1.35rem;">Guided Presenter Console</h2>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <h2 class="serif-card-title" style="font-size: 1.35rem; margin: 0;">Guided Presenter Console</h2>
+              <span class="chip chip-live" id="demo-status-engine" style="height: 22px; font-size: 0.68rem;"><span class="chip-dot"></span>ENGINE LIVE (LSN 2395)</span>
+            </div>
           </div>
         </div>
 
         <div style="display: flex; align-items: center; gap: 12px;">
           <button class="btn btn-secondary btn-sm" id="btn-demo-tour-quick">2-Min Tour</button>
           <button class="btn btn-secondary btn-sm" id="btn-demo-tour-full">8-Min Tour</button>
+          <button class="btn btn-secondary btn-sm" id="btn-demo-present-mode">Presentation (P)</button>
           <button class="btn btn-secondary btn-sm" id="btn-demo-reset-db">Reset DB (&lt;10s)</button>
           <button class="btn btn-primary btn-sm" id="btn-demo-exit">Close (Esc)</button>
         </div>
@@ -1259,19 +1263,28 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
             <!-- 3 Latency Cards -->
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
               <div class="card" style="padding: 16px; border-left: 3px solid var(--green);">
-                <div class="eyebrow" style="color: var(--green);">AKASIC-HYBRID</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="eyebrow" style="color: var(--green); margin-bottom: 0;">AKASIC-HYBRID</span>
+                  <span class="chip chip-live" style="font-size: 0.65rem; height: 18px; padding: 0 6px;">LIVE</span>
+                </div>
                 <div style="font-size: 1.6rem; font-weight: 700; color: var(--green); margin: 4px 0;" id="demo-ms-akasic">9.92 ms</div>
                 <div class="body-small">0 bytes • 0 hops</div>
               </div>
 
               <div class="card" style="padding: 16px; border-left: 3px solid var(--muted);">
-                <div class="eyebrow">SIMULATED STACK</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="eyebrow" style="margin-bottom: 0;">SIMULATED STACK</span>
+                  <span class="chip chip-neutral" style="font-size: 0.65rem; height: 18px; padding: 0 6px;">CACHED</span>
+                </div>
                 <div style="font-size: 1.6rem; font-weight: 700; margin: 4px 0;" id="demo-ms-sim">1.57 ms</div>
                 <div class="body-small">In-process SQLite</div>
               </div>
 
               <div class="card" style="padding: 16px; border-left: 3px solid var(--red);">
-                <div class="eyebrow" style="color: var(--red);">REAL STACK</div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="eyebrow" style="color: var(--red); margin-bottom: 0;">REAL STACK</span>
+                  <span class="chip chip-red" style="font-size: 0.65rem; height: 18px; padding: 0 6px;">REAL STACK</span>
+                </div>
                 <div style="font-size: 1.6rem; font-weight: 700; color: var(--red); margin: 4px 0;" id="demo-ms-real">881.63 ms</div>
                 <div class="body-small">2,281 bytes • 4 hops</div>
               </div>

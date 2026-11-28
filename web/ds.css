@@ -1010,3 +1010,32 @@ code, pre, .mono, .tabular-num {
     padding-bottom: 80px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   18. PRESENTATION MODE FOR PROJECTORS & MENTORS (HOTKEY P)
+   -------------------------------------------------------------------------- */
+body.presentation-mode #demo-overlay .container {
+  max-width: 98% !important;
+  padding: 16px 24px !important;
+}
+body.presentation-mode {
+  font-size: 1.125rem;
+}
+body.presentation-mode #demo-active-sql {
+  font-size: 1.05rem !important;
+  line-height: 1.6 !important;
+}
+body.presentation-mode #demo-ms-akasic,
+body.presentation-mode #demo-ms-sim,
+body.presentation-mode #demo-ms-real {
+  font-size: 2.2rem !important;
+}
+body.presentation-mode #demo-notes-box {
+  font-size: 1.15rem !important;
+  padding: 24px !important;
+}
+body.presentation-mode #demo-notes-text {
+  font-size: 1.05rem !important;
+  line-height: 1.7 !important;
+}
+

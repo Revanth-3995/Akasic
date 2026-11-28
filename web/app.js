@@ -59,7 +59,9 @@
   function handleHashChange() {
     const hash = window.location.hash || "#/";
     if (hash.startsWith("#/app")) {
-      setRoute("app");
+      const parts = hash.split("/");
+      const subTab = (parts.length >= 3 && parts[2]) ? parts[2] : "home";
+      setRoute("app", subTab);
     } else if (hash.startsWith("#/demo")) {
       setRoute("demo");
     } else {
@@ -67,28 +69,28 @@
     }
   }
 
-  function setRoute(r) {
+  function setRoute(r, subTab = "home") {
     state.route = r;
     const landing = $("route-landing");
     const app = $("route-app");
     const demo = $("demo-overlay");
-    const centerLinks = $("nav-center-links");
-    const appLinks = $("nav-app-links");
+    const navLanding = $("nav-landing-shell");
+    const navApp = $("nav-app-shell");
 
     if (r === "landing") {
       if (landing) landing.style.display = "block";
       if (app) app.style.display = "none";
       if (demo) demo.style.display = "none";
-      if (centerLinks) centerLinks.style.display = "block";
-      if (appLinks) appLinks.style.display = "none";
+      if (navLanding) navLanding.style.display = "grid";
+      if (navApp) navApp.style.display = "none";
       renderBenchmarkChart();
     } else if (r === "app") {
       if (landing) landing.style.display = "none";
       if (app) app.style.display = "block";
       if (demo) demo.style.display = "none";
-      if (centerLinks) centerLinks.style.display = "none";
-      if (appLinks) appLinks.style.display = "block";
-      switchAppTab(state.appTab);
+      if (navLanding) navLanding.style.display = "none";
+      if (navApp) navApp.style.display = "grid";
+      switchAppTab(subTab);
     } else if (r === "demo") {
       if (demo) demo.style.display = "block";
       renderDemoStudio();
@@ -100,11 +102,19 @@
     document.querySelectorAll("[data-app-tab]").forEach(el => {
       el.classList.toggle("active", el.getAttribute("data-app-tab") === tabName);
     });
+    const moreTrigger = $("nav-more-trigger");
+    if (moreTrigger) {
+      const inMore = ["compare", "history", "help", "about"].includes(tabName);
+      moreTrigger.classList.toggle("active", inMore);
+    }
     document.querySelectorAll(".app-sub-view").forEach(v => {
       v.style.display = "none";
     });
     const targetView = $(`app-view-${tabName}`);
     if (targetView) targetView.style.display = "block";
+
+    const drawer = $("nav-drawer");
+    if (drawer) drawer.style.display = "none";
   }
 
   // ------------------------------------------------------------------------
@@ -114,10 +124,25 @@
     if (typeof Illus === "undefined") return;
 
     // Brand Marks
-    if ($("nav-brand-mark-slot")) $("nav-brand-mark-slot").innerHTML = Illus.borromeanMark(44, "nav");
+    document.querySelectorAll(".nav-brand-mark").forEach((el, idx) => {
+      el.innerHTML = Illus.borromeanMark(40, `nav-bm-${idx}`);
+    });
     if ($("footer-brand-mark-slot")) $("footer-brand-mark-slot").innerHTML = Illus.borromeanMark(36, "footer");
     if ($("demo-brand-slot")) $("demo-brand-slot").innerHTML = Illus.borromeanMark(36, "demo");
     if ($("slot-questions-mark")) $("slot-questions-mark").innerHTML = Illus.borromeanMark(96, "questions");
+
+    // Dynamic icon slots
+    document.querySelectorAll(".nav-icon-slot[data-icon]").forEach(el => {
+      const iconName = el.getAttribute("data-icon");
+      if (typeof DS !== "undefined" && DS.icons && DS.icons[iconName]) {
+        el.innerHTML = DS.icons[iconName](20, 20);
+      }
+    });
+    document.querySelectorAll(".nav-icon-slot-play").forEach(el => {
+      if (typeof DS !== "undefined" && DS.icons && DS.icons.play) {
+        el.innerHTML = DS.icons.play(14, 14);
+      }
+    });
 
     // Hero Rotating Mark
     if ($("hero-rotating-slot")) $("hero-rotating-slot").innerHTML = Illus.heroObject(260);
@@ -725,18 +750,62 @@
 
     // Nav Demo Button & Hero Demo Buttons
     $("btn-nav-demo")?.addEventListener("click", () => { window.location.hash = "#/demo"; });
+    $("btn-nav-watch-demo")?.addEventListener("click", () => { window.location.hash = "#/demo"; });
     $("btn-hero-watch-demo")?.addEventListener("click", () => { window.location.hash = "#/demo"; });
     $("btn-path-watch")?.addEventListener("click", () => { window.location.hash = "#/demo"; });
     $("btn-demo-exit")?.addEventListener("click", () => { window.location.hash = "#/"; });
 
-    // App Navigation Links
+    // App Navigation Links - update hash to maintain history
     document.querySelectorAll("[data-app-tab]").forEach(link => {
       link.addEventListener("click", e => {
-        e.preventDefault();
         const tab = link.getAttribute("data-app-tab");
-        if (tab) switchAppTab(tab);
+        if (tab) {
+          window.location.hash = `#/app/${tab}`;
+        }
       });
     });
+
+    // Hamburger drawer toggle
+    $("nav-hamburger-btn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const drawer = $("nav-drawer");
+      if (drawer) {
+        drawer.style.display = (drawer.style.display === "none" || !drawer.style.display) ? "block" : "none";
+      }
+    });
+
+    // More popover toggle
+    $("nav-more-trigger")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const popover = $("nav-more-popover");
+      if (popover) {
+        popover.style.display = (popover.style.display === "none" || !popover.style.display) ? "flex" : "none";
+      }
+    });
+    document.addEventListener("click", () => {
+      const popover = $("nav-more-popover");
+      if (popover) popover.style.display = "none";
+      const drawer = $("nav-drawer");
+      if (drawer) drawer.style.display = "none";
+    });
+
+    // Soft shadow after 24px of scrolling & scroll progress bar
+    window.addEventListener("scroll", () => {
+      const nav = $("main-nav");
+      if (nav) {
+        if (window.scrollY > 24) {
+          nav.classList.add("scrolled");
+        } else {
+          nav.classList.remove("scrolled");
+        }
+      }
+      const pb = $("scroll-progress-bar");
+      if (pb) {
+        const total = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = total > 0 ? (window.scrollY / total) * 100 : 0;
+        pb.style.width = `${progress}%`;
+      }
+    }, { passive: true });
 
     // App Home Shortcuts
     $("btn-app-goto-connect")?.addEventListener("click", () => switchAppTab("connect"));

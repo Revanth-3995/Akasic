@@ -188,3 +188,20 @@ This document records all formal design decisions, alternatives considered, just
   4. **Subroute Handling**: Enhancing router in `web/app.js` to parse `#/app/connect`, `#/app/import`, `#/app/data`, `#/app/ask`, `#/app/compare` cleanly into active tab switches.
 - **Justification**: Resolves root CSS structural causes across desktop and laptop scaling factors without arbitrary pixel offsets, keeping backend frozen and tests green.
 
+---
+
+## Decision D-019: Structural Navigation Rebuild with Dual-Shell 3-Column Grid (Step 1)
+
+- **Decision**: Rebuilt top navigation into two distinct shells sharing a unified 72px `#E8E6DD` sticky container with 1px hairline border and soft shadow after 24px of scroll:
+  1. **Dual Shell Architecture**: Separated Landing Nav (`#nav-landing-shell` for `#/`) from Product App Nav (`#nav-app-shell` for `#/app` and subroutes).
+  2. **Grid Geometry**: Enforced strict CSS Grid: `display: grid; grid-template-columns: auto 1fr auto; column-gap: 32px; align-items: center; padding: 0 32px; max-width: 1320px; margin: 0 auto; height: 72px;`.
+  3. **Brand Lockup**: Built strictly in one row (`white-space: nowrap`, `flex-shrink: 0`) with 40px Borromean mark and 22px serif wordmark. Tagline "Three data models, one engine." is displayed on its own line exclusively at viewport widths $\ge 1536\text{px}$ (`display: none` below), eliminating text wrapping and element collisions.
+  4. **Link Active & Hover States**: 15px text with 4px gap and 8px 12px padding. Active state is styled with ink text color plus a 2px green underline (offset 6px) with zero tinted background block. Hover features an animated underline expanding left-to-right.
+  5. **Responsive Hierarchy**:
+     - $\ge 1440\text{px}$: Full icon + label for all 9 app items.
+     - $1100\text{px} - 1439\text{px}$: Primary 5 items (`Home`, `Connect`, `Import`, `Data`, `Ask`) remain visible; secondary items (`Compare`, `History`, `Help`, `About`) move into a "More" dropdown.
+     - $< 1100\text{px}$: Navigation links collapse into an accessible drawer opened by a hamburger button.
+     - $< 1280\text{px}$: Status chips collapse to dot-only with tooltips.
+  6. **App Nav Action Cleanup**: Completely removed extraneous "Try this product" button from the product app navigation bar, retaining only live status chips and the `[Demo]` pill button.
+- **Justification**: Completely eliminates horizontal scrollbar defects, button clipping, logo collisions with the "Home" link, and the active-item tinted block artifact observed at 1881px and 1280px widths.
+

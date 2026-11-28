@@ -22,15 +22,15 @@
   - [x] Route structure confirmed: `#/` is 9-beat technical landing page; `#/app` is product control center.
   - [x] Commit and tag `fx-0`.
 
-- [ ] **Step 1: Navigation Rebuild** (`fx-1`)
-  - [ ] Distinct Landing Nav (`#/`) and App Nav (`#/app...`).
-  - [ ] 72px sticky CSS grid: `grid-template-columns: auto 1fr auto; column-gap: 32px; align-items: center; padding: 0 32px; max-width: 1320px;`.
-  - [ ] Lockup in ONE row: 40px Borromean mark + 22px serif wordmark (no-wrap); tagline visible only at >= 1536px.
-  - [ ] Nav links: 15px, active state = ink + 2px green underline offset 6px (no tinted block).
-  - [ ] Responsive collapse: >= 1440 icon+label, 1100-1439 5 primary items + "More" dropdown, < 1100 drawer.
-  - [ ] App Nav: remove "Try this product" button.
-  - [ ] Background `#E8E6DD` with 1px bottom hairline and soft scroll shadow.
-  - [ ] Commit and tag `fx-1`.
+- [x] **Step 1: Navigation Rebuild** (`fx-1`)
+  - [x] Distinct Landing Nav (`#/`) and App Nav (`#/app...`).
+  - [x] 72px sticky CSS grid: `grid-template-columns: auto 1fr auto; column-gap: 32px; align-items: center; padding: 0 32px; max-width: 1320px;`.
+  - [x] Lockup in ONE row: 40px Borromean mark + 22px serif wordmark (no-wrap); tagline visible only at >= 1536px.
+  - [x] Nav links: 15px, active state = ink + 2px green underline offset 6px (no tinted block).
+  - [x] Responsive collapse: >= 1440 icon+label, 1100-1439 5 primary items + "More" dropdown, < 1100 drawer.
+  - [x] App Nav: remove "Try this product" button.
+  - [x] Background `#E8E6DD` with 1px bottom hairline and soft scroll shadow.
+  - [x] Commit and tag `fx-1`.
 
 - [ ] **Step 2: Hero Composition for `#/app` Home and `#/` Landing** (`fx-2`)
   - [ ] Min-height `calc(100vh - 72px)`, 12-column grid (7 cols copy, 5 cols card), gap 64px, container max-width 1200px.

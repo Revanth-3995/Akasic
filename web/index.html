@@ -23,58 +23,117 @@
     <div style="font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-top: 4px;">INITIALIZING REPOSITORY SUBSTRATE</div>
   </div>
 
-  <!-- Global Sticky Top Navigation (72px, 1px Hairline) -->
+  <!-- Global Sticky Top Navigation (72px, 1px Hairline, CSS Grid) -->
   <header class="top-nav" id="main-nav">
-    <div class="container nav-container">
-      <!-- Brand Lockup -->
-      <a href="#/" class="brand-lockup" id="nav-brand">
-        <div id="nav-brand-mark-slot" class="brand-mark-svg"></div>
+    <!-- 1. LANDING NAV SHELL (#/) -->
+    <div class="nav-grid" id="nav-landing-shell">
+      <!-- Left Lockup: ONE row, 40px mark + 22px wordmark, tagline only >= 1536px -->
+      <a href="#/" class="brand-lockup" id="nav-brand-landing">
+        <div class="brand-mark-svg nav-brand-mark"></div>
         <div class="brand-text-block">
           <span class="brand-wordmark">Akasic-Hybrid</span>
           <span class="brand-tagline">Three data models, one engine.</span>
         </div>
       </a>
 
-      <!-- Center Links (Landing Mode) -->
-      <nav id="nav-center-links">
+      <!-- Centre Links: Product, How it works, Proof, FAQ -->
+      <nav class="nav-center" aria-label="Landing Navigation">
         <ul class="nav-links">
+          <li><a href="#one-engine" class="nav-link">Product</a></li>
           <li><a href="#how-it-works" class="nav-link">How it works</a></li>
-          <li><a href="#one-engine" class="nav-link">The Engine</a></li>
-          <li><a href="#proof" class="nav-link">Proof & Benchmarks</a></li>
+          <li><a href="#proof" class="nav-link">Proof</a></li>
           <li><a href="#faq" class="nav-link">FAQ</a></li>
         </ul>
       </nav>
 
-      <!-- App Mode Tabs (Hidden on Landing, Visible on #/app) -->
-      <nav id="nav-app-links" style="display: none;">
-        <ul class="nav-links">
-          <li><a href="#app-home" class="nav-link active" data-app-tab="home">Home</a></li>
-          <li><a href="#app-connect" class="nav-link" data-app-tab="connect">Connect</a></li>
-          <li><a href="#app-import" class="nav-link" data-app-tab="import">Import</a></li>
-          <li><a href="#app-data" class="nav-link" data-app-tab="data">Data</a></li>
-          <li><a href="#app-ask" class="nav-link" data-app-tab="ask">Ask</a></li>
-          <li><a href="#app-compare" class="nav-link" data-app-tab="compare">Compare</a></li>
-          <li><a href="#app-history" class="nav-link" data-app-tab="history">History</a></li>
-          <li><a href="#app-help" class="nav-link" data-app-tab="help">Help</a></li>
-          <li><a href="#app-about" class="nav-link" data-app-tab="about">About</a></li>
-        </ul>
-      </nav>
-
-      <!-- Right Actions & Status Chips -->
+      <!-- Right Actions: RESEARCH PROTOTYPE chip, [Watch demo], [Try this product ->] -->
       <div class="nav-actions">
-        <span class="chip chip-live" id="nav-status-engine" title="Engine kernel status">
-          <span class="chip-dot"></span>ENGINE LIVE
+        <span class="chip chip-mono nav-chip-responsive" id="nav-landing-status" title="Akasic-Hybrid Research Prototype">
+          <span class="chip-dot"></span><span class="chip-text">RESEARCH PROTOTYPE</span>
         </span>
-        <span class="chip chip-amber" id="nav-status-real" title="Real local PostgreSQL + Neo4j + Qdrant stack">
-          <span class="chip-dot"></span>REAL STACK OFF
-        </span>
-        <button class="btn btn-secondary btn-sm" id="btn-nav-demo" title="Launch Presenter Demo Studio (Hotkey: D)">
-          <span id="slot-icon-play"></span> Demo
+        <button class="btn btn-secondary btn-sm" id="btn-nav-watch-demo" title="Watch 2-minute presenter demo">
+          <span class="nav-icon-slot-play"></span><span class="btn-text">Watch demo</span>
         </button>
-        <a href="#/app" class="btn btn-primary btn-sm" id="btn-nav-app">
+        <a href="#/app" class="btn btn-primary btn-sm" id="btn-nav-try-product">
           Try this product <span class="btn-arrow">→</span>
         </a>
       </div>
+    </div>
+
+    <!-- 2. APP NAV SHELL (#/app and sub-routes) -->
+    <div class="nav-grid" id="nav-app-shell" style="display: none;">
+      <!-- Left Lockup -->
+      <a href="#/app" class="brand-lockup" id="nav-brand-app">
+        <div class="brand-mark-svg nav-brand-mark"></div>
+        <div class="brand-text-block">
+          <span class="brand-wordmark">Akasic-Hybrid</span>
+          <span class="brand-tagline">Three data models, one engine.</span>
+        </div>
+      </a>
+
+      <!-- Centre Links with 20px line icons -->
+      <nav class="nav-center" aria-label="App Navigation">
+        <ul class="nav-links nav-app-links-list">
+          <li><a href="#/app/home" class="nav-link nav-app-link active" data-app-tab="home"><span class="nav-icon-slot" data-icon="dashboard"></span><span class="nav-label">Home</span></a></li>
+          <li><a href="#/app/connect" class="nav-link nav-app-link" data-app-tab="connect"><span class="nav-icon-slot" data-icon="database"></span><span class="nav-label">Connect</span></a></li>
+          <li><a href="#/app/import" class="nav-link nav-app-link" data-app-tab="import"><span class="nav-icon-slot" data-icon="arrowCircle"></span><span class="nav-label">Import</span></a></li>
+          <li><a href="#/app/data" class="nav-link nav-app-link" data-app-tab="data"><span class="nav-icon-slot" data-icon="graph"></span><span class="nav-label">Data</span></a></li>
+          <li><a href="#/app/ask" class="nav-link nav-app-link" data-app-tab="ask"><span class="nav-icon-slot" data-icon="zap"></span><span class="nav-label">Ask</span></a></li>
+
+          <!-- Secondary items (visible >= 1440px) -->
+          <li class="nav-item-secondary"><a href="#/app/compare" class="nav-link nav-app-link" data-app-tab="compare"><span class="nav-icon-slot" data-icon="shieldCheck"></span><span class="nav-label">Compare</span></a></li>
+          <li class="nav-item-secondary"><a href="#/app/history" class="nav-link nav-app-link" data-app-tab="history"><span class="nav-icon-slot" data-icon="history"></span><span class="nav-label">History</span></a></li>
+          <li class="nav-item-secondary"><a href="#/app/help" class="nav-link nav-app-link" data-app-tab="help"><span class="nav-icon-slot" data-icon="help"></span><span class="nav-label">Help</span></a></li>
+          <li class="nav-item-secondary"><a href="#/app/about" class="nav-link nav-app-link" data-app-tab="about"><span class="nav-icon-slot" data-icon="info"></span><span class="nav-label">About</span></a></li>
+
+          <!-- "More" popover (visible 1100px - 1439px) -->
+          <li class="nav-item-more" id="nav-item-more-container">
+            <button class="nav-link nav-more-trigger" id="nav-more-trigger" aria-haspopup="true" aria-expanded="false" type="button">
+              <span class="nav-label">More</span>
+              <span class="nav-icon-slot" data-icon="chevronDown"></span>
+            </button>
+            <div class="nav-more-popover" id="nav-more-popover">
+              <a href="#/app/compare" class="nav-more-link" data-app-tab="compare"><span class="nav-icon-slot" data-icon="shieldCheck"></span>Compare</a>
+              <a href="#/app/history" class="nav-more-link" data-app-tab="history"><span class="nav-icon-slot" data-icon="history"></span>History</a>
+              <a href="#/app/help" class="nav-more-link" data-app-tab="help"><span class="nav-icon-slot" data-icon="help"></span>Help</a>
+              <a href="#/app/about" class="nav-more-link" data-app-tab="about"><span class="nav-icon-slot" data-icon="info"></span>About</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Right Actions: ENGINE LIVE, REAL STACK, Demo pill (NO "Try this product") -->
+      <div class="nav-actions">
+        <span class="chip chip-live nav-chip-responsive" id="nav-status-engine" title="Engine kernel status (LIVE)">
+          <span class="chip-dot"></span><span class="chip-text">ENGINE LIVE</span>
+        </span>
+        <span class="chip chip-amber nav-chip-responsive" id="nav-status-real" title="Real local PostgreSQL + Neo4j + Qdrant stack">
+          <span class="chip-dot"></span><span class="chip-text">REAL STACK OFF</span>
+        </span>
+        <button class="btn btn-secondary btn-sm btn-pill-demo" id="btn-nav-demo" title="Launch Presenter Demo Studio (Hotkey: D)">
+          <span class="nav-icon-slot-play"></span><span class="btn-text">Demo</span>
+        </button>
+      </div>
+
+      <!-- Hamburger button for < 1100px -->
+      <button class="nav-hamburger" id="nav-hamburger-btn" aria-label="Toggle navigation drawer" type="button">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <!-- Responsive Drawer for < 1100px -->
+    <div class="nav-drawer" id="nav-drawer" style="display: none;">
+      <ul class="nav-drawer-links">
+        <li><a href="#/app/home" class="nav-drawer-link" data-app-tab="home"><span class="nav-icon-slot" data-icon="dashboard"></span>Home</a></li>
+        <li><a href="#/app/connect" class="nav-drawer-link" data-app-tab="connect"><span class="nav-icon-slot" data-icon="database"></span>Connect</a></li>
+        <li><a href="#/app/import" class="nav-drawer-link" data-app-tab="import"><span class="nav-icon-slot" data-icon="arrowCircle"></span>Import</a></li>
+        <li><a href="#/app/data" class="nav-drawer-link" data-app-tab="data"><span class="nav-icon-slot" data-icon="graph"></span>Data</a></li>
+        <li><a href="#/app/ask" class="nav-drawer-link" data-app-tab="ask"><span class="nav-icon-slot" data-icon="zap"></span>Ask</a></li>
+        <li><a href="#/app/compare" class="nav-drawer-link" data-app-tab="compare"><span class="nav-icon-slot" data-icon="shieldCheck"></span>Compare</a></li>
+        <li><a href="#/app/history" class="nav-drawer-link" data-app-tab="history"><span class="nav-icon-slot" data-icon="history"></span>History</a></li>
+        <li><a href="#/app/help" class="nav-drawer-link" data-app-tab="help"><span class="nav-icon-slot" data-icon="help"></span>Help</a></li>
+        <li><a href="#/app/about" class="nav-drawer-link" data-app-tab="about"><span class="nav-icon-slot" data-icon="info"></span>About</a></li>
+      </ul>
     </div>
   </header>
 

@@ -33,3 +33,8 @@ data/real_stack/
 
 # Temporary migration UI directory (deleted at step 5)
 web_old/
+
+# Research paper figures and layout audit screenshot dumps (keep local only)
+docs/figures/paper/
+docs/figures/screens/fx_before/
+docs/figures/screens/fx_after/

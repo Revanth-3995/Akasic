@@ -16,7 +16,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 def run_gate(gate_name: str, test_files: list[str]) -> tuple[bool, str, float]:
     """Run specific pytest test files or checks and measure latency."""
     t0 = time.perf_counter()
-    python_exe = sys.executable
+    venv_py = ROOT_DIR / ".venv" / ("Scripts" if sys.platform == "win32" else "bin") / ("python.exe" if sys.platform == "win32" else "python")
+    python_exe = str(venv_py) if venv_py.exists() else sys.executable
 
     cmd = [python_exe, "-m", "pytest"] + test_files + ["-q"]
     res = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True)

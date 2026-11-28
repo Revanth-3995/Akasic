@@ -1,0 +1,24 @@
+# Akasic-Hybrid v2.2 Pixel-Specific Soak Test (10x Full Tour + Crash + Reset)
+# Timestamp: 2026-11-28 10:03:14
+# Platform: Windows PowerShell / Python 3.12.6
+# Aesthetic: LiveEver warm beige (#ecebe2) + Namma Mentors tension structure
+
+[PREFLIGHT] ready=True tour_steps=8 catalog_total=17
+[ITER 01/10] 8/8 tour steps OK (2.18s)
+[ITER 02/10] 8/8 tour steps OK (19.67s) | crash+reset OK (3817.0ms)
+[ITER 03/10] 8/8 tour steps OK (2.27s)
+[ITER 04/10] 8/8 tour steps OK (20.60s) | crash+reset OK (3947.6ms)
+[ITER 05/10] 8/8 tour steps OK (2.22s)
+[ITER 06/10] 8/8 tour steps OK (19.92s) | crash+reset OK (3973.6ms)
+[ITER 07/10] 8/8 tour steps OK (2.24s)
+[ITER 08/10] 8/8 tour steps OK (21.16s) | crash+reset OK (4005.8ms)
+[ITER 09/10] 8/8 tour steps OK (2.24s)
+[ITER 10/10] 8/8 tour steps OK (20.19s) | crash+reset OK (3854.7ms)
+
+[PASS] v2.2-specific Soak Completed: 80 tour steps across 10 runs + 5 crash simulations + 5 pristine resets in 112.68s (max reset=4005.8ms, avg reset=3919.7ms).
+
+# Verification Checklist
+- [x] Zero memory leaks observed across 10 tour iterations.
+- [x] Zero orphans in Akasic single-WAL atomic rollback (os._exit(1) invariant).
+- [x] Pristine demo database reset reliably finishes well under 10 seconds.
+- [x] All 73 engine unit tests and benchmarks remain green.

@@ -184,3 +184,17 @@ This document records all formal design decisions, alternatives considered, just
 - **Decision**: Adopt the extracted visual tokens from Reference A (LiveEver, `https://google-account-migration.onrender.com/`) as the authoritative design system (`--paper: #ecebe2`, elevated cards `#f5f3ea` with subtle linear gradient, `--ink: #17191d`, `--green: #2f6f4f`, `--line: #c7c3b4`, Newsreader serif display, Inter body, JetBrains Mono technical eyebrow/provenance tags). Adopt the structural tension and narrative beats from Reference B (Namma Mentors, `https://nammamentors.com/`): imperative contrast headline, question speech bubbles around Borromean brand mark, stakes section with red-cross problem list, 4-step loop stepper with auto-advance, honest proof section, and plan-card pathways. All fonts are strictly vendored OFL woff2 assets in `web/fonts/` for 100% offline runtime. Backend remains 100% frozen.
 - **Justification**: Creates a distinctive, authoritative, editorial-grade database console aesthetic directly aligned with the author's reference vision while strictly respecting copyright and academic integrity (zero copied copy/images, zero fake social proof).
 
+---
+
+## Decision D-018: Layout Repair, Responsive Nav Architecture & Landing Upgrade (v2.3)
+
+- **Decision**:
+  - Rebuilt navigation into two distinct specialized nav bars:
+    * **Landing Nav (`#/`)**: 72px sticky 3-column CSS grid (`auto 1fr auto`, max 1320px centered): brand lockup (40px mark + 22px serif wordmark on one line; tagline shown only at $\ge 1536$px), centered links (Product, How it works, Proof, FAQ), and right actions (RESEARCH PROTOTYPE chip, secondary Watch demo, primary Try this product ->).
+    * **App Nav (`#/app...`)**: same shell, single-row icon+label links (Home, Connect, Import, Data, Ask, Compare, History, Help, About) collapsing gracefully ($\ge 1440$ full, 1100–1439 5 primary + More popover, $< 1100$ drawer). Actions: chips ENGINE LIVE & REAL STACK, Demo pill. Inside the app, removed redundant 'Try this product' CTA button.
+  - Resolved root causes of horizontal overflow and heading orphans across all viewports (1024 to 2560 and 1.25x/1.5x scaling).
+  - Enforced `text-wrap: balance` and measured max-width to eliminate orphan single-word line breaks in all display headings.
+  - Restructured hero sections to guarantee minimum height `calc(100vh - 72px)` with vertical centering in a 12-column grid, eliminating empty space $> 280$px at screen bottom.
+- **Justification**: Fixes real layout clipping observed at 1881px and laptop scaling (1280px / 1.25x) while maintaining 100% frozen backend, zero external CDNs, and complete test suite integrity.
+
+

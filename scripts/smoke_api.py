@@ -218,6 +218,12 @@ def run_all_smoke_tests():
     log_test("/ds.js", "GET", code, "SaaS Design System JS served", passed)
     if not passed: all_ok = False
 
+    # 20d. GET /illustrations.js
+    code, data, headers = http_request("GET", "/illustrations.js")
+    passed = code == 200 and "javascript" in headers.get("content-type", "")
+    log_test("/illustrations.js", "GET", code, "Illustrations JS served", passed)
+    if not passed: all_ok = False
+
     # 21. GET /docs/figures/er_diagram.png
     code, data, headers = http_request("GET", "/docs/figures/er_diagram.png")
     passed = code == 200 and "image" in headers.get("content-type", "")

@@ -1310,3 +1310,10 @@ if WEB_DIR.exists():
             return FileResponse(js_file, media_type="application/javascript", headers=NO_CACHE_HEADERS)
         raise HTTPException(status_code=404, detail="ds.js not found")
 
+    @app.get("/illustrations.js")
+    def serve_illustrations_js():
+        js_file = WEB_DIR / "illustrations.js"
+        if js_file.exists():
+            return FileResponse(js_file, media_type="application/javascript", headers=NO_CACHE_HEADERS)
+        raise HTTPException(status_code=404, detail="illustrations.js not found")
+

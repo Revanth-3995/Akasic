@@ -132,7 +132,7 @@ def run_check():
                 is_matched = True
             elif clean.startswith("docs/figures/") or (ROOT_DIR / clean).exists():
                 is_matched = True
-            elif clean in ["styles.css", "app.js", "design-system.css", "charts.js"]:
+            elif clean in ["styles.css", "app.js", "design-system.css", "charts.js", "ds.css", "ds.js", "illustrations.js"]:
                 is_matched = True
 
             if not is_matched:

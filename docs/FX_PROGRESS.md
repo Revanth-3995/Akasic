@@ -32,20 +32,20 @@
   - [x] Background `#E8E6DD` with 1px bottom hairline and soft scroll shadow.
   - [x] Commit and tag `fx-1`.
 
-- [ ] **Step 2: Hero Composition for `#/app` Home and `#/` Landing** (`fx-2`)
-  - [ ] Min-height `calc(100vh - 72px)`, 12-column grid (7 cols copy, 5 cols card), gap 64px, container max-width 1200px.
-  - [ ] Balanced headlines with `text-wrap: balance`:
+- [x] **Step 2: Hero Composition for `#/app` Home and `#/` Landing** (`fx-2`)
+  - [x] Min-height `calc(100vh - 72px)`, 12-column grid (7 cols copy, 5 cols card), gap 64px, container max-width 1200px.
+  - [x] Balanced headlines with `text-wrap: balance`:
     - Landing H1: *"Your data is connected. Your databases aren't."*
     - App Home H1: *"Connect once.<br>Ask anything."*
-  - [ ] Updated copy (no "unified memory domain").
-  - [ ] Primary button `[Use sample EV data ->]`, secondary `[Connect databases]`.
-  - [ ] Mono trust row: `RESEARCH PROTOTYPE - RUNS ON YOUR MACHINE - NOTHING LEAVES IT`.
-  - [ ] 6 Sources chips (PostgreSQL, Neo4j, Qdrant, CSV, SQLite, NumPy) with live status dots.
-  - [ ] 280px Borromean brand mark rotating slowly (60s) partly behind control-center card.
-  - [ ] Control-center card: top progress bar (0/3, 1/3, 2/3, 3/3), hoverable clickable step rows, animated checks.
-  - [ ] Landing hero: live ask widget with [Run it] button and measured execution result.
-  - [ ] Landing scroll cue: animated "Scroll" mono label with thin arrow.
-  - [ ] Commit and tag `fx-2`.
+  - [x] Updated copy (no "unified memory domain").
+  - [x] Primary button `[Use sample EV data ->]`, secondary `[Connect databases]`.
+  - [x] Mono trust row: `RESEARCH PROTOTYPE - RUNS ON YOUR MACHINE - NOTHING LEAVES IT`.
+  - [x] 6 Sources chips (PostgreSQL, Neo4j, Qdrant, CSV, SQLite, NumPy) with live status dots.
+  - [x] 280px Borromean brand mark rotating slowly (60s) partly behind control-center card.
+  - [x] Control-center card: top progress bar (0/3, 1/3, 2/3, 3/3), hoverable clickable step rows, animated checks.
+  - [x] Landing hero: live ask widget with [Run it] button and measured execution result.
+  - [x] Landing scroll cue: animated "Scroll" mono label with thin arrow.
+  - [x] Commit and tag `fx-2`.
 
 - [ ] **Step 3: Below-The-Fold Content** (`fx-3`)
   - [ ] `#/app` Home below hero:

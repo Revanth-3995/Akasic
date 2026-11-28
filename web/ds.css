@@ -206,10 +206,205 @@ h1, h2, h3, h4 {
 }
 
 .h1-hero {
-  font-size: clamp(2.75rem, 5.5vw, 5.25rem); /* 44px - 84px */
+  font-family: var(--font-display);
+  font-weight: 450;
+  font-size: clamp(44px, 5.6vw, 84px);
   line-height: 1.04;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--ink);
+  margin-top: 0;
   margin-bottom: 24px;
+}
+
+.hero-section {
+  min-height: calc(100vh - 72px);
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding-top: 40px;
+  padding-bottom: 60px;
+  box-sizing: border-box;
+}
+
+.hero-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.hero-12col-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 64px;
+  align-items: start;
+  width: 100%;
+}
+
+.hero-copy-col {
+  grid-column: span 7;
+}
+
+.hero-card-col {
+  grid-column: span 5;
+  position: relative;
+}
+
+.hero-subcopy {
+  max-width: 34em;
+  font-size: 19px;
+  line-height: 1.6;
+  color: #3A3A35;
+  margin-bottom: 32px;
+}
+
+.hero-btn-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.hero-trust-line {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.hero-sources-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.source-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.source-dot.dot-green { background-color: var(--green); }
+.source-dot.dot-gray { background-color: #9E9D93; }
+.source-dot.dot-amber { background-color: var(--amber); }
+
+/* Rotating Borromean 280px mark */
+.hero-rotating-mark {
+  position: absolute;
+  top: -45px;
+  right: -45px;
+  width: 280px;
+  height: 280px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.85;
+}
+
+.rotating-mark {
+  animation: heroMarkRotate 60s linear infinite;
+}
+
+@keyframes heroMarkRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotating-mark, .hero-rotating-mark {
+    animation: none !important;
+  }
+}
+
+.control-center-card {
+  position: relative;
+  z-index: 2;
+  background-color: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 4px 24px rgba(23, 25, 29, 0.04);
+}
+
+/* Thin progress bar on control-center card */
+.card-progress-bar {
+  width: 100%;
+  height: 3px;
+  background: var(--paper-3);
+  border-radius: 2px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.card-progress-fill {
+  height: 100%;
+  background: var(--green);
+  transition: width 300ms ease;
+}
+
+/* Clickable step rows with cursor and hover */
+.control-step-row.clickable {
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+  border-radius: 8px;
+  padding: 10px 8px;
+  margin: 0 -8px;
+}
+
+.control-step-row.clickable:hover {
+  background: var(--paper-2);
+  transform: translateX(3px);
+}
+
+/* Scroll Cue */
+.hero-scroll-cue {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  opacity: 0.8;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+.hero-scroll-cue.faded {
+  opacity: 0;
+}
+
+.scroll-cue-arrow {
+  animation: cueBounce 2s infinite ease-in-out;
+}
+
+@keyframes cueBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
 }
 
 .h2-section {

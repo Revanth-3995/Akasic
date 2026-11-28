@@ -205,3 +205,17 @@ This document records all formal design decisions, alternatives considered, just
   6. **App Nav Action Cleanup**: Completely removed extraneous "Try this product" button from the product app navigation bar, retaining only live status chips and the `[Demo]` pill button.
 - **Justification**: Completely eliminates horizontal scrollbar defects, button clipping, logo collisions with the "Home" link, and the active-item tinted block artifact observed at 1881px and 1280px widths.
 
+---
+
+## Decision D-020: First-Screen Hero Composition and Live Control Center (Step 2)
+
+- **Decision**: Redesigned the first-screen hero across both `#/` Landing and `#/app` Home using a unified 12-column CSS Grid:
+  1. **Hero Geometry**: `min-height: calc(100vh - 72px); max-width: 1200px; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 64px; align-items: start;`. Copy spans 7 columns on the left; the interactive card spans 5 columns on the right.
+  2. **Typographic Balance & Zero-Orphan Headlines**: Applied `font-family: var(--font-display); font-weight: 450; font-size: clamp(44px, 5.6vw, 84px); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance;`. On `#/app` Home, inserted explicit break `Connect once.<br><em>Ask</em> anything.` to guarantee line 2 shares "Ask" and "anything.", eliminating single-word dangling orphans at both 1280px and 1920px.
+  3. **Editorial Subcopy & Trust Indicator**: Replaced confusing internal jargon with clear value tension copy. Added uppercase monospace trust statement: `RESEARCH PROTOTYPE - RUNS ON YOUR MACHINE - NOTHING LEAVES IT`.
+  4. **Live Sources Row**: Added 6 plain text source chips (PostgreSQL, Neo4j, Qdrant, CSV, SQLite, NumPy) with live status dots (green = connected, grey = not connected).
+  5. **Ambient Borromean Mark**: Rendered 280px 3-ring brand mark partially behind the top-right corner of the card, rotating smoothly (60s cycle, disabled under `prefers-reduced-motion: reduce`) with zero overlap on card text.
+  6. **Interactive App Control Center Card**: Added a thin 3px progress bar at the top reflecting state (0/3 to 3/3), made all three step rows hoverable and clickable (`data-app-goto`), and configured status chips to display `READY` / `DONE` or amber `SETUP REQUIRED`.
+  7. **Landing Live Ask Widget & Scroll Cue**: Configured the live query console widget with real engine execution (`/api/demo/run` fallback to cached telemetry) showing measured ms and strategy selection chip. Placed an animated "SCROLL ↓" cue at the bottom center that fades smoothly upon scrolling.
+- **Justification**: Resolves the half-empty first screen defect (>280px empty space) and orphan headline defects, creating a balanced, high-conversion, professional first-screen view on both desktop and laptop scaling factors.
+

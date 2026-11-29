@@ -219,3 +219,16 @@ This document records all formal design decisions, alternatives considered, just
   7. **Landing Live Ask Widget & Scroll Cue**: Configured the live query console widget with real engine execution (`/api/demo/run` fallback to cached telemetry) showing measured ms and strategy selection chip. Placed an animated "SCROLL ↓" cue at the bottom center that fades smoothly upon scrolling.
 - **Justification**: Resolves the half-empty first screen defect (>280px empty space) and orphan headline defects, creating a balanced, high-conversion, professional first-screen view on both desktop and laptop scaling factors.
 
+---
+
+## Decision D-021: Disambiguation of Inter-Process Network Hops vs In-Memory Graph Traversal Hops
+
+- **Context**: The flagship tripartite query executes a 1-to-3 hop graph reachability pattern (`[:CAN_REACH*1..3]`). In the performance comparison cards, Akasic displayed `0 bytes • 0 hops` against the decoupled stack's `2,281 bytes • 4 hops`. This caused ambiguity, as evaluators and mentors could confuse the metric with graph traversal hops (believing the graph traversal did 0 hops or failed).
+- **Decision**: Explicitly relabeled all inter-process network metrics:
+  1. **Akasic Performance Cards**: Updated from `0 bytes • 0 hops` to `0 wire bytes • 0 network hops`.
+  2. **Decoupled Real Stack Cards**: Updated from `2,281 bytes • 4 hops` to `2,281 bytes • 4 network hops`.
+  3. **SVG Lane Dataflow Diagrams**: Updated from `0 Wire Bytes · 0 Hops` to `0 Wire Bytes · 0 Network Hops`.
+  4. **Presenter Studio Talking Points**: Enhanced the presenter drawer text for `CMD_FLAGSHIP_JOIN` to explicitly explain: *"The query performs a 1-to-3 hop graph reachability traversal ([:CAN_REACH*1..3]), but executes entirely in-memory over pointer-swizzled CSR adjacency with 0 inter-process network/IPC hops. In contrast, the conventional decoupled stack requires 4 network round-trips across PostgreSQL, Neo4j, and Qdrant (2,281 bytes serialized, taking ~880 ms)."*
+- **Justification**: Eliminates confusion during project demonstrations and papers, clearly emphasizing the fundamental architectural distinction: in-memory CSR graph traversal (1..3 hops) with zero process/network hops, vs. 4 costly inter-process TCP/Bolt/HTTP round-trips in conventional architectures.
+
+

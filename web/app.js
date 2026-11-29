@@ -331,7 +331,7 @@
     if ($("demo-notes-text")) {
       let notes = `Executing ${cmd.title} (${cmd.category}). ALQP selects ${cmd.strat} with zero IPC serialization.`;
       if (cmd.category === "Tripartite Pipeline") {
-        notes = "Point out to mentors: In conventional architectures, evaluating this query requires round-tripping across PostgreSQL, Neo4j, and Qdrant (over 2,200 bytes serialized and 880+ ms). In Akasic, the entire tripartite pipeline evaluates in 9.92 ms inside a single memory domain with zero wire hops.";
+        notes = "Point out to mentors: The query performs a 1-to-3 hop graph reachability traversal ([:CAN_REACH*1..3]), but executes entirely in-memory over pointer-swizzled CSR adjacency with 0 inter-process network/IPC hops. In contrast, the conventional decoupled stack requires 4 network round-trips across PostgreSQL, Neo4j, and Qdrant (2,281 bytes serialized, taking ~880 ms).";
       } else if (cmd.category === "ALQP Routing") {
         notes = "Point out to mentors: Notice how the ALQP optimizer dynamically chooses Strategy A, B, or C depending on local selectivity estimates from micro-probing, avoiding the classic 'Global Low Selectivity trap'.";
       } else if (cmd.category === "Graph Traversal") {

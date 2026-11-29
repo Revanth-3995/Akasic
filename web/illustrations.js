@@ -92,133 +92,135 @@
   // ------------------------------------------------------------------------
   // 3. ILLUSTRATION 1: "THREE ISLANDS" (The Problem: Disconnected Silos)
   // ------------------------------------------------------------------------
-  Illus.threeIslands = function(w = 560, h = 320) {
+  Illus.threeIslands = function(w = 620, h = 360) {
     return `
-      <svg viewBox="0 0 560 320" width="100%" height="${h}" style="background:var(--paper-2); border-radius:12px; border:1px solid var(--line); font-family:var(--font-mono); font-size:11px;">
+      <svg viewBox="0 0 620 360" width="100%" height="auto" style="background:var(--paper-2); border-radius:12px; border:1px solid var(--line); font-family:var(--font-mono); font-size:11px; display:block; max-width:100%;">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#a43b2d"/>
           </marker>
         </defs>
 
-        <!-- Island 1: Relational Database (Left) -->
-        <g transform="translate(30, 40)">
-          <rect width="130" height="110" rx="8" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
-          <rect width="130" height="28" rx="8" fill="#e0ddd0" stroke="#c7c3b4" stroke-width="1.5"/>
-          <text x="65" y="19" text-anchor="middle" font-weight="600" fill="#17191d">RELATIONAL DB</text>
+        <!-- Island 1: Relational Database (Top Left) -->
+        <g transform="translate(35, 30)">
+          <rect width="145" height="115" rx="8" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+          <rect width="145" height="28" rx="8" fill="#e0ddd0" stroke="#c7c3b4" stroke-width="1.5"/>
+          <text x="72" y="19" text-anchor="middle" font-weight="600" fill="#17191d">RELATIONAL DB</text>
           <!-- Grid lines -->
-          <line x1="12" y1="52" x2="118" y2="52" stroke="#c7c3b4" stroke-width="1"/>
-          <line x1="12" y1="76" x2="118" y2="76" stroke="#c7c3b4" stroke-width="1"/>
-          <line x1="12" y1="100" x2="118" y2="100" stroke="#c7c3b4" stroke-width="1"/>
-          <line x1="45" y1="28" x2="45" y2="110" stroke="#c7c3b4" stroke-width="1"/>
-          <line x1="85" y1="28" x2="85" y2="110" stroke="#c7c3b4" stroke-width="1"/>
-          <text x="65" y="132" text-anchor="middle" fill="#6f7467" font-size="10">SQLite / PG</text>
+          <line x1="15" y1="50" x2="130" y2="50" stroke="#c7c3b4" stroke-width="1"/>
+          <line x1="15" y1="72" x2="130" y2="72" stroke="#c7c3b4" stroke-width="1"/>
+          <line x1="15" y1="94" x2="130" y2="94" stroke="#c7c3b4" stroke-width="1"/>
+          <line x1="55" y1="28" x2="55" y2="105" stroke="#c7c3b4" stroke-width="1"/>
+          <line x1="95" y1="28" x2="95" y2="105" stroke="#c7c3b4" stroke-width="1"/>
+          <text x="72" y="132" text-anchor="middle" fill="#6f7467" font-size="10">SQLite / PostgreSQL</text>
         </g>
 
-        <!-- Island 2: Graph Database (Center Right) -->
-        <g transform="translate(390, 40)">
-          <rect width="130" height="110" rx="8" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
-          <rect width="130" height="28" rx="8" fill="#e0ddd0" stroke="#c7c3b4" stroke-width="1.5"/>
-          <text x="65" y="19" text-anchor="middle" font-weight="600" fill="#17191d">GRAPH STORE</text>
+        <!-- Island 2: Graph Database (Top Right) -->
+        <g transform="translate(440, 30)">
+          <rect width="145" height="115" rx="8" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+          <rect width="145" height="28" rx="8" fill="#e0ddd0" stroke="#c7c3b4" stroke-width="1.5"/>
+          <text x="72" y="19" text-anchor="middle" font-weight="600" fill="#17191d">GRAPH STORE</text>
           <!-- Node-link graph -->
-          <circle cx="35" cy="55" r="7" fill="#6f7467"/>
-          <circle cx="95" cy="55" r="7" fill="#6f7467"/>
-          <circle cx="65" cy="90" r="7" fill="#6f7467"/>
-          <line x1="41" y1="55" x2="89" y2="55" stroke="#6f7467" stroke-width="1.5"/>
-          <line x1="38" y1="61" x2="60" y2="85" stroke="#6f7467" stroke-width="1.5"/>
-          <line x1="92" y1="61" x2="70" y2="85" stroke="#6f7467" stroke-width="1.5"/>
-          <text x="65" y="132" text-anchor="middle" fill="#6f7467" font-size="10">Neo4j (Bolt)</text>
+          <circle cx="45" cy="55" r="7" fill="#6f7467"/>
+          <circle cx="100" cy="55" r="7" fill="#6f7467"/>
+          <circle cx="72" cy="88" r="7" fill="#6f7467"/>
+          <line x1="52" y1="55" x2="93" y2="55" stroke="#6f7467" stroke-width="1.5"/>
+          <line x1="49" y1="61" x2="67" y2="83" stroke="#6f7467" stroke-width="1.5"/>
+          <line x1="96" y1="61" x2="77" y2="83" stroke="#6f7467" stroke-width="1.5"/>
+          <text x="72" y="132" text-anchor="middle" fill="#6f7467" font-size="10">Neo4j (Bolt)</text>
         </g>
 
         <!-- Island 3: Vector Database (Bottom Center) -->
-        <g transform="translate(215, 175)">
-          <rect width="130" height="105" rx="8" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
-          <rect width="130" height="28" rx="8" fill="#e0ddd0" stroke="#c7c3b4" stroke-width="1.5"/>
-          <text x="65" y="19" text-anchor="middle" font-weight="600" fill="#17191d">VECTOR DB</text>
+        <g transform="translate(237, 175)">
+          <rect width="145" height="110" rx="8" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+          <rect width="145" height="28" rx="8" fill="#e0ddd0" stroke="#c7c3b4" stroke-width="1.5"/>
+          <text x="72" y="19" text-anchor="middle" font-weight="600" fill="#17191d">VECTOR DB</text>
           <!-- Vector scatter -->
-          <circle cx="35" cy="55" r="3" fill="#6f7467"/>
-          <circle cx="60" cy="48" r="3" fill="#6f7467"/>
-          <circle cx="90" cy="58" r="3" fill="#6f7467"/>
-          <circle cx="45" cy="80" r="3" fill="#6f7467"/>
-          <circle cx="80" cy="78" r="3" fill="#6f7467"/>
-          <circle cx="105" cy="88" r="3" fill="#6f7467"/>
-          <text x="65" y="125" text-anchor="middle" fill="#6f7467" font-size="10">Qdrant (HTTP)</text>
+          <circle cx="40" cy="52" r="3.5" fill="#6f7467"/>
+          <circle cx="68" cy="46" r="3.5" fill="#6f7467"/>
+          <circle cx="102" cy="55" r="3.5" fill="#6f7467"/>
+          <circle cx="50" cy="78" r="3.5" fill="#6f7467"/>
+          <circle cx="88" cy="74" r="3.5" fill="#6f7467"/>
+          <circle cx="115" cy="84" r="3.5" fill="#6f7467"/>
+          <text x="72" y="128" text-anchor="middle" fill="#6f7467" font-size="10">Qdrant (gRPC / HTTP)</text>
         </g>
 
-        <!-- Dashed Network Pipes with Serialization Penalties -->
-        <!-- Relational -> Graph -->
-        <path d="M 160 95 L 390 95" stroke="#a43b2d" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <rect x="235" y="80" width="90" height="22" rx="4" fill="#f5e0da" stroke="#a43b2d"/>
-        <text x="280" y="95" text-anchor="middle" fill="#a43b2d" font-weight="600">TCP Hop 1</text>
+        <!-- Network Pipes & Labels -->
+        <!-- Pipe 1: Relational -> Graph -->
+        <path d="M 180 85 L 440 85" stroke="#a43b2d" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="240" y="72" width="140" height="25" rx="5" fill="#f5e0da" stroke="#a43b2d"/>
+        <text x="310" y="88" text-anchor="middle" fill="#a43b2d" font-weight="600" font-size="10.5">TCP Hop 1 (SQL → Bolt)</text>
 
-        <!-- Graph -> Vector -->
-        <path d="M 410 150 L 320 185" stroke="#a43b2d" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <rect x="345" y="155" width="90" height="22" rx="4" fill="#f5e0da" stroke="#a43b2d"/>
-        <text x="390" y="170" text-anchor="middle" fill="#a43b2d" font-weight="600">TCP Hop 2</text>
+        <!-- Pipe 2: Graph -> Vector -->
+        <path d="M 440 135 L 382 185" stroke="#a43b2d" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="385" y="145" width="125" height="25" rx="5" fill="#f5e0da" stroke="#a43b2d"/>
+        <text x="447" y="161" text-anchor="middle" fill="#a43b2d" font-weight="600" font-size="10.5">TCP Hop 2 (Bolt → HTTP)</text>
 
-        <!-- Vector -> Relational Client -->
-        <path d="M 235 185 L 140 150" stroke="#a43b2d" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
-        <rect x="135" y="155" width="95" height="22" rx="4" fill="#f5e0da" stroke="#a43b2d"/>
-        <text x="182" y="170" text-anchor="middle" fill="#a43b2d" font-weight="600">2,281 bytes</text>
+        <!-- Pipe 3: Vector -> Relational Client -->
+        <path d="M 237 205 L 175 145" stroke="#a43b2d" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="105" y="165" width="125" height="25" rx="5" fill="#f5e0da" stroke="#a43b2d"/>
+        <text x="167" y="181" text-anchor="middle" fill="#a43b2d" font-weight="600" font-size="10.5">2,281 Wire Bytes</text>
 
-        <!-- Disconnected Warning -->
-        <rect x="145" y="290" width="270" height="24" rx="4" fill="#f5e0da" stroke="#a43b2d" stroke-width="1"/>
-        <text x="280" y="306" text-anchor="middle" fill="#a43b2d" font-weight="600">3 Processes • 4 Network Hops • No Single ACID WAL</text>
+        <!-- Bottom Warning Banner (Full width, zero clip) -->
+        <rect x="55" y="308" width="510" height="32" rx="6" fill="#f5e0da" stroke="#a43b2d" stroke-width="1.2"/>
+        <text x="310" y="328" text-anchor="middle" fill="#a43b2d" font-weight="700" font-size="11" letter-spacing="0.05em">
+          3 ISOLATED PROCESSES • 4 NETWORK HOPS • NO ATOMIC WAL
+        </text>
       </svg>`;
   };
 
   // ------------------------------------------------------------------------
   // 4. ILLUSTRATION 2: "ONE ENGINE" (The Solution: Unified Memory Substrate)
   // ------------------------------------------------------------------------
-  Illus.oneEngine = function(w = 560, h = 320) {
+  Illus.oneEngine = function(w = 680, h = 340) {
     return `
-      <svg viewBox="0 0 560 320" width="100%" height="${h}" style="background:var(--paper-2); border-radius:12px; border:1.5px solid var(--green); font-family:var(--font-mono); font-size:11px;">
+      <svg viewBox="0 0 680 340" width="100%" height="auto" style="background:var(--paper-2); border-radius:12px; border:1.5px solid var(--green); font-family:var(--font-mono); font-size:11px; display:block; max-width:100%;">
         <!-- Unified Engine Outer Hull -->
-        <rect x="25" y="25" width="510" height="270" rx="14" fill="#f5f3ea" stroke="#2f6f4f" stroke-width="2"/>
-        <rect x="25" y="25" width="510" height="36" rx="14" fill="#e2ece4" stroke="#2f6f4f" stroke-width="2"/>
-        <text x="280" y="48" text-anchor="middle" font-family="var(--font-display)" font-size="15" font-weight="500" fill="#2f6f4f">AKASIC-HYBRID UNIFIED MEMORY DOMAIN</text>
+        <rect x="20" y="15" width="640" height="310" rx="14" fill="#f5f3ea" stroke="#2f6f4f" stroke-width="2"/>
+        <rect x="20" y="15" width="640" height="38" rx="14" fill="#e2ece4" stroke="#2f6f4f" stroke-width="2"/>
+        <text x="340" y="40" text-anchor="middle" font-family="var(--font-display)" font-size="15" font-weight="600" fill="#2f6f4f">AKASIC-HYBRID UNIFIED MEMORY SUBSTRATE</text>
 
-        <!-- Shared 64-bit ID Spine -->
-        <rect x="45" y="80" width="470" height="34" rx="6" fill="#17191d"/>
-        <text x="280" y="102" text-anchor="middle" fill="#ecebe2" font-weight="600" letter-spacing="0.08em">
-          SHARED 64-BIT ENTITY ID SPACE: [TABLE_ID: 16-BIT | ROW_OFFSET: 48-BIT]
+        <!-- Shared 64-bit ID Spine (Roomy, zero text clip) -->
+        <rect x="40" y="68" width="600" height="34" rx="6" fill="#17191d"/>
+        <text x="340" y="90" text-anchor="middle" fill="#ecebe2" font-weight="600" font-size="11" letter-spacing="0.04em">
+          SHARED 64-BIT ENTITY ID: [ TABLE_ID: 16-BIT | ROW_OFFSET: 48-BIT ]
         </text>
 
         <!-- Three Storage Layers bound directly to the Spine -->
         <!-- Layer 1: Columnar Store -->
-        <g transform="translate(45, 130)">
-          <rect width="145" height="95" rx="6" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
-          <text x="72" y="22" text-anchor="middle" font-weight="600" fill="#17191d">COLUMNAR STORE</text>
-          <text x="72" y="40" text-anchor="middle" fill="#6f7467" font-size="10">Zone-Map Pruning</text>
-          <text x="72" y="58" text-anchor="middle" fill="#6f7467" font-size="10">Bitpacked Encodings</text>
-          <rect x="20" y="70" width="105" height="18" rx="4" fill="#e2ece4"/>
-          <text x="72" y="83" text-anchor="middle" fill="#2f6f4f" font-weight="600">ZERO IPC</text>
+        <g transform="translate(40, 116)">
+          <rect width="186" height="122" rx="6" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+          <text x="93" y="22" text-anchor="middle" font-weight="600" fill="#17191d">COLUMNAR STORE</text>
+          <text x="93" y="44" text-anchor="middle" fill="#6f7467" font-size="10.5">Zone-Map Pruning</text>
+          <text x="93" y="64" text-anchor="middle" fill="#6f7467" font-size="10.5">Bitpacked Encodings</text>
+          <rect x="28" y="85" width="130" height="22" rx="4" fill="#e2ece4"/>
+          <text x="93" y="100" text-anchor="middle" fill="#2f6f4f" font-weight="700" font-size="10.5">ZERO IPC</text>
         </g>
 
         <!-- Layer 2: Graph CSR -->
-        <g transform="translate(207, 130)">
-          <rect width="145" height="95" rx="6" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
-          <text x="72" y="22" text-anchor="middle" font-weight="600" fill="#17191d">CSR GRAPH STORE</text>
-          <text x="72" y="40" text-anchor="middle" fill="#6f7467" font-size="10">Pointer-Swizzled Hops</text>
-          <text x="72" y="58" text-anchor="middle" fill="#6f7467" font-size="10">Leapfrog WCO Join</text>
-          <rect x="20" y="70" width="105" height="18" rx="4" fill="#e2ece4"/>
-          <text x="72" y="83" text-anchor="middle" fill="#2f6f4f" font-weight="600">DIRECT DEREF</text>
+        <g transform="translate(247, 116)">
+          <rect width="186" height="122" rx="6" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+          <text x="93" y="22" text-anchor="middle" font-weight="600" fill="#17191d">CSR GRAPH STORE</text>
+          <text x="93" y="44" text-anchor="middle" fill="#6f7467" font-size="10.5">Pointer-Swizzled Hops</text>
+          <text x="93" y="64" text-anchor="middle" fill="#6f7467" font-size="10.5">Leapfrog WCO Join</text>
+          <rect x="28" y="85" width="130" height="22" rx="4" fill="#e2ece4"/>
+          <text x="93" y="100" text-anchor="middle" fill="#2f6f4f" font-weight="700" font-size="10.5">DIRECT DEREF</text>
         </g>
 
         <!-- Layer 3: Vector HNSW-LSM -->
-        <g transform="translate(370, 130)">
-          <rect width="145" height="95" rx="6" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
-          <text x="72" y="22" text-anchor="middle" font-weight="600" fill="#17191d">HNSW-LSM VECTORS</text>
-          <text x="72" y="40" text-anchor="middle" fill="#6f7467" font-size="10">Online Micro-Probing</text>
-          <text x="72" y="58" text-anchor="middle" fill="#6f7467" font-size="10">WITH RECALL Pruning</text>
-          <rect x="20" y="70" width="105" height="18" rx="4" fill="#e2ece4"/>
-          <text x="72" y="83" text-anchor="middle" fill="#2f6f4f" font-weight="600">ZERO-COPY</text>
+        <g transform="translate(454, 116)">
+          <rect width="186" height="122" rx="6" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+          <text x="93" y="22" text-anchor="middle" font-weight="600" fill="#17191d">HNSW-LSM VECTORS</text>
+          <text x="93" y="44" text-anchor="middle" fill="#6f7467" font-size="10.5">Online Micro-Probing</text>
+          <text x="93" y="64" text-anchor="middle" fill="#6f7467" font-size="10.5">WITH RECALL Pruning</text>
+          <rect x="28" y="85" width="130" height="22" rx="4" fill="#e2ece4"/>
+          <text x="93" y="100" text-anchor="middle" fill="#2f6f4f" font-weight="700" font-size="10.5">ZERO-COPY</text>
         </g>
 
         <!-- Bottom Spine: Single WAL & Single Buffer Pool -->
-        <rect x="45" y="240" width="470" height="38" rx="6" fill="#e0ddd0" stroke="#c7c3b4" stroke-width="1.5"/>
-        <text x="280" y="264" text-anchor="middle" fill="#17191d" font-weight="600">
-          ONE WRITE-AHEAD LOG (CRC32 ATOMICITY) • ONE 8KB BUFFER POOL (256 FRAMES)
+        <rect x="40" y="252" width="600" height="42" rx="6" fill="#e0ddd0" stroke="#c7c3b4" stroke-width="1.5"/>
+        <text x="340" y="278" text-anchor="middle" fill="#17191d" font-weight="600" font-size="11">
+          ONE WRITE-AHEAD LOG (CRC32 ATOMICS) • ONE 8KB BUFFER POOL (256 FRAMES)
         </text>
       </svg>`;
   };

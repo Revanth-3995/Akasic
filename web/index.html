@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Akasic-Hybrid — Three data models, one engine.</title>
-  <link rel="stylesheet" href="ds.css?v=2.3.3">
+  <link rel="stylesheet" href="ds.css?v=2.4.0">
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,<svg viewBox='0 0 100 100'><circle cx='50' cy='36' r='24' stroke='%2317191d' stroke-width='7' fill='none'/><circle cx='36' cy='62' r='24' stroke='%2317191d' stroke-width='7' fill='none'/><circle cx='64' cy='62' r='24' stroke='%2317191d' stroke-width='7' fill='none'/></svg>">
 </head>
@@ -325,34 +325,34 @@
         <h2 class="h2-section" style="margin-bottom: 48px;">Sound familiar?</h2>
 
         <div
-          style="position: relative; max-width: 980px; margin: 0 auto; min-height: 380px; display: flex; align-items: center; justify-content: center;">
+          style="position: relative; max-width: 980px; margin: 0 auto; min-height: 420px; display: flex; align-items: center; justify-content: center;">
           <!-- Central Borromean Mark -->
           <div id="slot-questions-mark" style="width: 96px; height: 96px; z-index: 1;"></div>
 
-          <!-- Arc Speech Bubbles -->
+          <!-- 5 Arc Speech Bubbles: Wide orbital spacing framing the central mark with zero collisions -->
           <div class="speech-bubble"
-            style="position: absolute; top: 10px; left: 20px; max-width: 280px; text-align: left;">
+            style="position: absolute; top: 0px; left: 50%; transform: translateX(-50%); max-width: 270px; text-align: center;">
+            "Why am I writing glue code?"
+          </div>
+
+          <div class="speech-bubble"
+            style="position: absolute; top: 75px; left: 20px; max-width: 280px; text-align: left;">
             "Why do I need three databases for one question?"
           </div>
 
           <div class="speech-bubble"
-            style="position: absolute; top: 10px; right: 20px; max-width: 290px; text-align: left;">
+            style="position: absolute; top: 75px; right: 20px; max-width: 290px; text-align: left;">
             "A write failed halfway. Which store has it?"
           </div>
 
           <div class="speech-bubble"
-            style="position: absolute; bottom: 30px; left: 40px; max-width: 270px; text-align: left;">
+            style="position: absolute; bottom: 20px; left: 35px; max-width: 270px; text-align: left;">
             "Which index do I even use for this filter?"
           </div>
 
           <div class="speech-bubble"
-            style="position: absolute; bottom: 30px; right: 40px; max-width: 300px; text-align: left;">
+            style="position: absolute; bottom: 20px; right: 35px; max-width: 300px; text-align: left;">
             "Why does my search miss results when I filter?"
-          </div>
-
-          <div class="speech-bubble"
-            style="position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%); max-width: 240px;">
-            "Why am I writing glue code?"
           </div>
         </div>
 
@@ -1641,10 +1641,10 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
   <div id="global-error-banner" class="alert alert-danger" style="display: none;" role="alert"></div>
 
   <!-- Scripts -->
-  <script src="ds.js?v=2.3.3"></script>
-  <script src="illustrations.js?v=2.3.3"></script>
-  <script src="charts.js?v=2.3.3"></script>
-  <script src="app.js?v=2.3.3"></script>
+  <script src="ds.js?v=2.4.0"></script>
+  <script src="illustrations.js?v=2.4.0"></script>
+  <script src="charts.js?v=2.4.0"></script>
+  <script src="app.js?v=2.4.0"></script>
 </body>
 
 </html>

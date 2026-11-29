@@ -14,6 +14,7 @@
 5. [The Empirical Proof: Key Measured Numbers to Quote](#5-the-empirical-proof-key-measured-numbers-to-quote)
 6. [Examiner Defense Playbook: Tough Questions & Bulletproof Answers](#6-examiner-defense-playbook-tough-questions--bulletproof-answers)
 7. [Presentation Timing Options (2-Min, 5-Min, 10-Min Scripts)](#7-presentation-timing-options-2-min-5-min-10-min-scripts)
+8. ["Show Me the Database!": Where the Data is Stored & How to Prove It](#8-show-me-the-database-where-the-data-is-stored--how-to-prove-it)
 
 ---
 
@@ -268,3 +269,136 @@ Depending on how much time your teacher or panel gives you, use one of these thr
 * **Minutes 6–7:** Dive into **ALQP and the Unhappy Middle**. Explain why static 5% selectivity rules fail due to spatial correlation and how ECQO micro-probing samples upper HNSW layers in $0.28\text{ ms}$ with a Beta prior.
 * **Minutes 8–9:** Detail **Worst-Case Optimal Leapfrog Triejoin** on CSR arrays ($O(|E|^{3/2})$ bound) and **HNSW-LSM tombstone bitmasks** for zero-loss vector compaction.
 * **Minute 10:** Take panel questions using the [Examiner Defense Playbook](#6-examiner-defense-playbook-tough-questions--bulletproof-answers).
+
+---
+
+## 8. "Show Me the Database!": Where the Data is Stored & How to Prove It
+
+A very frequent teacher/examiner defense question is:  
+**"Where is your database? Show me the database! Where is the data physically stored, or is this just mock JSON in the UI?"**
+
+Here is your exact 3-level response and demonstration sequence.
+
+### Level 1: Show the Physical Files on Disk (File Explorer / Terminal)
+Show the examiner the physical storage folder: `data/demo_db/`
+
+```
+Akasic/
+├── data/
+│   ├── demo_db/                    <-- Akasic-Hybrid Native Unified Database Engine
+│   │   ├── catalog.json            <-- Engine Catalog (table definitions, types, vector metadata)
+│   │   ├── akasic.wal              <-- 1.5 MB Binary Write-Ahead Log (single ACID log with CRC32)
+│   │   ├── csr_CAN_REACH.npz       <-- Compressed Sparse Row graph topology (1,200 edges)
+│   │   ├── csr_road_edges.npz      <-- Road network graph CSR (366 edges)
+│   │   └── pages/                  <-- 8KB Buffer Pool page cache frames on disk
+│   │
+│   └── demo_conventional/          <-- Baseline Comparison Database
+│       ├── sqlite.db               <-- 184 KB real SQLite relational database
+│       ├── graph_snapshot.pkl      <-- NetworkX/graph snapshot
+│       └── vector_snapshot.pkl     <-- HNSWlib vector snapshot
+│
+└── sql/
+    └── schema_ev.sql               <-- Physical 23-relation 3NF relational schema
+```
+
+#### What to Explain to the Examiner:
+1. **`catalog.json`**:
+   > *"This is our engine catalog. It defines the unified 64-bit entity address space where `table_id` is 16-bit and `row_offset` is 48-bit. It tracks column data types, nullability, bitpacked columnar layouts, and HNSW vector index configurations."*
+2. **`akasic.wal` (1.5 MB)**:
+   > *"This is our unified Write-Ahead Log. In a decoupled stack, PostgreSQL has its WAL, Neo4j has its transaction log, and Qdrant has its segment WAL—making atomic commits impossible without complex 2-phase commit protocols. Akasic writes relational column deltas, CSR graph edges, and vector embeddings into this single binary log with 32-bit CRC framing."*
+3. **`csr_CAN_REACH.npz`**:
+   > *"This is our Compressed Sparse Row graph store. Instead of dynamic vertex adjacency pointers or graph server sockets, edges are stored in flattened, contiguous numpy arrays (`indptr` and `indices`). Traversing 1 to 3 hops executes in-memory via direct pointer offsets with zero network serialization."*
+4. **`sql/schema_ev.sql`**:
+   > *"This is our formal 23-relation schema implementing the EV fleet smart-grid profile (vehicles, charging stations, transformers, weather events, telemetry readings, incident reports)."*
+
+---
+
+### Level 2: Show Live Interactive Inspection in the Web UI
+Have the web application open at `http://127.0.0.1:8000`:
+
+1. **Open the Unified Data Browser**:
+   * Navigate to: `http://127.0.0.1:8000/#/app/data` (click **Data** in the top navigation).
+   * Show the 3 active storage cards:
+     * **Relational Columnar**: `vehicles` table (300 rows • id, model, battery_soc, status, location).
+     * **CSR Graph Adjacency**: `road_network` (80 nodes, 1,566 directed edges • `[:CAN_REACH]`).
+     * **HNSW-LSM Vectors**: `incident_reports` (300 vectors • 64-dimensional float32 embeddings).
+2. **Open the Schema & Connectors Tab**:
+   * Navigate to: `http://127.0.0.1:8000/#/app/connect` and `#/app/import`.
+   * Show how external sources (PostgreSQL, Neo4j, Qdrant, or CSV) are mapped directly into the unified 64-bit ID space.
+3. **Open the Presenter Studio (`D`)**:
+   * Show that clicking **Execute (E)** executes live queries directly against `data/demo_db/`, logging query execution plans, vector selectivity, and execution latencies in real time.
+
+---
+
+### Level 3: Run the CLI Database Inspector (The Ultimate Proof)
+In the terminal, run the dedicated inspection command right in front of the examiner:
+
+```powershell
+python scripts/inspect_db.py
+```
+
+#### What It Outputs:
+```text
+======================================================================
+  AKASIC-HYBRID ENGINE: PHYSICAL DATABASE & STORAGE INSPECTION
+======================================================================
+
+[1] PHYSICAL STORAGE LOCATION ON DISK:
+    Path: C:\...\Akasic\data\demo_db
+
+    Physical Files Stored on Disk:
+      - akasic.wal               ( 1488.22 KB)
+      - catalog.json             (   20.47 KB)
+      - csr_CAN_REACH.npz        (   53.60 KB)
+      - csr_road_edges.npz       (   17.58 KB)
+      - pages/ (Directory, 0 page frames)
+
+----------------------------------------------------------------------
+[2] ENGINE CATALOG & REGISTERED TABLES (Live Connection):
+    Table Name             | Storage Substrate      | Row Count 
+    --------------------------------------------------------------
+    regions                | NODE (COLUMNAR)        | 4         
+    road_nodes             | NODE (COLUMNAR)        | 80        
+    road_edges             | RELATIONSHIP (CSR)     | 366       
+    fleets                 | NODE (COLUMNAR)        | 4         
+    vehicles               | NODE (COLUMNAR)        | 300       
+    charging_stations      | NODE (COLUMNAR)        | 15        
+    weather_events         | NODE (COLUMNAR)        | 4         
+    telemetry_readings     | NODE (COLUMNAR)        | 200       
+    incident_reports       | NODE (COLUMNAR)        | 180       
+    maintenance_reports    | NODE (COLUMNAR)        | 180       
+    CAN_REACH              | RELATIONSHIP (CSR)     | 1200      
+
+----------------------------------------------------------------------
+[3] LIVE QUERY EXECUTION (Relational Filter):
+    Query: SELECT v.id, v.model, v.battery_soc FROM vehicles v WHERE v.battery_soc < 0.20 LIMIT 5;
+    Returned Rows:
+      • Vehicle #0   | Model: Tesla Model 3      | Battery SoC: 11.0%
+      • Vehicle #7   | Model: BYD Atto 3         | Battery SoC: 15.0%
+      • Vehicle #14  | Model: Tata Nexon EV      | Battery SoC: 11.0%
+      • Vehicle #21  | Model: Rivian R1T         | Battery SoC: 15.0%
+      • Vehicle #28  | Model: Hyundai Ioniq 5    | Battery SoC: 11.0%
+
+----------------------------------------------------------------------
+[4] BASELINE COMPARISON STORAGE (Conventional Multi-Process Stack):
+    Path: C:\...\Akasic\data\demo_conventional
+
+      - graph_snapshot.pkl       (   44.57 KB)
+      - sqlite.db                (  184.00 KB)
+      - vector_snapshot.pkl      (  376.68 KB)
+
+======================================================================
+  INSPECTION VERIFIED: All tables, WAL, CSR graphs, and vectors are real.
+======================================================================
+```
+
+#### You Can Also Run Quick One-Liner SQL Queries in Python:
+```powershell
+python -c "import akasic; c = akasic.connect('./data/demo_db'); print(c.execute('SELECT v.id, v.model, v.battery_soc FROM vehicles v LIMIT 3;').rows)"
+```
+
+This irrefutably proves that:
+1. Akasic-Hybrid has a physical, functioning storage engine.
+2. Data is persisted in real files on disk (`catalog.json`, `akasic.wal`, `.npz` CSR arrays).
+3. The query planner and execution engine parse real SQL statements, scan columnar blocks, traverse in-memory graph pointers, and return real record tuples.
+

@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Akasic-Hybrid — Three data models, one engine.</title>
-  <link rel="stylesheet" href="ds.css">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg viewBox='0 0 100 100'><circle cx='50' cy='36' r='24' stroke='%2317191d' stroke-width='7' fill='none'/><circle cx='36' cy='62' r='24' stroke='%2317191d' stroke-width='7' fill='none'/><circle cx='64' cy='62' r='24' stroke='%2317191d' stroke-width='7' fill='none'/></svg>">
+  <link rel="stylesheet" href="ds.css?v=2.3.2">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg viewBox='0 0 100 100'><circle cx='50' cy='36' r='24' stroke='%2317191d' stroke-width='7' fill='none'/><circle cx='36' cy='62' r='24' stroke='%2317191d' stroke-width='7' fill='none'/><circle cx='64' cy='62' r='24' stroke='%2317191d' stroke-width='7' fill='none'/></svg>">
 </head>
+
 <body>
 
   <!-- Top Scroll Progress Bar -->
@@ -15,12 +18,16 @@
   <!-- First-Paint Splash Overlay (Borromean Drawing Animation) -->
   <div id="splash-overlay">
     <svg width="84" height="84" viewBox="0 0 100 100" fill="none" class="splash-svg">
-      <circle cx="50" cy="36" r="24" stroke="#17191d" stroke-width="7"/>
-      <circle cx="36" cy="62" r="24" stroke="#17191d" stroke-width="7"/>
-      <circle cx="64" cy="62" r="24" stroke="#17191d" stroke-width="7"/>
+      <circle cx="50" cy="36" r="24" stroke="#17191d" stroke-width="7" />
+      <circle cx="36" cy="62" r="24" stroke="#17191d" stroke-width="7" />
+      <circle cx="64" cy="62" r="24" stroke="#17191d" stroke-width="7" />
     </svg>
-    <div style="margin-top: 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; color: var(--ink);">Akasic-Hybrid</div>
-    <div style="font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-top: 4px;">INITIALIZING REPOSITORY SUBSTRATE</div>
+    <div
+      style="margin-top: 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; color: var(--ink);">
+      Akasic-Hybrid</div>
+    <div
+      style="font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; margin-top: 4px;">
+      INITIALIZING REPOSITORY SUBSTRATE</div>
   </div>
 
   <!-- Global Sticky Top Navigation (72px, 1px Hairline, CSS Grid) -->
@@ -48,7 +55,8 @@
 
       <!-- Right Actions: RESEARCH PROTOTYPE chip, [Watch demo], [Try this product ->] -->
       <div class="nav-actions">
-        <span class="chip chip-mono nav-chip-responsive" id="nav-landing-status" title="Akasic-Hybrid Research Prototype">
+        <span class="chip chip-mono nav-chip-responsive" id="nav-landing-status"
+          title="Akasic-Hybrid Research Prototype">
           <span class="chip-dot"></span><span class="chip-text">RESEARCH PROTOTYPE</span>
         </span>
         <button class="btn btn-secondary btn-sm" id="btn-nav-watch-demo" title="Watch 2-minute presenter demo">
@@ -74,29 +82,45 @@
       <!-- Centre Links with 20px line icons -->
       <nav class="nav-center" aria-label="App Navigation">
         <ul class="nav-links nav-app-links-list">
-          <li><a href="#/app/home" class="nav-link nav-app-link active" data-app-tab="home"><span class="nav-icon-slot" data-icon="dashboard"></span><span class="nav-label">Home</span></a></li>
-          <li><a href="#/app/connect" class="nav-link nav-app-link" data-app-tab="connect"><span class="nav-icon-slot" data-icon="database"></span><span class="nav-label">Connect</span></a></li>
-          <li><a href="#/app/import" class="nav-link nav-app-link" data-app-tab="import"><span class="nav-icon-slot" data-icon="arrowCircle"></span><span class="nav-label">Import</span></a></li>
-          <li><a href="#/app/data" class="nav-link nav-app-link" data-app-tab="data"><span class="nav-icon-slot" data-icon="graph"></span><span class="nav-label">Data</span></a></li>
-          <li><a href="#/app/ask" class="nav-link nav-app-link" data-app-tab="ask"><span class="nav-icon-slot" data-icon="zap"></span><span class="nav-label">Ask</span></a></li>
+          <li><a href="#/app/home" class="nav-link nav-app-link active" data-app-tab="home"><span class="nav-icon-slot"
+                data-icon="dashboard"></span><span class="nav-label">Home</span></a></li>
+          <li><a href="#/app/connect" class="nav-link nav-app-link" data-app-tab="connect"><span class="nav-icon-slot"
+                data-icon="database"></span><span class="nav-label">Connect</span></a></li>
+          <li><a href="#/app/import" class="nav-link nav-app-link" data-app-tab="import"><span class="nav-icon-slot"
+                data-icon="arrowCircle"></span><span class="nav-label">Import</span></a></li>
+          <li><a href="#/app/data" class="nav-link nav-app-link" data-app-tab="data"><span class="nav-icon-slot"
+                data-icon="graph"></span><span class="nav-label">Data</span></a></li>
+          <li><a href="#/app/ask" class="nav-link nav-app-link" data-app-tab="ask"><span class="nav-icon-slot"
+                data-icon="zap"></span><span class="nav-label">Ask</span></a></li>
 
           <!-- Secondary items (visible >= 1440px) -->
-          <li class="nav-item-secondary"><a href="#/app/compare" class="nav-link nav-app-link" data-app-tab="compare"><span class="nav-icon-slot" data-icon="shieldCheck"></span><span class="nav-label">Compare</span></a></li>
-          <li class="nav-item-secondary"><a href="#/app/history" class="nav-link nav-app-link" data-app-tab="history"><span class="nav-icon-slot" data-icon="history"></span><span class="nav-label">History</span></a></li>
-          <li class="nav-item-secondary"><a href="#/app/help" class="nav-link nav-app-link" data-app-tab="help"><span class="nav-icon-slot" data-icon="help"></span><span class="nav-label">Help</span></a></li>
-          <li class="nav-item-secondary"><a href="#/app/about" class="nav-link nav-app-link" data-app-tab="about"><span class="nav-icon-slot" data-icon="info"></span><span class="nav-label">About</span></a></li>
+          <li class="nav-item-secondary"><a href="#/app/compare" class="nav-link nav-app-link"
+              data-app-tab="compare"><span class="nav-icon-slot" data-icon="shieldCheck"></span><span
+                class="nav-label">Compare</span></a></li>
+          <li class="nav-item-secondary"><a href="#/app/history" class="nav-link nav-app-link"
+              data-app-tab="history"><span class="nav-icon-slot" data-icon="history"></span><span
+                class="nav-label">History</span></a></li>
+          <li class="nav-item-secondary"><a href="#/app/help" class="nav-link nav-app-link" data-app-tab="help"><span
+                class="nav-icon-slot" data-icon="help"></span><span class="nav-label">Help</span></a></li>
+          <li class="nav-item-secondary"><a href="#/app/about" class="nav-link nav-app-link" data-app-tab="about"><span
+                class="nav-icon-slot" data-icon="info"></span><span class="nav-label">About</span></a></li>
 
           <!-- "More" popover (visible 1100px - 1439px) -->
           <li class="nav-item-more" id="nav-item-more-container">
-            <button class="nav-link nav-more-trigger" id="nav-more-trigger" aria-haspopup="true" aria-expanded="false" type="button">
+            <button class="nav-link nav-more-trigger" id="nav-more-trigger" aria-haspopup="true" aria-expanded="false"
+              type="button">
               <span class="nav-label">More</span>
               <span class="nav-icon-slot" data-icon="chevronDown"></span>
             </button>
             <div class="nav-more-popover" id="nav-more-popover">
-              <a href="#/app/compare" class="nav-more-link" data-app-tab="compare"><span class="nav-icon-slot" data-icon="shieldCheck"></span>Compare</a>
-              <a href="#/app/history" class="nav-more-link" data-app-tab="history"><span class="nav-icon-slot" data-icon="history"></span>History</a>
-              <a href="#/app/help" class="nav-more-link" data-app-tab="help"><span class="nav-icon-slot" data-icon="help"></span>Help</a>
-              <a href="#/app/about" class="nav-more-link" data-app-tab="about"><span class="nav-icon-slot" data-icon="info"></span>About</a>
+              <a href="#/app/compare" class="nav-more-link" data-app-tab="compare"><span class="nav-icon-slot"
+                  data-icon="shieldCheck"></span>Compare</a>
+              <a href="#/app/history" class="nav-more-link" data-app-tab="history"><span class="nav-icon-slot"
+                  data-icon="history"></span>History</a>
+              <a href="#/app/help" class="nav-more-link" data-app-tab="help"><span class="nav-icon-slot"
+                  data-icon="help"></span>Help</a>
+              <a href="#/app/about" class="nav-more-link" data-app-tab="about"><span class="nav-icon-slot"
+                  data-icon="info"></span>About</a>
             </div>
           </li>
         </ul>
@@ -107,10 +131,12 @@
         <span class="chip chip-live nav-chip-responsive" id="nav-status-engine" title="Engine kernel status (LIVE)">
           <span class="chip-dot"></span><span class="chip-text">ENGINE LIVE</span>
         </span>
-        <span class="chip chip-amber nav-chip-responsive" id="nav-status-real" title="Real local PostgreSQL + Neo4j + Qdrant stack">
+        <span class="chip chip-amber nav-chip-responsive" id="nav-status-real"
+          title="Real local PostgreSQL + Neo4j + Qdrant stack">
           <span class="chip-dot"></span><span class="chip-text">REAL STACK OFF</span>
         </span>
-        <button class="btn btn-secondary btn-sm btn-pill-demo" id="btn-nav-demo" title="Launch Presenter Demo Studio (Hotkey: D)">
+        <button class="btn btn-secondary btn-sm btn-pill-demo" id="btn-nav-demo"
+          title="Launch Presenter Demo Studio (Hotkey: D)">
           <span class="nav-icon-slot-play"></span><span class="btn-text">Demo</span>
         </button>
       </div>
@@ -124,15 +150,24 @@
     <!-- Responsive Drawer for < 1100px -->
     <div class="nav-drawer" id="nav-drawer" style="display: none;">
       <ul class="nav-drawer-links">
-        <li><a href="#/app/home" class="nav-drawer-link" data-app-tab="home"><span class="nav-icon-slot" data-icon="dashboard"></span>Home</a></li>
-        <li><a href="#/app/connect" class="nav-drawer-link" data-app-tab="connect"><span class="nav-icon-slot" data-icon="database"></span>Connect</a></li>
-        <li><a href="#/app/import" class="nav-drawer-link" data-app-tab="import"><span class="nav-icon-slot" data-icon="arrowCircle"></span>Import</a></li>
-        <li><a href="#/app/data" class="nav-drawer-link" data-app-tab="data"><span class="nav-icon-slot" data-icon="graph"></span>Data</a></li>
-        <li><a href="#/app/ask" class="nav-drawer-link" data-app-tab="ask"><span class="nav-icon-slot" data-icon="zap"></span>Ask</a></li>
-        <li><a href="#/app/compare" class="nav-drawer-link" data-app-tab="compare"><span class="nav-icon-slot" data-icon="shieldCheck"></span>Compare</a></li>
-        <li><a href="#/app/history" class="nav-drawer-link" data-app-tab="history"><span class="nav-icon-slot" data-icon="history"></span>History</a></li>
-        <li><a href="#/app/help" class="nav-drawer-link" data-app-tab="help"><span class="nav-icon-slot" data-icon="help"></span>Help</a></li>
-        <li><a href="#/app/about" class="nav-drawer-link" data-app-tab="about"><span class="nav-icon-slot" data-icon="info"></span>About</a></li>
+        <li><a href="#/app/home" class="nav-drawer-link" data-app-tab="home"><span class="nav-icon-slot"
+              data-icon="dashboard"></span>Home</a></li>
+        <li><a href="#/app/connect" class="nav-drawer-link" data-app-tab="connect"><span class="nav-icon-slot"
+              data-icon="database"></span>Connect</a></li>
+        <li><a href="#/app/import" class="nav-drawer-link" data-app-tab="import"><span class="nav-icon-slot"
+              data-icon="arrowCircle"></span>Import</a></li>
+        <li><a href="#/app/data" class="nav-drawer-link" data-app-tab="data"><span class="nav-icon-slot"
+              data-icon="graph"></span>Data</a></li>
+        <li><a href="#/app/ask" class="nav-drawer-link" data-app-tab="ask"><span class="nav-icon-slot"
+              data-icon="zap"></span>Ask</a></li>
+        <li><a href="#/app/compare" class="nav-drawer-link" data-app-tab="compare"><span class="nav-icon-slot"
+              data-icon="shieldCheck"></span>Compare</a></li>
+        <li><a href="#/app/history" class="nav-drawer-link" data-app-tab="history"><span class="nav-icon-slot"
+              data-icon="history"></span>History</a></li>
+        <li><a href="#/app/help" class="nav-drawer-link" data-app-tab="help"><span class="nav-icon-slot"
+              data-icon="help"></span>Help</a></li>
+        <li><a href="#/app/about" class="nav-drawer-link" data-app-tab="about"><span class="nav-icon-slot"
+              data-icon="info"></span>About</a></li>
       </ul>
     </div>
   </header>
@@ -146,18 +181,18 @@
     <section class="hero-section" id="landing-hero-section">
       <div class="hero-container">
         <div class="hero-12col-grid">
-          
+
           <!-- Left Column (7 cols): Editorial Headline & Copy -->
           <div class="hero-copy-col">
             <div class="eyebrow">
               <span class="eyebrow-chip">TABLES • GRAPHS • VECTORS</span>
               <span>IN ONE ENGINE</span>
             </div>
-            
+
             <h1 class="h1-hero">
               Your data is connected. Your <em>databases</em> aren't.
             </h1>
-            
+
             <p class="hero-subcopy">
               Ask one question across your tables, your graph and your embeddings. Get one answer, from one transaction.
             </p>
@@ -201,7 +236,8 @@
                 </div>
                 <div style="display: flex; gap: 6px;">
                   <span class="chip chip-live" style="font-size: 0.68rem; height: 22px;">LIVE</span>
-                  <span class="chip chip-neutral" id="hero-card-chip-plan" style="font-size: 0.68rem; height: 22px;">ALQP READY</span>
+                  <span class="chip chip-neutral" id="hero-card-chip-plan"
+                    style="font-size: 0.68rem; height: 22px;">ALQP READY</span>
                 </div>
               </div>
 
@@ -210,10 +246,15 @@
               </p>
 
               <!-- Live Mini Console Input & Trigger -->
-              <div style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45; color: var(--ink);">
-                <span style="color: #0f766e; font-weight: 600;">SELECT</span> v.id, c.station_name, distance(i.embedding, $fault)<br>
-                <span style="color: #0f766e; font-weight: 600;">FROM</span> vehicles v <span style="color: #1d4ed8; font-weight: 600;">JOIN</span> charging_stations c ON (v)-[:CAN_REACH*1..3]-&gt;(c)<br>
-                <span style="color: #0f766e; font-weight: 600;">WHERE</span> v.battery_soc &lt; 0.20 <span style="color: #c2410c; font-weight: 600;">WITH RECALL</span> 0.95;
+              <div
+                style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.45; color: var(--ink);">
+                <span style="color: #0f766e; font-weight: 600;">SELECT</span> v.id, c.station_name,
+                distance(i.embedding, $fault)<br>
+                <span style="color: #0f766e; font-weight: 600;">FROM</span> vehicles v <span
+                  style="color: #1d4ed8; font-weight: 600;">JOIN</span> charging_stations c ON
+                (v)-[:CAN_REACH*1..3]-&gt;(c)<br>
+                <span style="color: #0f766e; font-weight: 600;">WHERE</span> v.battery_soc &lt; 0.20 <span
+                  style="color: #c2410c; font-weight: 600;">WITH RECALL</span> 0.95;
               </div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -224,32 +265,42 @@
               </div>
 
               <!-- Animated Step Execution Rows -->
-              <div id="hero-mini-steps" style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px;">
+              <div id="hero-mini-steps"
+                style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px;">
                 <div class="control-step-row" style="padding: 6px 0;">
-                  <div class="control-step-icon" style="width: 28px; height: 28px; font-size: 0.8rem;" id="hero-step-1-icon">1</div>
+                  <div class="control-step-icon" style="width: 28px; height: 28px; font-size: 0.8rem;"
+                    id="hero-step-1-icon">1</div>
                   <div class="control-step-content">
                     <div class="control-step-title" style="font-size: 0.88rem;">Filter 300 EVs (Columnar Zone-Map)</div>
-                    <div class="control-step-desc" style="font-size: 0.75rem;">battery_soc &lt; 0.20 → 18 candidate vehicles</div>
+                    <div class="control-step-desc" style="font-size: 0.75rem;">battery_soc &lt; 0.20 → 18 candidate
+                      vehicles</div>
                   </div>
-                  <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;" id="hero-step-1-ms">0.07 ms</div>
+                  <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;" id="hero-step-1-ms">
+                    0.07 ms</div>
                 </div>
 
                 <div class="control-step-row" style="padding: 6px 0;">
-                  <div class="control-step-icon" style="width: 28px; height: 28px; font-size: 0.8rem;" id="hero-step-2-icon">2</div>
+                  <div class="control-step-icon" style="width: 28px; height: 28px; font-size: 0.8rem;"
+                    id="hero-step-2-icon">2</div>
                   <div class="control-step-content">
                     <div class="control-step-title" style="font-size: 0.88rem;">Reach Hubs (CSR Graph Adjacency)</div>
-                    <div class="control-step-desc" style="font-size: 0.75rem;">[:CAN_REACH*1..3] → 6 reachable hubs</div>
+                    <div class="control-step-desc" style="font-size: 0.75rem;">[:CAN_REACH*1..3] → 6 reachable hubs
+                    </div>
                   </div>
-                  <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;" id="hero-step-2-ms">0.06 ms</div>
+                  <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;" id="hero-step-2-ms">
+                    0.06 ms</div>
                 </div>
 
                 <div class="control-step-row" style="padding: 6px 0; border-bottom: none;">
-                  <div class="control-step-icon" style="width: 28px; height: 28px; font-size: 0.8rem;" id="hero-step-3-icon">3</div>
+                  <div class="control-step-icon" style="width: 28px; height: 28px; font-size: 0.8rem;"
+                    id="hero-step-3-icon">3</div>
                   <div class="control-step-content">
                     <div class="control-step-title" style="font-size: 0.88rem;">Rank Faults (HNSW-LSM Vectors)</div>
-                    <div class="control-step-desc" style="font-size: 0.75rem;">Strategy A (SIMD Pre-filter) → Top 5</div>
+                    <div class="control-step-desc" style="font-size: 0.75rem;">Strategy A (SIMD Pre-filter) → Top 5
+                    </div>
                   </div>
-                  <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; color: var(--green);" id="hero-step-3-ms">0.61 ms</div>
+                  <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; color: var(--green);"
+                    id="hero-step-3-ms">0.61 ms</div>
                 </div>
               </div>
             </div>
@@ -273,28 +324,34 @@
         </div>
         <h2 class="h2-section" style="margin-bottom: 48px;">Sound familiar?</h2>
 
-        <div style="position: relative; max-width: 980px; margin: 0 auto; min-height: 380px; display: flex; align-items: center; justify-content: center;">
+        <div
+          style="position: relative; max-width: 980px; margin: 0 auto; min-height: 380px; display: flex; align-items: center; justify-content: center;">
           <!-- Central Borromean Mark -->
           <div id="slot-questions-mark" style="width: 96px; height: 96px; z-index: 1;"></div>
 
           <!-- Arc Speech Bubbles -->
-          <div class="speech-bubble" style="position: absolute; top: 10px; left: 20px; max-width: 280px; text-align: left;">
+          <div class="speech-bubble"
+            style="position: absolute; top: 10px; left: 20px; max-width: 280px; text-align: left;">
             "Why do I need three databases for one question?"
           </div>
 
-          <div class="speech-bubble" style="position: absolute; top: 10px; right: 20px; max-width: 290px; text-align: left;">
+          <div class="speech-bubble"
+            style="position: absolute; top: 10px; right: 20px; max-width: 290px; text-align: left;">
             "A write failed halfway. Which store has it?"
           </div>
 
-          <div class="speech-bubble" style="position: absolute; bottom: 30px; left: 40px; max-width: 270px; text-align: left;">
+          <div class="speech-bubble"
+            style="position: absolute; bottom: 30px; left: 40px; max-width: 270px; text-align: left;">
             "Which index do I even use for this filter?"
           </div>
 
-          <div class="speech-bubble" style="position: absolute; bottom: 30px; right: 40px; max-width: 300px; text-align: left;">
+          <div class="speech-bubble"
+            style="position: absolute; bottom: 30px; right: 40px; max-width: 300px; text-align: left;">
             "Why does my search miss results when I filter?"
           </div>
 
-          <div class="speech-bubble" style="position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%); max-width: 240px;">
+          <div class="speech-bubble"
+            style="position: absolute; bottom: 130px; left: 50%; transform: translateX(-50%); max-width: 240px;">
             "Why am I writing glue code?"
           </div>
         </div>
@@ -320,7 +377,8 @@
           </p>
         </div>
 
-        <div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center;">
+        <div
+          style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: center;">
           <!-- Left: Three Islands Illustration -->
           <div id="slot-three-islands"></div>
 
@@ -330,7 +388,8 @@
               <span style="color: var(--red); margin-top: 2px;" id="slot-cross-1"></span>
               <div style="flex: 1;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <div style="font-weight: 600; font-size: 1.05rem; color: var(--ink);">Data copied between systems on every query</div>
+                  <div style="font-weight: 600; font-size: 1.05rem; color: var(--ink);">Data copied between systems on
+                    every query</div>
                   <span class="chip chip-neutral" style="font-size: 0.68rem; height: 22px;">DESIGN</span>
                 </div>
                 <div class="body-small">2,281 bytes serialized over 4 loopback network hops per hybrid evaluation.</div>
@@ -341,10 +400,12 @@
               <span style="color: var(--red); margin-top: 2px;" id="slot-cross-2"></span>
               <div style="flex: 1;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <div style="font-weight: 600; font-size: 1.05rem; color: var(--ink);">No single transaction across your stores</div>
+                  <div style="font-weight: 600; font-size: 1.05rem; color: var(--ink);">No single transaction across
+                    your stores</div>
                   <span class="chip chip-neutral" style="font-size: 0.68rem; height: 22px;">DESIGN</span>
                 </div>
-                <div class="body-small">Crash during write leaves orphaned row in relational DB with no vector record.</div>
+                <div class="body-small">Crash during write leaves orphaned row in relational DB with no vector record.
+                </div>
               </div>
             </div>
 
@@ -352,10 +413,12 @@
               <span style="color: var(--red); margin-top: 2px;" id="slot-cross-3"></span>
               <div style="flex: 1;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <div style="font-weight: 600; font-size: 1.05rem; color: var(--ink);">A filter that silently drops good results</div>
+                  <div style="font-weight: 600; font-size: 1.05rem; color: var(--ink);">A filter that silently drops
+                    good results</div>
                   <span class="chip chip-neutral" style="font-size: 0.68rem; height: 22px;">DESIGN</span>
                 </div>
-                <div class="body-small">Static pre-filter fails when selectivity drops; post-filter starves Top-K recall.</div>
+                <div class="body-small">Static pre-filter fails when selectivity drops; post-filter starves Top-K
+                  recall.</div>
               </div>
             </div>
 
@@ -363,10 +426,12 @@
               <span style="color: var(--red); margin-top: 2px;" id="slot-cross-4"></span>
               <div style="flex: 1;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                  <div style="font-weight: 600; font-size: 1.05rem; color: var(--ink);">Three systems to run and keep in sync</div>
+                  <div style="font-weight: 600; font-size: 1.05rem; color: var(--ink);">Three systems to run and keep in
+                    sync</div>
                   <span class="chip chip-neutral" style="font-size: 0.68rem; height: 22px;">DESIGN</span>
                 </div>
-                <div class="body-small">Separate processes, buffer managers, log directories, and port configurations.</div>
+                <div class="body-small">Separate processes, buffer managers, log directories, and port configurations.
+                </div>
               </div>
             </div>
           </div>
@@ -389,9 +454,13 @@
           </p>
 
           <!-- Segmented Toggle -->
-          <div style="display: inline-flex; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 4px; margin-top: 28px;" id="engine-morph-toggle">
-            <button class="btn btn-sm btn-ghost" data-val="usual" style="border-radius: var(--radius-pill);">The usual way</button>
-            <button class="btn btn-sm btn-primary active" data-val="akasic" style="border-radius: var(--radius-pill);">With Akasic</button>
+          <div
+            style="display: inline-flex; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 4px; margin-top: 28px;"
+            id="engine-morph-toggle">
+            <button class="btn btn-sm btn-ghost" data-val="usual" style="border-radius: var(--radius-pill);">The usual
+              way</button>
+            <button class="btn btn-sm btn-primary active" data-val="akasic"
+              style="border-radius: var(--radius-pill);">With Akasic</button>
           </div>
         </div>
 
@@ -406,7 +475,8 @@
               <span class="body-small" style="font-family: var(--font-mono);">01</span>
             </div>
             <h3 class="h3-card" style="margin-bottom: 8px;">ONE QUERY</h3>
-            <p class="body-small">Filter, traverse and rank in one declarative statement. Zero glue code, zero IPC hops.</p>
+            <p class="body-small">Filter, traverse and rank in one declarative statement. Zero glue code, zero IPC hops.
+            </p>
           </div>
 
           <div class="card">
@@ -415,7 +485,8 @@
               <span class="body-small" style="font-family: var(--font-mono);">02</span>
             </div>
             <h3 class="h3-card" style="margin-bottom: 8px;">SMART PLANNER</h3>
-            <p class="body-small">Filtered vector search picks its execution strategy from local selectivity via 0.28ms micro-probing.</p>
+            <p class="body-small">Filtered vector search picks its execution strategy from local selectivity via 0.28ms
+              micro-probing.</p>
           </div>
 
           <div class="card">
@@ -424,7 +495,8 @@
               <span class="body-small" style="font-family: var(--font-mono);">03</span>
             </div>
             <h3 class="h3-card" style="margin-bottom: 8px;">ONE LOG</h3>
-            <p class="body-small">Writes land in tables, edges, and vectors together or not at all. Atomic CRC32 crash recovery.</p>
+            <p class="body-small">Writes land in tables, edges, and vectors together or not at all. Atomic CRC32 crash
+              recovery.</p>
           </div>
         </div>
       </div>
@@ -447,7 +519,8 @@
           <!-- Stepper Header -->
           <div class="stepper-header">
             <div class="eyebrow" style="margin-bottom: 0;">WORKFLOW PIPELINE</div>
-            <div class="stepper-indicator-label" style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--green);">
+            <div class="stepper-indicator-label"
+              style="font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--green);">
               Step 01 of 04
             </div>
           </div>
@@ -456,7 +529,8 @@
             <div class="stepper-progress-fill" style="width: 25%;"></div>
           </div>
 
-          <div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr); gap: 40px; align-items: center;">
+          <div
+            style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr); gap: 40px; align-items: center;">
             <!-- Stepper Nav Buttons -->
             <div class="loop-stepper">
               <button class="stepper-tab-btn active" data-step="0">
@@ -493,29 +567,34 @@
             </div>
 
             <!-- Stepper Dynamic Visual Panel -->
-            <div style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 12px; padding: 24px; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+            <div
+              style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 12px; padding: 24px; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
               <div class="stepper-panel" id="stepper-panel-0" style="display: block;">
                 <div id="slot-glyph-connect" style="margin-bottom: 12px;"></div>
                 <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 4px;">Universal Ingestion</div>
-                <div class="body-small" style="max-width: 320px;">Relational tables, CSR edge arrays, and HNSW embeddings mapped into one ID space.</div>
+                <div class="body-small" style="max-width: 320px;">Relational tables, CSR edge arrays, and HNSW
+                  embeddings mapped into one ID space.</div>
               </div>
 
               <div class="stepper-panel" id="stepper-panel-1" style="display: none;">
                 <div id="slot-glyph-ask" style="margin-bottom: 12px;"></div>
                 <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 4px;">Unified Execution</div>
-                <div class="body-small" style="max-width: 320px;">SQL predicates, graph traversals, and vector distance evaluated in 1 engine.</div>
+                <div class="body-small" style="max-width: 320px;">SQL predicates, graph traversals, and vector distance
+                  evaluated in 1 engine.</div>
               </div>
 
               <div class="stepper-panel" id="stepper-panel-2" style="display: none;">
                 <div id="slot-glyph-plan" style="margin-bottom: 12px;"></div>
                 <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 4px;">ALQP Learned Routing</div>
-                <div class="body-small" style="max-width: 320px;">Probes local selectivity and chooses Strategy A, B, or C with 2.26x speedup.</div>
+                <div class="body-small" style="max-width: 320px;">Probes local selectivity and chooses Strategy A, B, or
+                  C with 2.26x speedup.</div>
               </div>
 
               <div class="stepper-panel" id="stepper-panel-3" style="display: none;">
                 <div id="slot-glyph-crash" style="margin-bottom: 12px;"></div>
                 <div style="font-weight: 600; font-size: 1.1rem; margin-bottom: 4px;">Atomic Crash Durability</div>
-                <div class="body-small" style="max-width: 320px;">Tested with live process termination: zero orphan records, clean rollback.</div>
+                <div class="body-small" style="max-width: 320px;">Tested with live process termination: zero orphan
+                  records, clean rollback.</div>
               </div>
             </div>
           </div>
@@ -538,15 +617,18 @@
           </p>
         </div>
 
-        <div style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: 40px; align-items: start;">
+        <div
+          style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr); gap: 40px; align-items: start;">
           <!-- Left: Grouped Bar Benchmark Chart -->
           <div class="card" style="padding: 28px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
               <div>
                 <span class="eyebrow" style="margin-bottom: 2px;">END-TO-END QUERY LATENCY (MS, LOG SCALE)</span>
-                <div style="font-size: 0.825rem; color: var(--muted);">Source: results/rq4_real_stack.csv (n=50 reps)</div>
+                <div style="font-size: 0.825rem; color: var(--muted);">Source: results/rq4_real_stack.csv (n=50 reps)
+                </div>
               </div>
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-family: var(--font-mono); cursor: pointer;">
+              <label
+                style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-family: var(--font-mono); cursor: pointer;">
                 <input type="checkbox" id="chk-show-simulation" checked> Show simulation
               </label>
             </div>
@@ -555,14 +637,18 @@
             <div id="paper-benchmark-chart"></div>
 
             <p class="body-small" style="margin-top: 16px; font-style: italic;">
-              The in-process simulation has no network, so it can win on small data. The real stack pays for separate servers and round trips.
+              The in-process simulation has no network, so it can win on small data. The real stack pays for separate
+              servers and round trips.
             </p>
 
             <!-- Honest Limitation Box -->
-            <div style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-top: 20px;">
-              <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 4px; color: var(--ink);">Where Akasic is not faster:</div>
+            <div
+              style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; margin-top: 20px;">
+              <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 4px; color: var(--ink);">Where Akasic is
+                not faster:</div>
               <div class="body-small">
-                Raw C-compiled SQLite in-process is faster on trivial single-table relational scans with no graph edges or vector distance computations. Akasic wins on multi-model joins and unified atomic durability.
+                Raw C-compiled SQLite in-process is faster on trivial single-table relational scans with no graph edges
+                or vector distance computations. Akasic wins on multi-model joins and unified atomic durability.
               </div>
             </div>
           </div>
@@ -576,7 +662,9 @@
                 <span class="body-small" style="font-weight: 600;">Automated Unit & Integration Tests</span>
                 <span class="chip chip-neutral" style="font-size: 0.68rem; height: 22px;">CACHED</span>
               </div>
-              <div style="font-size: 2.5rem; font-family: var(--font-display); font-weight: 500; color: var(--green); margin: 6px 0;" class="reveal-on-scroll" data-count-target="72">72</div>
+              <div
+                style="font-size: 2.5rem; font-family: var(--font-display); font-weight: 500; color: var(--green); margin: 6px 0;"
+                class="reveal-on-scroll" data-count-target="72">72</div>
               <div class="body-small">72 passed, 1 skipped (test_real_connectors when local DBs stopped).</div>
             </div>
 
@@ -585,7 +673,9 @@
                 <span class="body-small" style="font-weight: 600;">Definition-of-Done Verification Gates</span>
                 <span class="chip chip-neutral" style="font-size: 0.68rem; height: 22px;">CACHED</span>
               </div>
-              <div style="font-size: 2.5rem; font-family: var(--font-display); font-weight: 500; color: var(--ink); margin: 6px 0;" class="reveal-on-scroll" data-count-target="9" data-count-suffix="/9">9/9</div>
+              <div
+                style="font-size: 2.5rem; font-family: var(--font-display); font-weight: 500; color: var(--ink); margin: 6px 0;"
+                class="reveal-on-scroll" data-count-target="9" data-count-suffix="/9">9/9</div>
               <div class="body-small">Phases 1-9 pass strict DoD checks in 89.4s.</div>
             </div>
 
@@ -594,12 +684,15 @@
                 <span class="body-small" style="font-weight: 600;">Mid-Write Process Crash Tests</span>
                 <span class="chip chip-neutral" style="font-size: 0.68rem; height: 22px;">CACHED</span>
               </div>
-              <div style="font-size: 2.5rem; font-family: var(--font-display); font-weight: 500; color: var(--green); margin: 6px 0;" class="reveal-on-scroll" data-count-target="0" data-count-suffix=" Orphans">0 Orphans</div>
+              <div
+                style="font-size: 2.5rem; font-family: var(--font-display); font-weight: 500; color: var(--green); margin: 6px 0;"
+                class="reveal-on-scroll" data-count-target="0" data-count-suffix=" Orphans">0 Orphans</div>
               <div class="body-small">Zero uncommitted orphan rows after live SIGKILL/os._exit(1).</div>
             </div>
 
             <div style="text-align: center; margin-top: 8px;">
-              <code style="font-size: 0.85rem; color: var(--muted); background: var(--paper-2); padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--line);">
+              <code
+                style="font-size: 0.85rem; color: var(--muted); background: var(--paper-2); padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--line);">
                 Re-run it yourself: python run.py verify
               </code>
             </div>
@@ -629,22 +722,26 @@
                 <span class="chip chip-neutral">2 MIN</span>
               </div>
               <h3 class="h3-card" style="margin-bottom: 8px;">WATCH</h3>
-              <p class="body-small" style="margin-bottom: 24px;">A guided demo on pre-loaded EV fleet and power grid data.</p>
+              <p class="body-small" style="margin-bottom: 24px;">A guided demo on pre-loaded EV fleet and power grid
+                data.</p>
             </div>
             <button class="btn btn-secondary" id="btn-path-watch" style="width: 100%;">Watch demo</button>
           </div>
 
           <!-- Card 2: Try (Recommended, Raised) -->
-          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-color: var(--green); transform: translateY(-4px); box-shadow: var(--shadow-hover);">
+          <div class="card"
+            style="display: flex; flex-direction: column; justify-content: space-between; border-color: var(--green); transform: translateY(-4px); box-shadow: var(--shadow-hover);">
             <div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                 <span class="eyebrow" style="margin-bottom: 0;">PATH 02</span>
                 <span class="chip chip-tag-solid">RECOMMENDED</span>
               </div>
               <h3 class="h3-card" style="margin-bottom: 8px;">TRY</h3>
-              <p class="body-small" style="margin-bottom: 24px;">Open the product with sample data already connected and ready to query.</p>
+              <p class="body-small" style="margin-bottom: 24px;">Open the product with sample data already connected and
+                ready to query.</p>
             </div>
-            <a href="#/app" class="btn btn-primary" style="width: 100%;">Try this product <span class="btn-arrow">→</span></a>
+            <a href="#/app" class="btn btn-primary" style="width: 100%;">Try this product <span
+                class="btn-arrow">→</span></a>
           </div>
 
           <!-- Card 3: Connect -->
@@ -655,7 +752,8 @@
                 <span class="chip chip-neutral">LOCAL SERVERS</span>
               </div>
               <h3 class="h3-card" style="margin-bottom: 8px;">CONNECT</h3>
-              <p class="body-small" style="margin-bottom: 24px;">Bring your own local PostgreSQL, Neo4j, and Qdrant databases.</p>
+              <p class="body-small" style="margin-bottom: 24px;">Bring your own local PostgreSQL, Neo4j, and Qdrant
+                databases.</p>
             </div>
             <a href="#/app" class="btn btn-secondary" style="width: 100%;">Connect your data</a>
           </div>
@@ -696,7 +794,8 @@
               <span class="faq-icon" id="slot-faq-icon-1"></span>
             </button>
             <div class="faq-body">
-              No. Akasic-Hybrid is an academic research prototype demonstrating native multi-model storage and learned query planning. It is not hardened for multi-tenant cloud infrastructure.
+              No. Akasic-Hybrid is an academic research prototype demonstrating native multi-model storage and learned
+              query planning. It is not hardened for multi-tenant cloud infrastructure.
             </div>
           </div>
 
@@ -706,7 +805,9 @@
               <span class="faq-icon" id="slot-faq-icon-2"></span>
             </button>
             <div class="faq-body">
-              The project provides both: a local simulation (in-process SQLite + graph worker + hnswlib over localhost TCP sockets) and a genuine production stack (local PostgreSQL 17, Neo4j 5, and Qdrant). Both are benchmarked side-by-side with exact latency provenance tags.
+              The project provides both: a local simulation (in-process SQLite + graph worker + hnswlib over localhost
+              TCP sockets) and a genuine production stack (local PostgreSQL 17, Neo4j 5, and Qdrant). Both are
+              benchmarked side-by-side with exact latency provenance tags.
             </div>
           </div>
 
@@ -716,7 +817,9 @@
               <span class="faq-icon" id="slot-faq-icon-3"></span>
             </button>
             <div class="faq-body">
-              In Workspace Mode (`#/app`), you can connect PostgreSQL for relational tables, Neo4j via Bolt for relationships, and Qdrant for vectors, alongside tabular CSV files, SQLite databases, and NumPy float32 arrays.
+              In Workspace Mode (`#/app`), you can connect PostgreSQL for relational tables, Neo4j via Bolt for
+              relationships, and Qdrant for vectors, alongside tabular CSV files, SQLite databases, and NumPy float32
+              arrays.
             </div>
           </div>
 
@@ -726,7 +829,8 @@
               <span class="faq-icon" id="slot-faq-icon-4"></span>
             </button>
             <div class="faq-body">
-              Never. Akasic-Hybrid is 100% offline. There are zero external telemetry pings, zero CDN dependencies, and all data remains on your local disk.
+              Never. Akasic-Hybrid is 100% offline. There are zero external telemetry pings, zero CDN dependencies, and
+              all data remains on your local disk.
             </div>
           </div>
 
@@ -736,7 +840,9 @@
               <span class="faq-icon" id="slot-faq-icon-5"></span>
             </button>
             <div class="faq-body">
-              ALQP performs bounded 0.28ms local micro-probing to estimate local selectivity σ̂_l, then feeds the feature vector into a calibrated LightGBM GBDT classifier that predicts whether Strategy A (Inline Filter-First), Strategy B (Graph-Guided), or Strategy C (Post-Filter) yields minimal runtime.
+              ALQP performs bounded 0.28ms local micro-probing to estimate local selectivity σ̂_l, then feeds the
+              feature vector into a calibrated LightGBM GBDT classifier that predicts whether Strategy A (Inline
+              Filter-First), Strategy B (Graph-Guided), or Strategy C (Post-Filter) yields minimal runtime.
             </div>
           </div>
 
@@ -746,7 +852,9 @@
               <span class="faq-icon" id="slot-faq-icon-6"></span>
             </button>
             <div class="faq-body">
-              On trivial single-table queries without graph traversals or vector search, in-process C-compiled SQLite is faster than Akasic. Worst-Case Optimal Triejoin incurs iterator setup cost on very small graphs (|V| &lt; 100).
+              On trivial single-table queries without graph traversals or vector search, in-process C-compiled SQLite is
+              faster than Akasic. Worst-Case Optimal Triejoin incurs iterator setup cost on very small graphs (|V| &lt;
+              100).
             </div>
           </div>
         </div>
@@ -756,7 +864,8 @@
     <!-- 9. CLOSING BAND (Deep Ink Background #17191d with Paper Text) -->
     <section class="section" style="background-color: var(--ink); color: var(--paper); text-align: center;">
       <div class="container" style="max-width: 800px;">
-        <span class="chip" style="background: rgba(226, 236, 228, 0.15); color: #86efac; border-color: rgba(226, 236, 228, 0.3); margin-bottom: 20px;">
+        <span class="chip"
+          style="background: rgba(226, 236, 228, 0.15); color: #86efac; border-color: rgba(226, 236, 228, 0.3); margin-bottom: 20px;">
           RESEARCH PROTOTYPE
         </span>
         <h2 class="h2-section" style="color: var(--paper); margin-bottom: 20px;">
@@ -772,7 +881,8 @@
 
     <!-- Serene Paper Footer -->
     <footer style="background-color: var(--paper); border-top: 1px solid var(--line); padding: 48px 0;">
-      <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;">
+      <div class="container"
+        style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px;">
         <div class="brand-lockup">
           <div id="footer-brand-mark-slot" class="brand-mark-svg"></div>
           <div class="brand-text-block">
@@ -781,7 +891,8 @@
           </div>
         </div>
 
-        <div style="font-family: var(--font-mono); font-size: 0.78125rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;">
+        <div
+          style="font-family: var(--font-mono); font-size: 0.78125rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;">
           RESEARCH PROTOTYPE • v2.2-SPECIFIC
         </div>
 
@@ -801,13 +912,13 @@
        ========================================================================= -->
   <main id="route-app" class="route-view" style="display: none;">
     <div class="container" style="padding-top: 40px; padding-bottom: 80px;">
-      
+
       <!-- Sub-View 1: Home Dashboard -->
       <div id="app-view-home" class="app-sub-view">
         <section class="hero-section" id="app-hero-section">
           <div class="hero-container">
             <div class="hero-12col-grid">
-              
+
               <!-- Left Column (7 cols): Editorial Headline & Copy -->
               <div class="hero-copy-col">
                 <div class="eyebrow">YOUR DATA, ALWAYS ONE QUERY AWAY</div>
@@ -815,7 +926,8 @@
                   Connect once.<br><em>Ask</em> anything.
                 </h1>
                 <p class="hero-subcopy">
-                  Point Akasic at your PostgreSQL, Neo4j and Qdrant, or load the sample EV data. Then ask one question across all three.
+                  Point Akasic at your PostgreSQL, Neo4j and Qdrant, or load the sample EV data. Then ask one question
+                  across all three.
                 </p>
 
                 <div class="hero-btn-row">
@@ -834,12 +946,18 @@
                 <!-- Sources Row: 6 plain text chips with status dots -->
                 <div class="hero-sources-row">
                   <span class="eyebrow" style="margin-bottom: 0; margin-right: 4px;">SOURCES</span>
-                  <span class="source-chip" id="src-chip-pg"><span class="source-dot dot-gray" id="dot-src-pg"></span>PostgreSQL</span>
-                  <span class="source-chip" id="src-chip-neo4j"><span class="source-dot dot-gray" id="dot-src-neo4j"></span>Neo4j</span>
-                  <span class="source-chip" id="src-chip-qdrant"><span class="source-dot dot-gray" id="dot-src-qdrant"></span>Qdrant</span>
-                  <span class="source-chip" id="src-chip-csv"><span class="source-dot dot-green" id="dot-src-csv"></span>CSV</span>
-                  <span class="source-chip" id="src-chip-sqlite"><span class="source-dot dot-green" id="dot-src-sqlite"></span>SQLite</span>
-                  <span class="source-chip" id="src-chip-numpy"><span class="source-dot dot-green" id="dot-src-numpy"></span>NumPy</span>
+                  <span class="source-chip" id="src-chip-pg"><span class="source-dot dot-gray"
+                      id="dot-src-pg"></span>PostgreSQL</span>
+                  <span class="source-chip" id="src-chip-neo4j"><span class="source-dot dot-gray"
+                      id="dot-src-neo4j"></span>Neo4j</span>
+                  <span class="source-chip" id="src-chip-qdrant"><span class="source-dot dot-gray"
+                      id="dot-src-qdrant"></span>Qdrant</span>
+                  <span class="source-chip" id="src-chip-csv"><span class="source-dot dot-green"
+                      id="dot-src-csv"></span>CSV</span>
+                  <span class="source-chip" id="src-chip-sqlite"><span class="source-dot dot-green"
+                      id="dot-src-sqlite"></span>SQLite</span>
+                  <span class="source-chip" id="src-chip-numpy"><span class="source-dot dot-green"
+                      id="dot-src-numpy"></span>NumPy</span>
                 </div>
               </div>
 
@@ -856,7 +974,8 @@
                   </div>
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
                     <span class="eyebrow" style="margin-bottom: 0;">AKASIC CONTROL CENTER</span>
-                    <span class="mono" id="app-card-progress-text" style="font-size: 12px; color: var(--muted); font-weight: 600;">1/3 READY</span>
+                    <span class="mono" id="app-card-progress-text"
+                      style="font-size: 12px; color: var(--muted); font-weight: 600;">1/3 READY</span>
                   </div>
 
                   <h2 class="serif-card-title" style="margin-bottom: 18px;">Get started in 3 simple steps</h2>
@@ -865,10 +984,12 @@
                     <div class="control-step-icon" id="app-icon-connect"></div>
                     <div class="control-step-content">
                       <div class="control-step-title">Connect your databases</div>
-                      <div class="control-step-desc">Securely connect PostgreSQL, Neo4j, and Qdrant, or use the sample data.</div>
+                      <div class="control-step-desc">Securely connect PostgreSQL, Neo4j, and Qdrant, or use the sample
+                        data.</div>
                     </div>
                     <div class="control-step-actions">
-                      <span class="chip chip-live" id="chip-app-step-1" style="font-size: 0.68rem; height: 22px;">READY</span>
+                      <span class="chip chip-live" id="chip-app-step-1"
+                        style="font-size: 0.68rem; height: 22px;">READY</span>
                     </div>
                   </div>
 
@@ -876,10 +997,12 @@
                     <div class="control-step-icon" id="app-icon-import"></div>
                     <div class="control-step-content">
                       <div class="control-step-title">Map what matters</div>
-                      <div class="control-step-desc">Choose the tables, graph edges, and vectors to bring into the unified space.</div>
+                      <div class="control-step-desc">Choose the tables, graph edges, and vectors to bring into the
+                        unified space.</div>
                     </div>
                     <div class="control-step-actions">
-                      <span class="chip chip-neutral" id="chip-app-step-2" style="font-size: 0.68rem; height: 22px;">READY</span>
+                      <span class="chip chip-neutral" id="chip-app-step-2"
+                        style="font-size: 0.68rem; height: 22px;">READY</span>
                     </div>
                   </div>
 
@@ -887,10 +1010,12 @@
                     <div class="control-step-icon" id="app-icon-ask"></div>
                     <div class="control-step-content">
                       <div class="control-step-title">Ask your first question</div>
-                      <div class="control-step-desc">Run one query across all three models and inspect the operator plan.</div>
+                      <div class="control-step-desc">Run one query across all three models and inspect the operator
+                        plan.</div>
                     </div>
                     <div class="control-step-actions">
-                      <span class="chip chip-neutral" id="chip-app-step-3" style="font-size: 0.68rem; height: 22px;">READY</span>
+                      <span class="chip chip-neutral" id="chip-app-step-3"
+                        style="font-size: 0.68rem; height: 22px;">READY</span>
                     </div>
                   </div>
                 </div>
@@ -920,8 +1045,12 @@
               <span class="chip chip-neutral" id="status-pg">NOT CONNECTED</span>
             </div>
             <p class="body-small" style="margin-bottom: 16px;">Relational tables & columnar storage.</p>
-            <input type="text" class="btn btn-secondary btn-sm" style="width: 100%; text-align: left; margin-bottom: 8px; cursor: text;" id="pg-host" value="127.0.0.1:15432" placeholder="host:port">
-            <input type="text" class="btn btn-secondary btn-sm" style="width: 100%; text-align: left; margin-bottom: 16px; cursor: text;" id="pg-db" value="akasic_demo" placeholder="database">
+            <input type="text" class="btn btn-secondary btn-sm"
+              style="width: 100%; text-align: left; margin-bottom: 8px; cursor: text;" id="pg-host"
+              value="127.0.0.1:15432" placeholder="host:port">
+            <input type="text" class="btn btn-secondary btn-sm"
+              style="width: 100%; text-align: left; margin-bottom: 16px; cursor: text;" id="pg-db" value="akasic_demo"
+              placeholder="database">
             <div style="display: flex; gap: 8px;">
               <button class="btn btn-secondary btn-sm" style="flex: 1;" id="btn-test-pg">Test</button>
               <button class="btn btn-primary btn-sm" style="flex: 1;" id="btn-connect-pg">Connect</button>
@@ -935,8 +1064,12 @@
               <span class="chip chip-neutral" id="status-neo4j">NOT CONNECTED</span>
             </div>
             <p class="body-small" style="margin-bottom: 16px;">Property graphs & CSR adjacency.</p>
-            <input type="text" class="btn btn-secondary btn-sm" style="width: 100%; text-align: left; margin-bottom: 8px; cursor: text;" id="neo4j-uri" value="bolt://127.0.0.1:17687" placeholder="bolt://host:port">
-            <input type="password" class="btn btn-secondary btn-sm" style="width: 100%; text-align: left; margin-bottom: 16px; cursor: text;" id="neo4j-pass" value="akasic_demo_pass" placeholder="password">
+            <input type="text" class="btn btn-secondary btn-sm"
+              style="width: 100%; text-align: left; margin-bottom: 8px; cursor: text;" id="neo4j-uri"
+              value="bolt://127.0.0.1:17687" placeholder="bolt://host:port">
+            <input type="password" class="btn btn-secondary btn-sm"
+              style="width: 100%; text-align: left; margin-bottom: 16px; cursor: text;" id="neo4j-pass"
+              value="akasic_demo_pass" placeholder="password">
             <div style="display: flex; gap: 8px;">
               <button class="btn btn-secondary btn-sm" style="flex: 1;" id="btn-test-neo4j">Test</button>
               <button class="btn btn-primary btn-sm" style="flex: 1;" id="btn-connect-neo4j">Connect</button>
@@ -950,8 +1083,12 @@
               <span class="chip chip-neutral" id="status-qdrant">NOT CONNECTED</span>
             </div>
             <p class="body-small" style="margin-bottom: 16px;">Vector collections & HNSW indexing.</p>
-            <input type="text" class="btn btn-secondary btn-sm" style="width: 100%; text-align: left; margin-bottom: 8px; cursor: text;" id="qdrant-url" value="127.0.0.1:16333" placeholder="host:port">
-            <input type="text" class="btn btn-secondary btn-sm" style="width: 100%; text-align: left; margin-bottom: 16px; cursor: text;" id="qdrant-col" value="vehicle_embeddings" placeholder="collection">
+            <input type="text" class="btn btn-secondary btn-sm"
+              style="width: 100%; text-align: left; margin-bottom: 8px; cursor: text;" id="qdrant-url"
+              value="127.0.0.1:16333" placeholder="host:port">
+            <input type="text" class="btn btn-secondary btn-sm"
+              style="width: 100%; text-align: left; margin-bottom: 16px; cursor: text;" id="qdrant-col"
+              value="vehicle_embeddings" placeholder="collection">
             <div style="display: flex; gap: 8px;">
               <button class="btn btn-secondary btn-sm" style="flex: 1;" id="btn-test-qdrant">Test</button>
               <button class="btn btn-primary btn-sm" style="flex: 1;" id="btn-connect-qdrant">Connect</button>
@@ -966,7 +1103,8 @@
               <span style="font-weight: 600;">CSV Files</span>
               <span class="chip chip-live" style="font-size: 0.65rem; height: 20px;">READY</span>
             </div>
-            <p class="body-small" style="margin-top: 4px;">Delimited tabular rows parsed directly into columnar arrays.</p>
+            <p class="body-small" style="margin-top: 4px;">Delimited tabular rows parsed directly into columnar arrays.
+            </p>
           </div>
           <div class="card" style="padding: 18px 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -989,25 +1127,29 @@
       <div id="app-view-import" class="app-sub-view" style="display: none;">
         <div class="eyebrow">STEP 02 OF 03 • MAPPING & IMPORT</div>
         <h2 class="h2-section" style="margin-bottom: 8px;">Map What Matters</h2>
-        <p class="body-small" style="margin-bottom: 24px;">Select the tables, graph edge labels, and vector collections to map into Akasic's unified entity ID space.</p>
-        
+        <p class="body-small" style="margin-bottom: 24px;">Select the tables, graph edge labels, and vector collections
+          to map into Akasic's unified entity ID space.</p>
+
         <div class="card" style="padding: 24px; margin-bottom: 24px;">
           <div style="font-weight: 600; margin-bottom: 12px;">Map Entities to Unified Substrates:</div>
           <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px;">
             <div>
-              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">PostgreSQL Table:</label>
+              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">PostgreSQL
+                Table:</label>
               <select class="btn btn-secondary btn-sm" style="width: 100%; text-align: left;" id="map-select-rel">
                 <option value="vehicles">public.vehicles → Columnar Store</option>
               </select>
             </div>
             <div>
-              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">Neo4j Relationship:</label>
+              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">Neo4j
+                Relationship:</label>
               <select class="btn btn-secondary btn-sm" style="width: 100%; text-align: left;" id="map-select-graph">
                 <option value="CAN_REACH">[:CAN_REACH] → CSR Graph</option>
               </select>
             </div>
             <div>
-              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">Qdrant Collection:</label>
+              <label class="body-small" style="display: block; margin-bottom: 4px; font-weight: 600;">Qdrant
+                Collection:</label>
               <select class="btn btn-secondary btn-sm" style="width: 100%; text-align: left;" id="map-select-vector">
                 <option value="vehicle_embeddings">vehicle_embeddings → HNSW-LSM</option>
               </select>
@@ -1015,14 +1157,16 @@
           </div>
 
           <div style="font-weight: 600; margin-bottom: 8px; margin-top: 16px;">Introspected External Schemas:</div>
-          <div id="import-schema-tree" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-soft); line-height: 1.8;">
+          <div id="import-schema-tree"
+            style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-soft); line-height: 1.8;">
             ✔ PostgreSQL: public.vehicles (300 rows) → Relational Columnar Table<br>
             ✔ Neo4j: (:Vehicle)-[:CAN_REACH*1..3]->(:ChargingStation) (1,566 edges) → CSR Graph Store<br>
             ✔ Qdrant: collection 'vehicle_embeddings' (300 vectors, 64-dim float32) → HNSW-LSM Vector Store
           </div>
 
           <div id="import-progress-wrap" style="display: none; margin-top: 16px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.8rem; font-family: var(--font-mono);">
+            <div
+              style="display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.8rem; font-family: var(--font-mono);">
               <span>Importing batched entities into single WAL...</span>
               <span id="import-progress-pct">100%</span>
             </div>
@@ -1035,7 +1179,8 @@
         <div style="display: flex; gap: 12px;">
           <button class="btn btn-secondary" id="btn-dry-run-import">1. Dry-Run Plan</button>
           <button class="btn btn-primary" id="btn-execute-import">2. Execute WAL-Logged Import</button>
-          <span class="chip chip-live" id="import-result-badge" style="display: none; align-self: center;">IMPORT VERIFIED</span>
+          <span class="chip chip-live" id="import-result-badge" style="display: none; align-self: center;">IMPORT
+            VERIFIED</span>
         </div>
       </div>
 
@@ -1045,7 +1190,8 @@
           <div>
             <div class="eyebrow">STEP 03 OF 03 • UNIFIED EXECUTION</div>
             <h2 class="h2-section" style="margin-bottom: 4px;">Ask Your First Question</h2>
-            <p class="body-small">Execute single-transaction SQL/Cypher statements across relational, graph, and vector stores.</p>
+            <p class="body-small">Execute single-transaction SQL/Cypher statements across relational, graph, and vector
+              stores.</p>
           </div>
           <div style="display: flex; gap: 8px;">
             <select id="query-presets-select" class="btn btn-secondary btn-sm" style="cursor: pointer;">
@@ -1060,7 +1206,8 @@
         </div>
 
         <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 24px;">
-          <textarea id="workspace-sql-input" style="width: 100%; min-height: 120px; background: #17191d; color: #ecebe2; font-family: var(--font-mono); font-size: 0.875rem; padding: 18px 20px; border: none; resize: vertical; outline: none; line-height: 1.5;">SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim
+          <textarea id="workspace-sql-input"
+            style="width: 100%; min-height: 120px; background: #17191d; color: #ecebe2; font-family: var(--font-mono); font-size: 0.875rem; padding: 18px 20px; border: none; resize: vertical; outline: none; line-height: 1.5;">SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim
 FROM vehicles v
 JOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)
 JOIN incident_reports i ON i.vehicle_id = v.id
@@ -1144,7 +1291,8 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
       <div id="app-view-data" class="app-sub-view" style="display: none;">
         <div class="eyebrow">SCHEMA INSPECTION</div>
         <h2 class="h2-section" style="margin-bottom: 8px;">Unified Data Browser</h2>
-        <p class="body-small" style="margin-bottom: 24px;">Active 64-bit entity address space across all three storage substrates.</p>
+        <p class="body-small" style="margin-bottom: 24px;">Active 64-bit entity address space across all three storage
+          substrates.</p>
 
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
           <div class="card">
@@ -1171,24 +1319,28 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
       <div id="app-view-compare" class="app-sub-view" style="display: none;">
         <div class="eyebrow">HEAD-TO-HEAD COMPARISON</div>
         <h2 class="h2-section" style="margin-bottom: 8px;">Compare vs Conventional Stacks</h2>
-        <p class="body-small" style="margin-bottom: 24px;">Live measured execution comparison across single-engine and multi-process stacks.</p>
+        <p class="body-small" style="margin-bottom: 24px;">Live measured execution comparison across single-engine and
+          multi-process stacks.</p>
 
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px;">
           <div class="card" style="border-left: 4px solid var(--green);">
             <div class="eyebrow" style="color: var(--green);">AKASIC-HYBRID</div>
-            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;" id="compare-aka-ms">9.92 ms</div>
+            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;"
+              id="compare-aka-ms">9.92 ms</div>
             <div class="body-small">0 wire bytes • 0 network hops • 1 single process</div>
           </div>
 
           <div class="card" style="border-left: 4px solid var(--muted);">
             <div class="eyebrow">SIMULATED STACK</div>
-            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;" id="compare-sim-ms">1.57 ms</div>
+            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;"
+              id="compare-sim-ms">1.57 ms</div>
             <div class="body-small">In-process SQLite + graph worker + hnswlib</div>
           </div>
 
           <div class="card" style="border-left: 4px solid var(--red);">
             <div class="eyebrow" style="color: var(--red);">REAL PRODUCTION STACK</div>
-            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;" id="compare-real-ms">881.63 ms</div>
+            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;"
+              id="compare-real-ms">881.63 ms</div>
             <div class="body-small">2,281 bytes • 4 TCP/Bolt/HTTP hops • 3 servers</div>
           </div>
         </div>
@@ -1202,22 +1354,29 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
             </div>
             <div style="text-align: right;">
               <span class="eyebrow" style="margin-bottom: 0;">NETWORK RTT</span>
-              <div style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 600; color: var(--green);" id="compare-rtt-val">5.0 ms</div>
+              <div style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 600; color: var(--green);"
+                id="compare-rtt-val">5.0 ms</div>
             </div>
           </div>
           <p class="body-small" style="margin-bottom: 16px;">
-            Decoupled multi-store architectures require coordinating queries across 3 separate server processes (PostgreSQL, Neo4j, Qdrant) over loopback or LAN. As network latency increases, cross-store hops compound: \(T_{\text{total}} = T_{\text{compute}} + (4 \times \text{RTT})\). Akasic remains flat at zero network hops.
+            Decoupled multi-store architectures require coordinating queries across 3 separate server processes
+            (PostgreSQL, Neo4j, Qdrant) over loopback or LAN. As network latency increases, cross-store hops compound:
+            \(T_{\text{total}} = T_{\text{compute}} + (4 \times \text{RTT})\). Akasic remains flat at zero network hops.
           </p>
-          <input type="range" id="compare-rtt-slider" min="0" max="50" step="0.5" value="5" style="width: 100%; accent-color: var(--green); cursor: pointer; margin-bottom: 16px;">
-          <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft);">
+          <input type="range" id="compare-rtt-slider" min="0" max="50" step="0.5" value="5"
+            style="width: 100%; accent-color: var(--green); cursor: pointer; margin-bottom: 16px;">
+          <div
+            style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft);">
             <span>0 ms (Local IPC)</span>
             <span>5 ms (Same Datacenter)</span>
             <span>20 ms (Cross-Region)</span>
             <span>50 ms (Cloud / WAN)</span>
           </div>
-          <div style="margin-top: 16px; padding: 12px 16px; background: var(--paper-3); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+          <div
+            style="margin-top: 16px; padding: 12px 16px; background: var(--paper-3); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
             <span>Projected Decoupled Stack Response Time:</span>
-            <span style="font-family: var(--font-mono); font-weight: 700; color: var(--red);" id="projected-decoupled-total">901.63 ms</span>
+            <span style="font-family: var(--font-mono); font-weight: 700; color: var(--red);"
+              id="projected-decoupled-total">901.63 ms</span>
           </div>
         </div>
       </div>
@@ -1226,7 +1385,8 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
       <div id="app-view-history" class="app-sub-view" style="display: none;">
         <div class="eyebrow">QUERY AUDIT TRAIL</div>
         <h2 class="h2-section" style="margin-bottom: 8px;">Query Execution History</h2>
-        <p class="body-small" style="margin-bottom: 24px;">Audit log of recent queries executed against the unified storage engine.</p>
+        <p class="body-small" style="margin-bottom: 24px;">Audit log of recent queries executed against the unified
+          storage engine.</p>
         <div class="card" style="padding: 20px;">
           <div class="data-table-wrap">
             <table class="data-table">
@@ -1275,20 +1435,31 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
       <div id="app-view-help" class="app-sub-view" style="display: none;">
         <div class="eyebrow">DOCUMENTATION & SHORTCUTS</div>
         <h2 class="h2-section" style="margin-bottom: 8px;">Operator Guide & Keyboard Shortcuts</h2>
-        <p class="body-small" style="margin-bottom: 24px;">Quick reference for navigating Akasic-Hybrid and writing unified SQL/Cypher statements.</p>
+        <p class="body-small" style="margin-bottom: 24px;">Quick reference for navigating Akasic-Hybrid and writing
+          unified SQL/Cypher statements.</p>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
           <div class="card">
             <h3 class="h3-card" style="margin-bottom: 12px;">Global Keyboard Shortcuts</h3>
-            <ul style="list-style: none; padding: 0; margin: 0; line-height: 2; font-family: var(--font-mono); font-size: 0.85rem;">
-              <li><kbd style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">D</kbd> Toggle Presenter Demo Studio</li>
-              <li><kbd style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">E</kbd> Execute Active Command (in Demo)</li>
-              <li><kbd style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">N</kbd> Toggle Talking Notes (in Demo)</li>
-              <li><kbd style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">Esc</kbd> Exit Presenter Demo Studio</li>
+            <ul
+              style="list-style: none; padding: 0; margin: 0; line-height: 2; font-family: var(--font-mono); font-size: 0.85rem;">
+              <li><kbd
+                  style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">D</kbd>
+                Toggle Presenter Demo Studio</li>
+              <li><kbd
+                  style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">E</kbd>
+                Execute Active Command (in Demo)</li>
+              <li><kbd
+                  style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">N</kbd>
+                Toggle Talking Notes (in Demo)</li>
+              <li><kbd
+                  style="background: var(--paper-3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line);">Esc</kbd>
+                Exit Presenter Demo Studio</li>
             </ul>
           </div>
           <div class="card">
             <h3 class="h3-card" style="margin-bottom: 12px;">Tripartite SQL/Cypher Syntax</h3>
-            <p class="body-small" style="margin-bottom: 8px;">Combine tables, relationships, and similarity in a single query:</p>
+            <p class="body-small" style="margin-bottom: 8px;">Combine tables, relationships, and similarity in a single
+              query:</p>
             <pre class="code-box" style="font-size: 0.78rem; padding: 12px;">SELECT v.id, c.name, distance(i.emb, $q) AS sim
 FROM vehicles v
 JOIN stations c ON (v)-[:CAN_REACH*1..3]->(c)
@@ -1303,19 +1474,25 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
       <div id="app-view-about" class="app-sub-view" style="display: none;">
         <div class="eyebrow">RESEARCH PROTOTYPE STATEMENT</div>
         <h2 class="h2-section" style="margin-bottom: 8px;">Akasic-Hybrid Architecture</h2>
-        <p class="body-small" style="margin-bottom: 24px;">A native vector-relational-graph database engine with an Adaptive Learned Query Planner.</p>
+        <p class="body-small" style="margin-bottom: 24px;">A native vector-relational-graph database engine with an
+          Adaptive Learned Query Planner.</p>
         <div class="card" style="padding: 24px; line-height: 1.7;">
           <h3 class="h3-card" style="margin-bottom: 12px;">Core Architectural Tenets</h3>
           <p class="body-small" style="margin-bottom: 12px;">
             Akasic-Hybrid unifies three traditionally disparate data models into a single memory-mapped address space:
           </p>
           <ul class="body-small" style="padding-left: 20px; margin-bottom: 16px;">
-            <li><strong>Single 64-bit Entity Address Space:</strong> Table ID (16 bits) + Row Offset (48 bits). Every vertex, table record, and vector embedding shares the exact same pointer format.</li>
-            <li><strong>Single Buffer Pool &amp; WAL:</strong> No distributed two-phase commit (2PC) or cross-engine synchronization lag. All modifications log to a unified write-ahead log with CRC32 frame checksums.</li>
-            <li><strong>Adaptive Learned Query Planner (ALQP):</strong> Dynamically chooses between pre-filtering (Strategy A), graph-guided pruning (Strategy B), and post-filtering (Strategy C) via empirical selectivity probing.</li>
+            <li><strong>Single 64-bit Entity Address Space:</strong> Table ID (16 bits) + Row Offset (48 bits). Every
+              vertex, table record, and vector embedding shares the exact same pointer format.</li>
+            <li><strong>Single Buffer Pool &amp; WAL:</strong> No distributed two-phase commit (2PC) or cross-engine
+              synchronization lag. All modifications log to a unified write-ahead log with CRC32 frame checksums.</li>
+            <li><strong>Adaptive Learned Query Planner (ALQP):</strong> Dynamically chooses between pre-filtering
+              (Strategy A), graph-guided pruning (Strategy B), and post-filtering (Strategy C) via empirical selectivity
+              probing.</li>
           </ul>
           <div class="body-small" style="color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 12px;">
-            Designed and evaluated as a research prototype. All benchmarks measured locally on test hardware or verified from reproducibility evidence in <code style="font-family: var(--font-mono);">results/</code>.
+            Designed and evaluated as a research prototype. All benchmarks measured locally on test hardware or verified
+            from reproducibility evidence in <code style="font-family: var(--font-mono);">results/</code>.
           </div>
         </div>
       </div>
@@ -1326,18 +1503,21 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
   <!-- =========================================================================
        ROUTE 3: PRESENTER DEMO STUDIO (route #/demo or hotkey D)
        ========================================================================= -->
-  <div id="demo-overlay" style="display: none; position: fixed; inset: 0; background: var(--paper); z-index: 5000; overflow-y: auto;">
+  <div id="demo-overlay"
+    style="display: none; position: fixed; inset: 0; background: var(--paper); z-index: 5000; overflow-y: auto;">
     <div class="container" style="padding-top: 24px; padding-bottom: 48px;">
-      
+
       <!-- Studio Header Bar -->
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 24px;">
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 16px; margin-bottom: 24px;">
         <div style="display: flex; align-items: center; gap: 16px;">
           <div id="demo-brand-slot" class="brand-mark-svg" style="width: 36px; height: 36px;"></div>
           <div>
             <div class="eyebrow" style="margin-bottom: 0;">PRESENTER STUDIO • PAPER EDITION</div>
             <div style="display: flex; align-items: center; gap: 12px;">
               <h2 class="serif-card-title" style="font-size: 1.35rem; margin: 0;">Guided Presenter Console</h2>
-              <span class="chip chip-live" id="demo-status-engine" style="height: 22px; font-size: 0.68rem;"><span class="chip-dot"></span>ENGINE LIVE (LSN 2395)</span>
+              <span class="chip chip-live" id="demo-status-engine" style="height: 22px; font-size: 0.68rem;"><span
+                  class="chip-dot"></span>ENGINE LIVE (LSN 2395)</span>
             </div>
           </div>
         </div>
@@ -1353,11 +1533,12 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
 
       <!-- Studio Main Layout: Left Commands List, Right Workbench -->
       <div style="display: grid; grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.3fr); gap: 28px;">
-        
+
         <!-- Left: 17-Command Catalog Navigation -->
         <div class="card" style="padding: 16px;">
           <div class="eyebrow" style="margin-bottom: 12px;">17-COMMAND VERIFIED CATALOG</div>
-          <div id="demo-catalog-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow-y: auto;">
+          <div id="demo-catalog-list"
+            style="display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow-y: auto;">
             <!-- Commands injected dynamically -->
           </div>
         </div>
@@ -1366,10 +1547,11 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
         <div style="display: flex; flex-direction: column; gap: 20px;">
           <div class="card" style="padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span class="eyebrow" id="demo-active-cmd-id" style="margin-bottom: 0;">COMMAND: FLAGSHIP_HYBRID_PREDICTIVE_SAFETY</span>
+              <span class="eyebrow" id="demo-active-cmd-id" style="margin-bottom: 0;">COMMAND:
+                FLAGSHIP_HYBRID_PREDICTIVE_SAFETY</span>
               <button class="btn btn-primary btn-sm" id="demo-btn-execute">Execute (E)</button>
             </div>
-            
+
             <pre class="code-box" id="demo-active-sql" style="min-height: 80px; margin-bottom: 20px;">SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim
 FROM vehicles v
 JOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)
@@ -1384,26 +1566,32 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
                   <span class="eyebrow" style="color: var(--green); margin-bottom: 0;">AKASIC-HYBRID</span>
                   <span class="chip chip-live" style="font-size: 0.65rem; height: 18px; padding: 0 6px;">LIVE</span>
                 </div>
-                <div style="font-size: 1.6rem; font-weight: 700; color: var(--green); margin: 4px 0;" id="demo-ms-akasic">9.92 ms</div>
-                <div class="body-small">0 wire bytes • 0 network hops</div>
+                <div style="font-size: 1.6rem; font-weight: 700; color: var(--green); margin: 4px 0;"
+                  id="demo-ms-akasic">9.92 ms</div>
+                <div class="body-small" id="demo-hop-akasic" style="font-size: 0.75rem; white-space: nowrap;">3 graph hops (in-memory) • 0 network hops
+                </div>
               </div>
 
               <div class="card" style="padding: 16px; border-left: 3px solid var(--muted);">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                   <span class="eyebrow" style="margin-bottom: 0;">SIMULATED STACK</span>
-                  <span class="chip chip-neutral" style="font-size: 0.65rem; height: 18px; padding: 0 6px;">CACHED</span>
+                  <span class="chip chip-neutral"
+                    style="font-size: 0.65rem; height: 18px; padding: 0 6px;">CACHED</span>
                 </div>
                 <div style="font-size: 1.6rem; font-weight: 700; margin: 4px 0;" id="demo-ms-sim">1.57 ms</div>
-                <div class="body-small">In-process SQLite</div>
+                <div class="body-small" style="font-size: 0.75rem; white-space: nowrap;">In-process SQLite</div>
               </div>
 
               <div class="card" style="padding: 16px; border-left: 3px solid var(--red);">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                   <span class="eyebrow" style="color: var(--red); margin-bottom: 0;">REAL STACK</span>
-                  <span class="chip chip-red" style="font-size: 0.65rem; height: 18px; padding: 0 6px;">REAL STACK</span>
+                  <span class="chip chip-red" style="font-size: 0.65rem; height: 18px; padding: 0 6px;">REAL
+                    STACK</span>
                 </div>
-                <div style="font-size: 1.6rem; font-weight: 700; color: var(--red); margin: 4px 0;" id="demo-ms-real">881.63 ms</div>
-                <div class="body-small">2,281 bytes • 4 network hops</div>
+                <div style="font-size: 1.6rem; font-weight: 700; color: var(--red); margin: 4px 0;" id="demo-ms-real">
+                  881.63 ms</div>
+                <div class="body-small" id="demo-hop-real" style="font-size: 0.75rem; white-space: nowrap;">3 graph hops • 4 network hops (2,281 B)
+                </div>
               </div>
             </div>
           </div>
@@ -1415,23 +1603,27 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
                 <div class="eyebrow" style="margin-bottom: 2px;">LIVE OS PROCESS CRASH TEST (os._exit(1))</div>
                 <div class="body-small">Kills writer mid-transaction to verify single-WAL atomic rollback.</div>
               </div>
-              <button class="btn btn-secondary btn-sm" id="demo-btn-crash" style="border-color: var(--red); color: var(--red);">
+              <button class="btn btn-secondary btn-sm" id="demo-btn-crash"
+                style="border-color: var(--red); color: var(--red);">
                 Trigger Crash Test
               </button>
             </div>
-            <div id="demo-crash-result-box" style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink);">
+            <div id="demo-crash-result-box"
+              style="background: var(--paper-3); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink);">
               Click 'Trigger Crash Test' to execute live mid-write child process kill.
             </div>
           </div>
 
           <!-- Presenter Notes Drawer (Toggle with N) -->
-          <div class="card" id="demo-notes-box" style="padding: 16px; background: var(--paper-2); border-left: 3px solid var(--green);">
+          <div class="card" id="demo-notes-box"
+            style="padding: 16px; background: var(--paper-2); border-left: 3px solid var(--green);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
               <span class="eyebrow" style="margin-bottom: 0;">PRESENTER TALKING POINTS (N)</span>
               <span class="body-small" style="font-family: var(--font-mono);">Press 'P' for Presentation Mode</span>
             </div>
             <div id="demo-notes-text" class="body-small">
-              In Akasic-Hybrid, relational tables, CSR relationship edges, and HNSW-LSM vector embeddings share a single 64-bit entity address space.
+              In Akasic-Hybrid, relational tables, CSR relationship edges, and HNSW-LSM vector embeddings share a single
+              64-bit entity address space.
             </div>
           </div>
 
@@ -1444,13 +1636,15 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
 
   <!-- Toast Notification Container, Global Loading & Error State -->
   <div id="ds-toast-container" class="toast-container" aria-live="polite"></div>
-  <div id="global-loading-indicator" class="loading-state" style="display: none;"><span class="spinner"></span> Loading engine telemetry...</div>
+  <div id="global-loading-indicator" class="loading-state" style="display: none;"><span class="spinner"></span> Loading
+    engine telemetry...</div>
   <div id="global-error-banner" class="alert alert-danger" style="display: none;" role="alert"></div>
 
   <!-- Scripts -->
-  <script src="ds.js"></script>
-  <script src="illustrations.js"></script>
-  <script src="charts.js"></script>
-  <script src="app.js"></script>
+  <script src="ds.js?v=2.3.2"></script>
+  <script src="illustrations.js?v=2.3.2"></script>
+  <script src="charts.js?v=2.3.2"></script>
+  <script src="app.js?v=2.3.2"></script>
 </body>
+
 </html>

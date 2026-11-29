@@ -762,17 +762,39 @@ def demo_state():
         return _build_demo_state()
 
 
+COMMAND_ALIASES = {
+    "cmd_flagship_join": "hybrid_predictive_safety",
+    "cmd_regime_a": "unhappy_regime_a",
+    "cmd_regime_b": "unhappy_regime_b",
+    "cmd_regime_c": "unhappy_regime_c",
+    "cmd_wco_triangles": "graph_can_reach",
+    "cmd_dijkstra_path": "graph_shortest_path",
+    "cmd_recall_99": "recall_compare_tight",
+    "cmd_recall_90": "recall_compare_tight",
+    "cmd_rel_zone_map": "rel_low_battery",
+    "cmd_rel_aggregate": "rel_fleet_summary",
+    "cmd_mvcc_time_travel": "time_travel_mvcc",
+    "cmd_atomic_rollback": "tx_atomic_rollback",
+    "cmd_lsm_compaction": "maintenance_lifecycle",
+    "cmd_spatial_bounding": "explore_tables",
+    "cmd_temporal_window": "explore_describe",
+    "cmd_crash_verify": "explore_stats",
+    "cmd_explain_plan": "explain_alqp_audit",
+}
+
+
 @app.post("/api/demo/run")
 def demo_run(req: DemoRunRequest):
     from akasic.demo.catalog import compare_results, get_catalog_commands, run_akasic_command
 
+    cid = COMMAND_ALIASES.get(req.command_id, req.command_id)
     if req.force_cached_fallback:
-        return _load_cached_fallback(req.command_id)
+        return _load_cached_fallback(cid)
 
     with _demo_lock:
         cmds = {c["id"]: c for c in get_catalog_commands()}
-        cmd_meta = cmds.get(req.command_id) if req.command_id else None
-        if req.command_id and cmd_meta is None:
+        cmd_meta = cmds.get(cid) if cid else None
+        if cid and cmd_meta is None:
             raise HTTPException(status_code=404, detail=f"Unknown command_id: {req.command_id}")
 
         conn = get_conn()

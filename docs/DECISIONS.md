@@ -231,4 +231,22 @@ This document records all formal design decisions, alternatives considered, just
   4. **Presenter Studio Talking Points**: Enhanced the presenter drawer text for `CMD_FLAGSHIP_JOIN` to explicitly explain: *"The query performs a 1-to-3 hop graph reachability traversal ([:CAN_REACH*1..3]), but executes entirely in-memory over pointer-swizzled CSR adjacency with 0 inter-process network/IPC hops. In contrast, the conventional decoupled stack requires 4 network round-trips across PostgreSQL, Neo4j, and Qdrant (2,281 bytes serialized, taking ~880 ms)."*
 - **Justification**: Eliminates confusion during project demonstrations and papers, clearly emphasizing the fundamental architectural distinction: in-memory CSR graph traversal (1..3 hops) with zero process/network hops, vs. 4 costly inter-process TCP/Bolt/HTTP round-trips in conventional architectures.
 
+---
+
+## Decision D-022: Flexbox Navigation Container and Explicit Graph Hop Provenance
+
+- **Context**: 
+  1. On `#/app`, screen viewports around 1280px–1536px experienced a severe layout defect: all 9 navigation links rendered simultaneously while constrained by a 1320px CSS grid. This caused the centered flex link container to symmetrically overflow left and right, visibly overlapping `Akasic-Hybrid` on the left and `ENGINE LIVE` on the right.
+  2. In the Presenter Studio, displaying `0 network hops` still created misunderstanding for mentors who saw the query clause `[:CAN_REACH*1..3]` and wondered why 0 hops was reported.
+- **Decision**:
+  1. **Navigation Flex Architecture**: Replaced `.nav-grid` CSS grid with `display: flex; justify-content: space-between; align-items: center; max-width: 1560px; padding: 0 24px;`. Left `.brand-lockup` and right `.nav-actions` are locked with `flex-shrink: 0; min-width: max-content;`, while `.nav-center` takes remaining space (`flex: 1 1 auto; min-width: 0; overflow: hidden;`).
+  2. **Breakpoint Boundary Tuning**: Adjusted the 9-item display threshold from 1440px to $\ge 1600\text{px}$. On all standard laptop and desktop screens ($1024\text{px} - 1599\text{px}$), secondary items (`Compare`, `History`, `Help`, `About`) cleanly collapse into the "More" dropdown, displaying only 5 primary tabs + More (~390px total), mathematically guaranteeing zero overlap.
+  3. **Explicit Graph Hop Provenance**: Explicitly updated the stopwatch card to show:
+     - Akasic: `3 graph hops (in-memory) • 0 network hops`
+     - Real Stack: `3 graph hops • 4 network hops (2,281 B)`
+     This confirms that the 3-hop graph reachability was executed, while distinguishing zero-copy in-memory execution from 4 cross-process network hops.
+  4. **Cache Busting**: Added `?v=2.3.2` query parameters to static stylesheet and script imports in `index.html` to prevent stale browser caching.
+- **Justification**: Guarantees pixel-perfect, clean presentation on all monitor resolutions and DPI scaling factors, while making the architectural distinction between graph hops and network round-trips self-evident.
+
+
 

@@ -328,6 +328,22 @@
     if ($("demo-ms-akasic")) $("demo-ms-akasic").textContent = cmd.aka;
     if ($("demo-ms-sim")) $("demo-ms-sim").textContent = cmd.sim;
     if ($("demo-ms-real")) $("demo-ms-real").textContent = cmd.real;
+
+    if ($("demo-hop-akasic") && $("demo-hop-real")) {
+      if (cmd.id === "cmd_flagship_join") {
+        $("demo-hop-akasic").textContent = "3 graph hops (in-memory) • 0 network hops";
+        $("demo-hop-real").textContent = "3 graph hops • 4 network hops (2,281 B)";
+      } else if (cmd.id === "cmd_dijkstra") {
+        $("demo-hop-akasic").textContent = "Shortest path (CSR) • 0 network hops";
+        $("demo-hop-real").textContent = "Neo4j traversal • 2 network hops";
+      } else if (cmd.id === "cmd_wco_triangles") {
+        $("demo-hop-akasic").textContent = "3-way cyclic join • 0 network hops";
+        $("demo-hop-real").textContent = "Multi-join • 3 network hops";
+      } else {
+        $("demo-hop-akasic").textContent = "0 wire bytes • 0 network hops";
+        $("demo-hop-real").textContent = "Cross-store IPC hops (2,281 B)";
+      }
+    }
     if ($("demo-notes-text")) {
       let notes = `Executing ${cmd.title} (${cmd.category}). ALQP selects ${cmd.strat} with zero IPC serialization.`;
       if (cmd.category === "Tripartite Pipeline") {

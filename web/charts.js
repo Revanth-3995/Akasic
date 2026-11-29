@@ -131,7 +131,7 @@
         <text x="287" y="49" text-anchor="middle" fill="${txt}" font-size="10.5">64-bit Ptr: Columnar + CSR + HNSW</text>
         <line x1="395" y1="45" x2="455" y2="45" stroke="${green}" stroke-width="1.8"/>
         <rect x="455" y="32" width="120" height="26" rx="4" fill="${cssVar("--bg-canvas","#0b0f14")}" stroke="${border}"/>
-        <text x="515" y="49" text-anchor="middle" fill="${txt}" font-size="10.5">0 Wire Bytes · 0 Network Hops</text>
+        <text x="515" y="49" text-anchor="middle" fill="${txt}" font-size="10.5">3 Graph Hops (In-Memory) · 0 IPC Hops</text>
         ${pulseA}
 
         <!-- Lane 2: Conventional Stack -->

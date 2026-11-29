@@ -90,6 +90,70 @@
   };
 
   // ------------------------------------------------------------------------
+  // 2b. QUESTIONS SECTION CENTERPIECE (Tripartite Silos Conundrum)
+  // ------------------------------------------------------------------------
+  Illus.questionsCenterpiece = function(size = 340) {
+    return `
+      <div style="position:relative; width:${size}px; height:${size}px; display:flex; align-items:center; justify-content:center;">
+        <svg viewBox="0 0 340 340" width="${size}" height="${size}" style="position:absolute; inset:0; font-family:var(--font-mono); overflow:visible;">
+          <!-- Outer Orbit Dash -->
+          <circle cx="170" cy="170" r="150" fill="none" stroke="#c7c3b4" stroke-width="1.5" stroke-dasharray="5,5" opacity="0.65"/>
+          <!-- Middle Sage Radar Zone -->
+          <circle cx="170" cy="170" r="114" fill="rgba(226, 236, 228, 0.45)" stroke="rgba(47, 111, 79, 0.3)" stroke-width="1.2"/>
+          <!-- Inner Core Platform -->
+          <circle cx="170" cy="170" r="62" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+
+          <!-- Tension Arc 1: Tables -> Graphs -->
+          <path d="M 95 75 Q 170 35 245 75" fill="none" stroke="#a43b2d" stroke-width="1.6" stroke-dasharray="4,3" opacity="0.75"/>
+          <!-- Tension Arc 2: Graphs -> Vectors -->
+          <path d="M 255 90 Q 255 205 175 265" fill="none" stroke="#a43b2d" stroke-width="1.6" stroke-dasharray="4,3" opacity="0.75"/>
+          <!-- Tension Arc 3: Vectors -> Tables -->
+          <path d="M 165 265 Q 85 205 85 90" fill="none" stroke="#a43b2d" stroke-width="1.6" stroke-dasharray="4,3" opacity="0.75"/>
+
+          <!-- Tension Badges along the arcs -->
+          <rect x="135" y="38" width="70" height="18" rx="4" fill="#f5e0da" stroke="#a43b2d" stroke-width="0.8"/>
+          <text x="170" y="50" text-anchor="middle" fill="#a43b2d" font-size="8.5" font-weight="700">TCP HOP</text>
+
+          <rect x="230" y="158" width="74" height="18" rx="4" fill="#f5e0da" stroke="#a43b2d" stroke-width="0.8"/>
+          <text x="267" y="170" text-anchor="middle" fill="#a43b2d" font-size="8.5" font-weight="700">SYNC LAG</text>
+
+          <rect x="36" y="158" width="76" height="18" rx="4" fill="#f5e0da" stroke="#a43b2d" stroke-width="0.8"/>
+          <text x="74" y="170" text-anchor="middle" fill="#a43b2d" font-size="8.5" font-weight="700">SPLIT WAL</text>
+
+          <!-- Central Warning Badge -->
+          <rect x="108" y="206" width="124" height="20" rx="10" fill="#f5e0da" stroke="#a43b2d" stroke-width="1"/>
+          <text x="170" y="220" text-anchor="middle" fill="#a43b2d" font-size="9" font-weight="700" letter-spacing="0.05em">3 SEPARATE SILOS</text>
+
+          <!-- Satellite Node 1: TABLES (Top-Left) -->
+          <g transform="translate(38, 62)">
+            <rect width="96" height="28" rx="14" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+            <circle cx="16" cy="14" r="4.5" fill="#2f6f4f"/>
+            <text x="54" y="18" text-anchor="middle" font-weight="700" font-size="10" fill="#17191d">TABLES</text>
+          </g>
+
+          <!-- Satellite Node 2: GRAPHS (Top-Right) -->
+          <g transform="translate(206, 62)">
+            <rect width="96" height="28" rx="14" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+            <circle cx="16" cy="14" r="4.5" fill="#b8860b"/>
+            <text x="54" y="18" text-anchor="middle" font-weight="700" font-size="10" fill="#17191d">GRAPHS</text>
+          </g>
+
+          <!-- Satellite Node 3: VECTORS (Bottom-Center) -->
+          <g transform="translate(122, 255)">
+            <rect width="96" height="28" rx="14" fill="#f5f3ea" stroke="#c7c3b4" stroke-width="1.5"/>
+            <circle cx="16" cy="14" r="4.5" fill="#a43b2d"/>
+            <text x="54" y="18" text-anchor="middle" font-weight="700" font-size="10" fill="#17191d">VECTORS</text>
+          </g>
+        </svg>
+
+        <!-- Ambient Rotating Borromean Mark in Center Core -->
+        <div class="rotating-mark" style="position:relative; z-index:2; width:76px; height:76px; display:flex; align-items:center; justify-content:center;">
+          ${Illus.borromeanMark(72, "questions-core-knot")}
+        </div>
+      </div>`;
+  };
+
+  // ------------------------------------------------------------------------
   // 3. ILLUSTRATION 1: "THREE ISLANDS" (The Problem: Disconnected Silos)
   // ------------------------------------------------------------------------
   Illus.threeIslands = function(w = 620, h = 360) {

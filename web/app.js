@@ -129,7 +129,7 @@
     });
     if ($("footer-brand-mark-slot")) $("footer-brand-mark-slot").innerHTML = Illus.borromeanMark(36, "footer");
     if ($("demo-brand-slot")) $("demo-brand-slot").innerHTML = Illus.borromeanMark(36, "demo");
-    if ($("slot-questions-mark")) $("slot-questions-mark").innerHTML = Illus.borromeanMark(96, "questions");
+    if ($("slot-questions-mark")) $("slot-questions-mark").innerHTML = Illus.questionsCenterpiece(340);
 
     // Dynamic icon slots
     document.querySelectorAll(".nav-icon-slot[data-icon]").forEach(el => {

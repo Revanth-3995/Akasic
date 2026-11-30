@@ -1560,35 +1560,51 @@ WHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'
 ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
 
             <!-- 3 Latency Cards -->
-            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; box-sizing: border-box;">
-              <div class="card" style="padding: 12px; border-left: 3px solid var(--green); min-width: 0; overflow: hidden;">
+            <div
+              style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; box-sizing: border-box;">
+              <div class="card"
+                style="padding: 12px; border-left: 3px solid var(--green); min-width: 0; overflow: hidden;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
-                  <span class="eyebrow" style="color: var(--green); margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">AKASIC-HYBRID</span>
-                  <span class="chip chip-live" style="font-size: 0.62rem; height: 18px; padding: 0 5px; flex-shrink: 0;">LIVE</span>
+                  <span class="eyebrow"
+                    style="color: var(--green); margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">AKASIC-HYBRID</span>
+                  <span class="chip chip-live"
+                    style="font-size: 0.62rem; height: 18px; padding: 0 5px; flex-shrink: 0;">LIVE</span>
                 </div>
                 <div style="font-size: 1.5rem; font-weight: 700; color: var(--green); margin: 4px 0;"
                   id="demo-ms-akasic">9.92 ms</div>
-                <div class="body-small" id="demo-hop-akasic" style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">3 graph hops (in-memory)<br>0 network hops</div>
+                <div class="body-small" id="demo-hop-akasic"
+                  style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">3 graph
+                  hops (in-memory)<br>0 network hops</div>
               </div>
 
-              <div class="card" style="padding: 12px; border-left: 3px solid var(--muted); min-width: 0; overflow: hidden;">
+              <div class="card"
+                style="padding: 12px; border-left: 3px solid var(--muted); min-width: 0; overflow: hidden;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
-                  <span class="eyebrow" style="margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SIMULATED</span>
+                  <span class="eyebrow"
+                    style="margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SIMULATED</span>
                   <span class="chip chip-neutral"
                     style="font-size: 0.62rem; height: 18px; padding: 0 5px; flex-shrink: 0;">CACHED</span>
                 </div>
                 <div style="font-size: 1.5rem; font-weight: 700; margin: 4px 0;" id="demo-ms-sim">1.57 ms</div>
-                <div class="body-small" id="demo-hop-sim" style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">In-process SQLite<br>0 network hops</div>
+                <div class="body-small" id="demo-hop-sim"
+                  style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">In-process
+                  SQLite<br>0 network hops</div>
               </div>
 
-              <div class="card" style="padding: 12px; border-left: 3px solid var(--red); min-width: 0; overflow: hidden;">
+              <div class="card"
+                style="padding: 12px; border-left: 3px solid var(--red); min-width: 0; overflow: hidden;">
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
-                  <span class="eyebrow" style="color: var(--red); margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">REAL STACK</span>
-                  <span class="chip chip-red" style="font-size: 0.62rem; height: 18px; padding: 0 5px; flex-shrink: 0;">REAL STACK</span>
+                  <span class="eyebrow"
+                    style="color: var(--red); margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">REAL
+                    STACK</span>
+                  <span class="chip chip-red"
+                    style="font-size: 0.62rem; height: 18px; padding: 0 5px; flex-shrink: 0;">REAL STACK</span>
                 </div>
                 <div style="font-size: 1.5rem; font-weight: 700; color: var(--red); margin: 4px 0;" id="demo-ms-real">
                   881.63 ms</div>
-                <div class="body-small" id="demo-hop-real" style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">3 graph hops • 4 net hops<br>(2,281 B transfer)</div>
+                <div class="body-small" id="demo-hop-real"
+                  style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">3 graph
+                  hops • 4 net hops<br>(2,281 B transfer)</div>
               </div>
             </div>
           </div>

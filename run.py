@@ -75,8 +75,9 @@ def cmd_demo():
 
     # Launch uvicorn server
     print("[INFO] Launching Akasic-Hybrid Interactive Web Dashboard...")
-    print("URL: http://127.0.0.1:8000")
-    run_cmd([PYTHON_EXE, "-m", "uvicorn", "akasic.api.server.app:app", "--host", "127.0.0.1", "--port", "8000"])
+    print("Local URL:   http://127.0.0.1:8000")
+    print("Network URL: http://0.0.0.0:8000")
+    run_cmd([PYTHON_EXE, "-m", "uvicorn", "akasic.api.server.app:app", "--host", "0.0.0.0", "--port", "8000"])
 
 
 def cmd_verify():

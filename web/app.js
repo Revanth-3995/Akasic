@@ -321,6 +321,77 @@
     selectCommand(activeCmd);
   }
 
+  const COMMAND_METRICS = {
+    cmd_flagship_join: {
+      aka: "3 graph hops (in-memory)<br>0 network hops",
+      real: "3 graph hops • 4 network hops<br>(2,281 B transfer)"
+    },
+    cmd_regime_a: {
+      aka: "1 SIMD pre-filter scan<br>0 network hops",
+      real: "2 network round-trips<br>(1,420 B transfer)"
+    },
+    cmd_regime_b: {
+      aka: "4 HNSW vector hops (inline)<br>0 network hops",
+      real: "4 graph hops • 3 network hops<br>(3,150 B transfer)"
+    },
+    cmd_regime_c: {
+      aka: "0.26 ms ECQO micro-probe<br>0 network hops",
+      real: "GLS heuristic trap • 4 hops<br>(4,810 B transfer)"
+    },
+    cmd_wco_triangles: {
+      aka: "3-way cyclic join (CSR)<br>0 network hops",
+      real: "3 graph joins • 3 network hops<br>(5,620 B transfer)"
+    },
+    cmd_dijkstra_path: {
+      aka: "5 road graph hops (CSR)<br>0 network hops",
+      real: "5 Cypher hops • 2 network hops<br>(1,840 B transfer)"
+    },
+    cmd_recall_99: {
+      aka: "efSearch=128 (99% recall)<br>0 network hops",
+      real: "Fixed ef=128 • 2 network hops<br>(2,100 B transfer)"
+    },
+    cmd_recall_90: {
+      aka: "efSearch=48 (43% dist saved)<br>0 network hops",
+      real: "Over-provisioned • 2 network hops<br>(2,100 B transfer)"
+    },
+    cmd_rel_zone_map: {
+      aka: "12 zone-map chunks pruned<br>0 network hops",
+      real: "Full table scan • 2 network hops<br>(1,680 B transfer)"
+    },
+    cmd_rel_aggregate: {
+      aka: "Vectorized columnar scan<br>0 network hops",
+      real: "Decoupled aggregation • 2 hops<br>(1,240 B transfer)"
+    },
+    cmd_mvcc_time_travel: {
+      aka: "Historical MVCC snapshot<br>0 network hops",
+      real: "Audit log query • 2 network hops<br>(1,150 B transfer)"
+    },
+    cmd_atomic_rollback: {
+      aka: "Single-WAL rollback<br>0 network hops",
+      real: "2PC multi-store abort • 4 hops<br>(3,800 B transfer)"
+    },
+    cmd_lsm_compaction: {
+      aka: "L0→L1 segment merge<br>0 network hops",
+      real: "Vacuum rebuild • 2 network hops<br>(2,450 B transfer)"
+    },
+    cmd_spatial_bounding: {
+      aka: "2D Morton spatial bounding<br>0 network hops",
+      real: "PostGIS spatial query • 2 hops<br>(1,920 B transfer)"
+    },
+    cmd_temporal_window: {
+      aka: "15-min sliding window (CSR)<br>0 network hops",
+      real: "Time-series query • 2 network hops<br>(2,050 B transfer)"
+    },
+    cmd_crash_verify: {
+      aka: "CRC32 checksum parity<br>0 network hops",
+      real: "Cross-store state audit • 3 hops<br>(3,200 B transfer)"
+    },
+    cmd_explain_plan: {
+      aka: "DCE hardware cost model<br>0 network hops",
+      real: "Uncoordinated plan • 3 hops<br>(2,800 B transfer)"
+    }
+  };
+
   function selectCommand(cmd) {
     state.activeCommandId = cmd.id;
     if ($("demo-active-cmd-id")) $("demo-active-cmd-id").textContent = `COMMAND: ${cmd.id.toUpperCase()}`;
@@ -330,19 +401,12 @@
     if ($("demo-ms-real")) $("demo-ms-real").textContent = cmd.real;
 
     if ($("demo-hop-akasic") && $("demo-hop-real")) {
-      if (cmd.id === "cmd_flagship_join") {
-        $("demo-hop-akasic").innerHTML = "3 graph hops (in-memory)<br>0 network hops";
-        $("demo-hop-real").innerHTML = "3 graph hops • 4 network hops<br>(2,281 B transfer)";
-      } else if (cmd.id === "cmd_dijkstra") {
-        $("demo-hop-akasic").innerHTML = "Shortest path (CSR)<br>0 network hops";
-        $("demo-hop-real").innerHTML = "Neo4j traversal<br>2 network hops";
-      } else if (cmd.id === "cmd_wco_triangles") {
-        $("demo-hop-akasic").innerHTML = "3-way cyclic join<br>0 network hops";
-        $("demo-hop-real").innerHTML = "Multi-join<br>3 network hops";
-      } else {
-        $("demo-hop-akasic").innerHTML = "0 wire bytes<br>0 network hops";
-        $("demo-hop-real").innerHTML = "Cross-store IPC hops<br>(2,281 B transfer)";
-      }
+      const metric = COMMAND_METRICS[cmd.id] || {
+        aka: "3 graph hops (in-memory)<br>0 network hops",
+        real: "3 graph hops • 4 network hops<br>(2,281 B transfer)"
+      };
+      $("demo-hop-akasic").innerHTML = metric.aka;
+      $("demo-hop-real").innerHTML = metric.real;
     }
     if ($("demo-notes-text")) {
       let notes = `Executing ${cmd.title} (${cmd.category}). ALQP selects ${cmd.strat} with zero IPC serialization.`;

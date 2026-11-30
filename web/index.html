@@ -1220,7 +1220,7 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
           <!-- Results Table -->
           <div class="card" style="padding: 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span class="eyebrow" style="margin-bottom: 0;">QUERY RESULTS (LIMIT 5)</span>
+              <span class="eyebrow" id="query-results-label" style="margin-bottom: 0;">QUERY RESULTS (5 ROWS)</span>
               <span class="chip chip-live" id="query-result-ms">9.92 ms</span>
             </div>
             <div class="data-table-wrap">
@@ -1275,12 +1275,12 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
               <span class="eyebrow" style="margin-bottom: 0;">HOW IT RAN (ALQP PLAN)</span>
               <span class="chip chip-tag-solid" id="plan-strat-badge">STRATEGY B</span>
             </div>
-            <div style="font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; color: var(--ink-soft);">
+            <div id="plan-tree-details" style="font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6; color: var(--ink-soft);">
               <div>• <strong>Selectivity:</strong> σ̂_l = 0.060 (estimated in 0.28ms)</div>
               <div>• <strong>Micro-probe:</strong> ECQO sample count = 12 vectors</div>
               <div>• <strong>Operator 1:</strong> Columnar Zone-Map Filter (0.07 ms)</div>
               <div>• <strong>Operator 2:</strong> 3-Hop Traversal-Join (0.06 ms)</div>
-              <div>• <strong>Operator 3:</strong> HNSW-LSM Top-5 Search (9.79 ms)</div>
+              <div>• <strong>Operator 3:</strong> HNSW-LSM Top-K Search (9.79 ms)</div>
               <div>• <strong>Wire Serialization:</strong> 0 Bytes (Zero-Copy)</div>
             </div>
           </div>
@@ -1632,10 +1632,10 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
   <div id="global-error-banner" class="alert alert-danger" style="display: none;" role="alert"></div>
 
   <!-- Scripts -->
-  <script src="ds.js?v=2.4.1"></script>
-  <script src="illustrations.js?v=2.4.1"></script>
-  <script src="charts.js?v=2.4.1"></script>
-  <script src="app.js?v=2.4.1"></script>
+  <script src="ds.js?v=2.5.0"></script>
+  <script src="illustrations.js?v=2.5.0"></script>
+  <script src="charts.js?v=2.5.0"></script>
+  <script src="app.js?v=2.5.0"></script>
 </body>
 
 </html>

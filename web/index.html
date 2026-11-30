@@ -1322,19 +1322,12 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
         <p class="body-small" style="margin-bottom: 24px;">Live measured execution comparison across single-engine and
           multi-process stacks.</p>
 
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px;">
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 24px;">
           <div class="card" style="border-left: 4px solid var(--green);">
             <div class="eyebrow" style="color: var(--green);">AKASIC-HYBRID</div>
             <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;"
               id="compare-aka-ms">9.92 ms</div>
             <div class="body-small">0 wire bytes • 0 network hops • 1 single process</div>
-          </div>
-
-          <div class="card" style="border-left: 4px solid var(--muted);">
-            <div class="eyebrow">SIMULATED STACK</div>
-            <div style="font-size: 2rem; font-family: var(--font-display); font-weight: 500; margin: 8px 0;"
-              id="compare-sim-ms">1.57 ms</div>
-            <div class="body-small">In-process SQLite + graph worker + hnswlib</div>
           </div>
 
           <div class="card" style="border-left: 4px solid var(--red);">
@@ -1559,52 +1552,35 @@ JOIN incident_reports i ON i.vehicle_id = v.id
 WHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'
 ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
 
-            <!-- 3 Latency Cards -->
+            <!-- Head-to-Head Latency Cards -->
             <div
-              style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; box-sizing: border-box;">
+              style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: 100%; box-sizing: border-box;">
               <div class="card"
-                style="padding: 12px; border-left: 3px solid var(--green); min-width: 0; overflow: hidden;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
+                style="padding: 16px; border-left: 4px solid var(--green); min-width: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                   <span class="eyebrow"
-                    style="color: var(--green); margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">AKASIC-HYBRID</span>
+                    style="color: var(--green); margin-bottom: 0; font-size: 0.75rem;">AKASIC-HYBRID</span>
                   <span class="chip chip-live"
-                    style="font-size: 0.62rem; height: 18px; padding: 0 5px; flex-shrink: 0;">LIVE</span>
+                    style="font-size: 0.65rem; height: 20px; padding: 0 8px;">LIVE</span>
                 </div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: var(--green); margin: 4px 0;"
+                <div style="font-size: 1.8rem; font-weight: 700; color: var(--green); margin: 6px 0;"
                   id="demo-ms-akasic">9.92 ms</div>
                 <div class="body-small" id="demo-hop-akasic"
-                  style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">3 graph
-                  hops (in-memory)<br>0 network hops</div>
+                  style="font-size: 0.8rem; line-height: 1.4; color: var(--muted);">3 graph hops (in-memory)<br>0 network hops</div>
               </div>
 
               <div class="card"
-                style="padding: 12px; border-left: 3px solid var(--muted); min-width: 0; overflow: hidden;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
+                style="padding: 16px; border-left: 4px solid var(--red); min-width: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
                   <span class="eyebrow"
-                    style="margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">SIMULATED</span>
-                  <span class="chip chip-neutral"
-                    style="font-size: 0.62rem; height: 18px; padding: 0 5px; flex-shrink: 0;">CACHED</span>
-                </div>
-                <div style="font-size: 1.5rem; font-weight: 700; margin: 4px 0;" id="demo-ms-sim">1.57 ms</div>
-                <div class="body-small" id="demo-hop-sim"
-                  style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">In-process
-                  SQLite<br>0 network hops</div>
-              </div>
-
-              <div class="card"
-                style="padding: 12px; border-left: 3px solid var(--red); min-width: 0; overflow: hidden;">
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px;">
-                  <span class="eyebrow"
-                    style="color: var(--red); margin-bottom: 0; font-size: 0.68rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">REAL
-                    STACK</span>
+                    style="color: var(--red); margin-bottom: 0; font-size: 0.75rem;">REAL PRODUCTION STACK</span>
                   <span class="chip chip-red"
-                    style="font-size: 0.62rem; height: 18px; padding: 0 5px; flex-shrink: 0;">REAL STACK</span>
+                    style="font-size: 0.65rem; height: 20px; padding: 0 8px;">REAL STACK</span>
                 </div>
-                <div style="font-size: 1.5rem; font-weight: 700; color: var(--red); margin: 4px 0;" id="demo-ms-real">
+                <div style="font-size: 1.8rem; font-weight: 700; color: var(--red); margin: 6px 0;" id="demo-ms-real">
                   881.63 ms</div>
                 <div class="body-small" id="demo-hop-real"
-                  style="font-size: 0.72rem; line-height: 1.35; color: var(--muted); word-break: break-word;">3 graph
-                  hops • 4 net hops<br>(2,281 B transfer)</div>
+                  style="font-size: 0.8rem; line-height: 1.4; color: var(--muted);">3 graph hops • 4 network hops<br>(2,281 B transfer)</div>
               </div>
             </div>
           </div>

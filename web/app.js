@@ -332,7 +332,7 @@
     if ($("demo-hop-akasic") && $("demo-hop-real")) {
       if (cmd.id === "cmd_flagship_join") {
         $("demo-hop-akasic").innerHTML = "3 graph hops (in-memory)<br>0 network hops";
-        $("demo-hop-real").innerHTML = "3 graph hops • 4 net hops<br>(2,281 B transfer)";
+        $("demo-hop-real").innerHTML = "3 graph hops • 4 network hops<br>(2,281 B transfer)";
       } else if (cmd.id === "cmd_dijkstra") {
         $("demo-hop-akasic").innerHTML = "Shortest path (CSR)<br>0 network hops";
         $("demo-hop-real").innerHTML = "Neo4j traversal<br>2 network hops";

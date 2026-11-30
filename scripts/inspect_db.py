@@ -77,5 +77,31 @@ def inspect():
     print("=" * 70)
 
 
+def run_custom_query(sql: str):
+    db_path = ROOT_DIR / "data" / "demo_db"
+    print("=" * 70)
+    print("  AKASIC-HYBRID ENGINE: RUN CUSTOM COMMAND")
+    print("=" * 70)
+    print(f"  SQL: {sql}\n")
+    conn = akasic.connect(str(db_path))
+    try:
+        res = conn.execute(sql)
+        print(f"  [✓] Success! Executed in {res.execution_time_ms:.2f} ms")
+        print(f"  Columns: {res.columns}")
+        print(f"  Rows Returned: {len(res.rows)}")
+        print("-" * 70)
+        for i, row in enumerate(res.rows[:20]):
+            print(f"  [{i+1:>2}] {row}")
+        if len(res.rows) > 20:
+            print(f"  ... and {len(res.rows) - 20} more rows.")
+    except Exception as e:
+        print(f"  [!] Query Execution Failed: {e}")
+    print("=" * 70)
+
+
 if __name__ == "__main__":
-    inspect()
+    if len(sys.argv) > 1:
+        custom_sql = " ".join(sys.argv[1:])
+        run_custom_query(custom_sql)
+    else:
+        inspect()

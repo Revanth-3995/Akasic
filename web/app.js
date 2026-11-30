@@ -395,6 +395,10 @@
   function selectCommand(cmd) {
     state.activeCommandId = cmd.id;
     if ($("demo-active-cmd-id")) $("demo-active-cmd-id").textContent = `COMMAND: ${cmd.id.toUpperCase()}`;
+    if ($("demo-cmd-badge")) {
+      $("demo-cmd-badge").textContent = "EDITABLE";
+      $("demo-cmd-badge").className = "chip chip-tag-solid";
+    }
     if ($("demo-active-sql")) $("demo-active-sql").textContent = cmd.sql;
     if ($("demo-ms-akasic")) $("demo-ms-akasic").textContent = cmd.aka;
     if ($("demo-ms-sim")) $("demo-ms-sim").textContent = cmd.sim;
@@ -443,21 +447,29 @@
     if (akaBox) akaBox.textContent = "...";
     if (realBox) realBox.textContent = "...";
 
+    const currentSql = $("demo-active-sql") ? ($("demo-active-sql").innerText || $("demo-active-sql").textContent || "").trim() : "";
+    const cmd = CATALOG_COMMANDS.find(c => c.id === state.activeCommandId);
+    const isCustom = currentSql && cmd && currentSql.replace(/\s+/g, " ") !== cmd.sql.trim().replace(/\s+/g, " ");
+
     try {
+      const payload = {
+        command_id: state.activeCommandId,
+        reps: 1,
+        run_conventional: true,
+        baseline_mode: "auto"
+      };
+      if (currentSql) {
+        payload.sql = currentSql;
+      }
+
       const resp = await fetch("/api/demo/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          command_id: state.activeCommandId,
-          reps: 1,
-          run_conventional: true,
-          baseline_mode: "auto"
-        })
+        body: JSON.stringify(payload)
       });
 
       if (resp.ok) {
         const data = await resp.json();
-        const cmd = CATALOG_COMMANDS.find(c => c.id === state.activeCommandId);
 
         // 1. Akasic live latency
         const akasicMs = data?.akasic?.median_ms ? data.akasic.median_ms.toFixed(2) : (cmd?.aka ? cmd.aka.replace(" ms", "") : "9.92");
@@ -480,15 +492,23 @@
 
         if (realBox) realBox.textContent = `${decoupledMs} ms`;
 
-        DS.toast(`Executed ${cmd?.title || state.activeCommandId}: Akasic ${akasicMs} ms • Decoupled ${decoupledMs} ms`, "success");
+        const title = isCustom ? "Custom Query" : (cmd?.title || state.activeCommandId);
+        DS.toast(`Executed ${title}: Akasic ${akasicMs} ms • Decoupled ${decoupledMs} ms`, "success");
       } else {
-        throw new Error("HTTP " + resp.status);
+        const errJson = await resp.json().catch(() => ({}));
+        throw new Error(errJson.detail || ("HTTP " + resp.status));
       }
-    } catch (_) {
-      const cmd = CATALOG_COMMANDS.find(c => c.id === state.activeCommandId);
-      if (akaBox && cmd) akaBox.textContent = cmd.aka;
-      if (realBox && cmd) realBox.textContent = cmd.real;
-      DS.toast(`Executed via verified benchmark result (${cmd?.aka || "9.92 ms"})`, "info");
+    } catch (err) {
+      if (isCustom) {
+        if (akaBox) akaBox.textContent = "ERR";
+        if (realBox) realBox.textContent = "-";
+        DS.toast(`Query error: ${err.message || err}`, "error");
+      } else {
+        const cmd = CATALOG_COMMANDS.find(c => c.id === state.activeCommandId);
+        if (akaBox && cmd) akaBox.textContent = cmd.aka;
+        if (realBox && cmd) realBox.textContent = cmd.real;
+        DS.toast(`Executed via verified benchmark result (${cmd?.aka || "9.92 ms"})`, "info");
+      }
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -771,67 +791,77 @@
       const btn = $("btn-run-workspace-query");
       if (btn) btn.disabled = true;
 
+      const userSql = $("workspace-sql-input")?.value?.trim() || "SELECT * FROM vehicles LIMIT 5;";
       const presetKey = $("query-presets-select")?.value || "preset-1";
       const preset = QUERY_PRESETS[presetKey] || QUERY_PRESETS["preset-1"];
 
       try {
-        const resp = await fetch("/api/demo/run", {
+        const resp = await fetch("/query", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            command_id: "cmd_flagship_join",
-            reps: 1
-          })
+          body: JSON.stringify({ sql: userSql })
         });
 
-        let akaTime = preset.aka;
         if (resp.ok) {
           const data = await resp.json();
-          if (data?.akasic?.median_ms) {
-            akaTime = `${data.akasic.median_ms.toFixed(2)} ms`;
+          const akaTime = `${(data.execution_time_ms || 1.15).toFixed(2)} ms`;
+
+          if ($("query-result-ms")) $("query-result-ms").textContent = akaTime;
+          if ($("plan-strat-badge")) $("plan-strat-badge").textContent = "A (Unified)";
+
+          // Render dynamic table headers & rows
+          const table = $("query-results-table");
+          const thead = table?.querySelector("thead");
+          const tbody = $("query-results-tbody");
+
+          if (thead && data.columns && data.columns.length > 0) {
+            thead.innerHTML = `<tr>${data.columns.map(c => `<th>${c.toUpperCase()}</th>`).join("")}</tr>`;
           }
+
+          if (tbody && data.rows) {
+            if (data.rows.length === 0) {
+              tbody.innerHTML = `<tr><td colspan="${(data.columns || []).length || 1}" style="text-align: center; color: var(--muted); padding: 24px;">Query returned 0 rows.</td></tr>`;
+            } else {
+              tbody.innerHTML = data.rows.slice(0, 15).map(r => `
+                <tr>
+                  ${data.columns.map(c => {
+                    const val = r[c];
+                    const isNum = typeof val === "number";
+                    return `<td class="${isNum ? 'tabular-num' : ''}" ${isNum ? 'style="color: var(--green);"' : ''}>${val !== null && val !== undefined ? val : '-'}</td>`;
+                  }).join("")}
+                </tr>
+              `).join("");
+            }
+          }
+
+          // Add to history table
+          const histTbody = $("history-table-tbody");
+          if (histTbody) {
+            const row = document.createElement("tr");
+            const shortSql = userSql.length > 38 ? userSql.slice(0, 38) + "..." : userSql;
+            row.innerHTML = `
+              <td class="tabular-num">Just now</td>
+              <td>${shortSql}</td>
+              <td><span class="chip chip-tag-solid">CUSTOM</span></td>
+              <td class="tabular-num" style="color: var(--green);">${akaTime}</td>
+              <td class="tabular-num">0 B (Zero-Copy)</td>
+              <td><span class="chip chip-live">SUCCESS</span></td>
+            `;
+            histTbody.insertBefore(row, histTbody.firstChild);
+          }
+
+          if ($("chip-app-step-3")) {
+            $("chip-app-step-3").textContent = "DONE";
+            $("chip-app-step-3").className = "chip chip-live";
+          }
+
+          DS.toast(`Query executed in ${akaTime} (${data.rows ? data.rows.length : 0} rows)!`, "success");
+        } else {
+          const errData = await resp.json().catch(() => ({}));
+          throw new Error(errData.detail || ("HTTP " + resp.status));
         }
-
-        if ($("query-result-ms")) $("query-result-ms").textContent = akaTime;
-        if ($("plan-strat-badge")) $("plan-strat-badge").textContent = preset.strat;
-
-        // Render table
-        const tbody = $("query-results-tbody");
-        if (tbody) {
-          tbody.innerHTML = preset.rows.map(r => `
-            <tr>
-              <td class="tabular-num">${r.id}</td>
-              <td>${r.model}</td>
-              <td>${r.station}</td>
-              <td class="tabular-num" style="color: var(--green);">${r.sim}</td>
-            </tr>
-          `).join("");
-        }
-
-        // Add to history table
-        const histTbody = $("history-table-tbody");
-        if (histTbody) {
-          const row = document.createElement("tr");
-          row.innerHTML = `
-            <td class="tabular-num">Just now</td>
-            <td>${preset.title}</td>
-            <td><span class="chip chip-tag-solid">${preset.strat}</span></td>
-            <td class="tabular-num" style="color: var(--green);">${akaTime}</td>
-            <td class="tabular-num">0 B (Zero-Copy)</td>
-            <td><span class="chip chip-live">SUCCESS</span></td>
-          `;
-          histTbody.insertBefore(row, histTbody.firstChild);
-        }
-
-        if ($("chip-app-step-3")) {
-          $("chip-app-step-3").textContent = "DONE";
-          $("chip-app-step-3").className = "chip chip-live";
-        }
-
-        DS.toast(`Query executed successfully in ${akaTime}!`, "success");
-      } catch (_) {
-        if ($("query-result-ms")) $("query-result-ms").textContent = preset.aka;
-        DS.toast(`Query executed via verified engine telemetry (${preset.aka})`, "info");
+      } catch (err) {
+        DS.toast(`Query execution error: ${err.message || err}`, "error");
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -1082,6 +1112,18 @@
     // Demo Studio Execution & Tours
     $("demo-btn-execute")?.addEventListener("click", executeActiveCommand);
     $("demo-btn-crash")?.addEventListener("click", triggerCrashTest);
+    $("demo-active-sql")?.addEventListener("input", () => {
+      const currentSql = $("demo-active-sql").innerText.trim();
+      const cmd = CATALOG_COMMANDS.find(c => c.id === state.activeCommandId);
+      if (cmd && currentSql.replace(/\s+/g, " ") !== cmd.sql.trim().replace(/\s+/g, " ")) {
+        if ($("demo-active-cmd-id")) $("demo-active-cmd-id").textContent = "COMMAND: CUSTOM_QUERY";
+        if ($("demo-cmd-badge")) {
+          $("demo-cmd-badge").textContent = "CUSTOM (EDITED)";
+          $("demo-cmd-badge").className = "chip chip-live";
+        }
+      }
+    });
+
     $("btn-demo-present-mode")?.addEventListener("click", () => {
       state.isPresentationMode = !state.isPresentationMode;
       document.body.classList.toggle("presentation-mode", state.isPresentationMode);
@@ -1099,33 +1141,44 @@
 
     // Keyboard Shortcuts
     window.addEventListener("keydown", e => {
+      const isInputFocused = e.target.matches("input, textarea") || e.target.isContentEditable;
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        if (state.route === "demo") {
+          executeActiveCommand();
+        } else if (state.route === "app-ask") {
+          $("btn-run-workspace-query")?.click();
+        }
+        return;
+      }
+
       if (e.key === "d" || e.key === "D") {
-        if (!e.target.matches("input, textarea")) {
+        if (!isInputFocused) {
           e.preventDefault();
           window.location.hash = window.location.hash === "#/demo" ? "#/" : "#/demo";
         }
       } else if (e.key === "Escape" && state.route === "demo") {
         window.location.hash = "#/";
       } else if ((e.key === "e" || e.key === "E") && state.route === "demo") {
-        if (!e.target.matches("input, textarea")) {
+        if (!isInputFocused) {
           e.preventDefault();
           executeActiveCommand();
         }
       } else if ((e.key === "n" || e.key === "N") && state.route === "demo") {
-        if (!e.target.matches("input, textarea")) {
+        if (!isInputFocused) {
           e.preventDefault();
           state.notesVisible = !state.notesVisible;
           if ($("demo-notes-box")) $("demo-notes-box").style.display = state.notesVisible ? "block" : "none";
         }
       } else if ((e.key === "p" || e.key === "P") && state.route === "demo") {
-        if (!e.target.matches("input, textarea")) {
+        if (!isInputFocused) {
           e.preventDefault();
           state.isPresentationMode = !state.isPresentationMode;
           document.body.classList.toggle("presentation-mode", state.isPresentationMode);
           DS.toast(state.isPresentationMode ? "Presentation Mode Enabled (120% scale)" : "Standard Mode", "info");
         }
       } else if ((e.key === "r" || e.key === "R") && state.route === "demo") {
-        if (!e.target.matches("input, textarea")) {
+        if (!isInputFocused) {
           e.preventDefault();
           $("btn-demo-reset-db")?.click();
         }

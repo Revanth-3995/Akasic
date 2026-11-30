@@ -1539,12 +1539,15 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</pre>
         <div style="display: flex; flex-direction: column; gap: 20px;">
           <div class="card" style="padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span class="eyebrow" id="demo-active-cmd-id" style="margin-bottom: 0;">COMMAND:
-                FLAGSHIP_HYBRID_PREDICTIVE_SAFETY</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="eyebrow" id="demo-active-cmd-id" style="margin-bottom: 0;">COMMAND:
+                  FLAGSHIP_HYBRID_PREDICTIVE_SAFETY</span>
+                <span class="chip chip-tag-solid" id="demo-cmd-badge" style="font-size: 0.65rem; height: 18px; padding: 0 6px;">EDITABLE</span>
+              </div>
               <button class="btn btn-primary btn-sm" id="demo-btn-execute">Execute (E)</button>
             </div>
 
-            <pre class="code-box" id="demo-active-sql" style="min-height: 80px; margin-bottom: 20px;">SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim
+            <pre class="code-box" id="demo-active-sql" contenteditable="true" spellcheck="false" style="min-height: 80px; margin-bottom: 20px; outline: none; cursor: text; border: 1px solid var(--line); border-radius: 6px; padding: 14px;" title="Click anywhere to edit or type your own custom SQL/Cypher statement">SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim
 FROM vehicles v
 JOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)
 JOIN incident_reports i ON i.vehicle_id = v.id

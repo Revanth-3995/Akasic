@@ -1,0 +1,92 @@
+{
+  "Akasic_Hybrid_DFD (1).docx": {
+    "paragraphs": 324,
+    "tables": 10,
+    "sample": [
+      "RV College of Engineering\u00ae, Bengaluru \u2013 59",
+      "Department of Computer Science and Engineering",
+      "DATABASE MANAGEMENT SYSTEMS (CD252IA)",
+      "Data Flow Diagrams (DFD)",
+      "TITLE: Akasic-Hybrid \u2013 A Native Vector-Relational-Graph Engine for Hybrid RAG Workloads",
+      "TEAM",
+      "USN:",
+      "Name",
+      "1RV24CS227",
+      "Revanth Vishnu Reddy C B",
+      "1RV24CS208",
+      "Punith A M"
+    ]
+  },
+  "Akasic_Hybrid_Report.docx": {
+    "paragraphs": 1051,
+    "tables": 39,
+    "sample": [
+      "RV COLLEGE OF ENGINEERING\u00ae, BENGALURU-560059",
+      "(Autonomous Institution Affiliated to VTU, Belagavi)",
+      "DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING",
+      "Akasic-Hybrid: A Native Vector-Relational-Graph",
+      "Engine for Hybrid RAG Workloads",
+      "Mini - Project Report",
+      "Submitted by",
+      "REVANTH VISHNU REDDY C B",
+      "1RV24CS227",
+      "PUNITH A M",
+      "1RV24CS208",
+      "REVANASIDDA BAGALI"
+    ]
+  },
+  "Akasic_Hybrid_Synopsis (1).docx": {
+    "paragraphs": 26,
+    "tables": 1,
+    "sample": [
+      "RV College of Engineering\u00ae, Bengaluru \u2013 59",
+      "Department of Computer Science and Engineering",
+      "DATABASE MANAGEMENT SYSTEMS (CD252IA)",
+      "Synopsis",
+      "TITLE: Akasic-Hybrid \u2013 A Native Vector-Relational-Graph Engine for Hybrid RAG Workloads",
+      "TEAM",
+      "USN:",
+      "Name",
+      "1RV24CS227",
+      "Revanth Vishnu Reddy C B",
+      "1RV24CS208",
+      "Punith A M"
+    ]
+  },
+  "Akasic_Normalization (1).docx": {
+    "paragraphs": 322,
+    "tables": 5,
+    "sample": [
+      "RV College of Engineering\u00ae, Bengaluru \u2013 59",
+      "Department of Computer Science and Engineering",
+      "DATABASE MANAGEMENT SYSTEMS (CD252IA)",
+      "Normalization",
+      "TITLE: Akasic-Hybrid \u2013 A Native Vector-Relational-Graph Engine for Hybrid RAG Workloads",
+      "TEAM",
+      "USN:",
+      "Name",
+      "1RV24CS227",
+      "Revanth Vishnu Reddy C B",
+      "1RV24CS208",
+      "Punith A M"
+    ]
+  },
+  "Akasic_SRS (1).docx": {
+    "paragraphs": 342,
+    "tables": 10,
+    "sample": [
+      "RV College of Engineering\u00ae, Bengaluru \u2013 59",
+      "Department of Computer Science and Engineering",
+      "DATABASE MANAGEMENT SYSTEMS (CD252IA)",
+      "Software Requirements Specification (SRS)",
+      "TITLE: Akasic-Hybrid \u2013 A Native Vector-Relational-Graph Engine for Hybrid RAG Workloads",
+      "TEAM",
+      "USN:",
+      "Name",
+      "1RV24CS227",
+      "Revanth Vishnu Reddy C B",
+      "1RV24CS208",
+      "Punith A M"
+    ]
+  }
+}

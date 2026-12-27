@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-27T18:52:57.763608",
+  "branch": "feat/akasic-phase-5-final-engineering",
+  "head": "51cebcd01de229d3e878da4891d8156895ac87c1",
+  "dirty_lines_count": 51,
+  "extracted_files": [
+    "1RV24CS227,1RV24CS226,1RV24CS208/relational_ER_schema_physical.png",
+    "1RV24CS227,1RV24CS226,1RV24CS208/Akasic_SRS (1).docx",
+    "1RV24CS227,1RV24CS226,1RV24CS208/Akasic_Hybrid_Synopsis (1).docx",
+    "1RV24CS227,1RV24CS226,1RV24CS208/Akasic_Normalization (1).docx",
+    "1RV24CS227,1RV24CS226,1RV24CS208/AI_content.pdf",
+    "1RV24CS227,1RV24CS226,1RV24CS208/conceptual_ER_schema_chen.png",
+    "1RV24CS227,1RV24CS226,1RV24CS208/plagiarism.pdf",
+    "1RV24CS227,1RV24CS226,1RV24CS208/Akasic_Hybrid_DFD (1).docx",
+    "1RV24CS227,1RV24CS226,1RV24CS208/DBMS_paper_Revised_final.pdf",
+    "1RV24CS227,1RV24CS226,1RV24CS208/Akasic_Hybrid_Report.docx",
+    "1RV24CS227,1RV24CS226,1RV24CS208/ER_Diagram.pdf"
+  ]
+}

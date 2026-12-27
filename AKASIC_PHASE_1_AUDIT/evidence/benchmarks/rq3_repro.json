@@ -1,0 +1,59 @@
+{
+  "timeline": [
+    {
+      "stage": "baseline",
+      "total_vectors": 400,
+      "segments_count": 2,
+      "memtable_size": 0,
+      "tombstones_count": 0,
+      "ingest_throughput_vps": 397.9,
+      "p50_latency_ms": 2.726,
+      "p95_latency_ms": 4.037,
+      "p99_latency_ms": 4.335,
+      "recall_at_10": 1.0
+    },
+    {
+      "stage": "stream_batch_1",
+      "total_vectors": 450,
+      "segments_count": 2,
+      "memtable_size": 100,
+      "tombstones_count": 50,
+      "ingest_throughput_vps": 484.9,
+      "p50_latency_ms": 3.347,
+      "p95_latency_ms": 3.688,
+      "p99_latency_ms": 3.904,
+      "recall_at_10": 1.0
+    },
+    {
+      "stage": "stream_batch_2",
+      "total_vectors": 500,
+      "segments_count": 3,
+      "memtable_size": 0,
+      "tombstones_count": 100,
+      "ingest_throughput_vps": 311.4,
+      "p50_latency_ms": 3.352,
+      "p95_latency_ms": 3.953,
+      "p99_latency_ms": 4.13,
+      "recall_at_10": 1.0
+    },
+    {
+      "stage": "post_compaction",
+      "total_vectors": 500,
+      "segments_count": 1,
+      "memtable_size": 0,
+      "tombstones_count": 0,
+      "ingest_throughput_vps": 0.0,
+      "p50_latency_ms": 2.208,
+      "p95_latency_ms": 3.704,
+      "p99_latency_ms": 5.255,
+      "recall_at_10": 1.0
+    }
+  ],
+  "compaction_summary": {
+    "duration_ms": 1784.58,
+    "segments_before": 3,
+    "segments_after": 1,
+    "tombstones_pruned": 100,
+    "vectors_retained": 500
+  }
+}

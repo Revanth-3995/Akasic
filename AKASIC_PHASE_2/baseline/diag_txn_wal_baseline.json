@@ -1,0 +1,89 @@
+{
+  "buffer_manager": {
+    "isolated_pool_size_bytes": 24576,
+    "isolated_stats": {
+      "page_hits": 0,
+      "page_misses": 4,
+      "evictions": 1,
+      "bytes_read": 32768,
+      "bytes_written": 8192
+    },
+    "isolated_flushed_files": [
+      "page_1.bin"
+    ],
+    "coordinator_bm_after_ddl_dml_select": {
+      "page_table_len": 0,
+      "page_hits": 0,
+      "page_misses": 0,
+      "bytes_read": 0,
+      "bytes_written": 0,
+      "hit_rate": 1.0,
+      "pages_dir_files": 0
+    }
+  },
+  "explicit_txn_rollback": {
+    "insert_rollback": {
+      "count_during_txn": 2,
+      "count_after_rollback": 1,
+      "vec_hits_after_rollback": 1,
+      "passed": true
+    },
+    "update_rollback": {
+      "soc_during_txn": 10.0,
+      "rows_after_rollback": [
+        {
+          "id": 1,
+          "soc": 80.0
+        }
+      ],
+      "passed": true
+    },
+    "delete_rollback": {
+      "count_during_txn": 0,
+      "count_after_rollback": 0,
+      "vec_hits_after_rollback": 1,
+      "passed": false
+    }
+  },
+  "mvcc_conflict_detection": {
+    "unit_tm_first_committer_wins": {
+      "t1_commit_ts": 103,
+      "t2_conflict_caught": true,
+      "error": "Write conflict on entity 42: modified by concurrent transaction at ts 103 > snapshot_ts 102"
+    },
+    "coordinator_sql_path": {
+      "tx_a_write_set_len": 0,
+      "coord_conflict_caught": false,
+      "final_bal": 300.0
+    }
+  },
+  "wal_crash_recovery": {
+    "reopen_1": {
+      "nodes": [
+        {
+          "id": 1,
+          "name": "committed_node"
+        }
+      ],
+      "vec_count": 1,
+      "graph_delta_count": 1,
+      "recovered_lsn": 9
+    },
+    "reopen_2_idempotence": {
+      "nodes": [
+        {
+          "id": 1,
+          "name": "committed_node"
+        }
+      ],
+      "vec_count": 1,
+      "graph_delta_count": 1,
+      "graph_delta_idempotent": true
+    }
+  },
+  "wal_update_delete_replay": {
+    "rows_before_close": [],
+    "rows_after_reopen": [],
+    "consistent": true
+  }
+}

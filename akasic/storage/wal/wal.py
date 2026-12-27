@@ -20,6 +20,11 @@ from pathlib import Path
 from typing import Any
 
 
+class WALCorruptionError(Exception):
+    """Raised when a complete WAL record fails CRC32 verification or is structurally corrupt."""
+    pass
+
+
 @dataclass
 class WALRecord:
     lsn: int
@@ -46,7 +51,11 @@ class WALManager:
         self.fsync_on_commit = fsync_on_commit
         self._current_lsn: int = 0
         self._file_handle = open(self.wal_path, "a+b")
-        self._init_lsn()
+        try:
+            self._init_lsn()
+        except Exception:
+            self._file_handle.close()
+            raise
 
     def _init_lsn(self):
         # Scan file to determine current max LSN
@@ -109,11 +118,19 @@ class WALManager:
             self._file_handle.close()
 
     def read_all_records(self) -> Iterator[WALRecord]:
-        """Iterate over all records in the WAL file with CRC32 verification."""
+        """Iterate over all records in the WAL file with CRC32 verification.
+
+        A truncated partial record at EOF stops iteration cleanly (crash tail).
+        A complete record that fails CRC32 verification or decoding raises WALCorruptionError.
+        """
         self._file_handle.seek(0)
         while True:
+            pos = self._file_handle.tell()
             header_bytes = self._file_handle.read(4)
+            if len(header_bytes) == 0:
+                break
             if len(header_bytes) < 4:
+                # Truncated length header at end of file (crash tail)
                 break
             length = struct.unpack(">I", header_bytes)[0]
             record_bytes = self._file_handle.read(length)
@@ -123,10 +140,13 @@ class WALManager:
             try:
                 data = json.loads(record_bytes.decode("utf-8"))
                 rec = WALRecord(**data)
-                if rec.verify_crc32():
-                    yield rec
-                else:
-                    # Corrupted record detected
-                    break
-            except Exception:
-                break
+            except Exception as exc:
+                raise WALCorruptionError(
+                    f"Corrupted WAL record payload at byte offset {pos}: {exc}"
+                ) from exc
+
+            if not rec.verify_crc32():
+                raise WALCorruptionError(
+                    f"CRC32 mismatch on WAL record LSN={rec.lsn} at byte offset {pos}"
+                )
+            yield rec

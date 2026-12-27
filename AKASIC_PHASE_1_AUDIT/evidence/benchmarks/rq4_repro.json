@@ -1,0 +1,24 @@
+[
+  {
+    "dataset_size_n": 500,
+    "decoupled_latency_ms": 4.836,
+    "decoupled_qps": 206.8,
+    "decoupled_ipc_bytes": 1197,
+    "unified_latency_ms": 5.708,
+    "unified_qps": 175.2,
+    "unified_ipc_bytes": 0,
+    "speedup_factor": 0.85,
+    "bytes_saved_per_query": 1197
+  },
+  {
+    "dataset_size_n": 1000,
+    "decoupled_latency_ms": 9.366,
+    "decoupled_qps": 106.8,
+    "decoupled_ipc_bytes": 2479,
+    "unified_latency_ms": 11.118,
+    "unified_qps": 89.9,
+    "unified_ipc_bytes": 0,
+    "speedup_factor": 0.84,
+    "bytes_saved_per_query": 2479
+  }
+]

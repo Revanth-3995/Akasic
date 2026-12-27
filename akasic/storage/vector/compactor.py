@@ -46,7 +46,12 @@ class VectorCompactor:
                 return True
         return False
 
-    def compact(self, lsm_tree: HNSWLSMTree, force: bool = False) -> CompactionJobRecord | None:
+    def compact(
+        self,
+        lsm_tree: HNSWLSMTree,
+        force: bool = False,
+        min_active_snapshot_ts: int | None = None,
+    ) -> CompactionJobRecord | None:
         """
         Execute compaction pass on LSM tree.
         Merges eligible segments, prunes tombstones, repairs graph topology,
@@ -79,24 +84,35 @@ class VectorCompactor:
         max_level = max(s.level for s in to_merge)
         max_lsn = max(s.flushed_lsn for s in to_merge)
 
-        # Collect surviving vectors
-        surviving_vectors: list[tuple[np.ndarray, int]] = []
+        # Collect surviving vectors (preserving versions still visible to active snapshots)
+        INF_TS = 0x7FFFFFFFFFFFFFFF
+        surviving_vectors: list[tuple[np.ndarray, int, int, int, int, int]] = []
         for seg in to_merge:
             for node_id in range(len(seg.index)):
-                if node_id not in seg.tombstones:
-                    v = seg.index.vectors[node_id]
-                    off = seg.index.node_to_offset[node_id]
-                    surviving_vectors.append((v, off))
+                if node_id in seg.tombstones or node_id in seg.index.tombstones:
+                    continue
+                begin_ts = seg.index.node_begin_ts[node_id]
+                end_ts = seg.index.node_end_ts[node_id]
+                owner_txn = seg.index.node_owner_txn[node_id]
+                t_txn = seg.index.node_tombstone_txn[node_id]
+                if end_ts != INF_TS and t_txn == 0:
+                    if min_active_snapshot_ts is None or min_active_snapshot_ts >= end_ts:
+                        continue
+                v = seg.index.vectors[node_id]
+                off = seg.index.node_to_offset[node_id]
+                surviving_vectors.append((v, off, begin_ts, end_ts, owner_txn, t_txn))
 
         # Build clean consolidated HNSW index
         new_index = HNSWIndex(
             dim=lsm_tree.dim,
             metric=lsm_tree.metric,
-            M=16,
-            ef_construction=100,
+            M=lsm_tree.M,
+            ef_construction=lsm_tree.ef_construction,
         )
-        for v, off in surviving_vectors:
-            new_index.insert(v, off)
+        for v, off, b_ts, e_ts, o_txn, t_txn in surviving_vectors:
+            nid = new_index.insert(v, off, commit_ts=b_ts, owner_txn_id=o_txn)
+            new_index.node_end_ts[nid] = e_ts
+            new_index.node_tombstone_txn[nid] = t_txn
 
         # Create new merged segment
         new_seg_id = lsm_tree._next_segment_id

@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph Interface["API & Studio Layer"]
+        WEB["FastAPI Web Dashboard (8 Tabs)"]
+        PYAPI["Python API (akasic.connect / session)"]
+        CLI["CLI (run.py demo / test / verify)"]
+    end
+    subgraph Query["Query & Optimization Layer"]
+        PARSE["Parser & Binder (validator.py)"]
+        V1["ALQP v1 (ECQO + AnalyticalCostModel + GBDT)"]
+        V2["ALQP v2 (AdaptiveProberV2 + ScaleAwareCostModel + CostSensitiveRouterV2)"]
+        EXEC["Execution Bridge (bridge.py)"]
+    end
+    subgraph Txn["Transaction & Durability Layer"]
+        MVCC["TxnManager + Snapshot Visibility + Commit Lock"]
+        WAL["WALManager (LSN, CRC32, Redo Recovery)"]
+    end
+    subgraph Storage["Multi-Model Storage Layer"]
+        REL["Columnar Relational Store + 8KB Buffer Pool (RAW numeric chunks)"]
+        GRAPH["CSRGraph + EdgeDeltaBuffer"]
+        VEC["HNSW-LSM Tree (MemTable + Immutable Segments + Tombstones)"]
+    end
+    WEB --> EXEC
+    PYAPI --> EXEC
+    CLI --> PYAPI
+    EXEC --> PARSE --> V1
+    PARSE --> V2
+    V1 --> EXEC
+    V2 --> EXEC
+    EXEC <--> MVCC
+    MVCC --> WAL
+    EXEC <--> REL
+    EXEC <--> GRAPH
+    EXEC <--> VEC

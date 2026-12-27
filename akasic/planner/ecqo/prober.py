@@ -70,6 +70,8 @@ class ECQOMicroProber:
         predicates: list[tuple[str, str, Any, Any | None]],
         n_samples: int | None = None,
         confidence_threshold: float = 0.20,
+        snapshot_ts: int = 0x7FFFFFFFFFFFFFFF,
+        reader_txn_id: int = 0,
     ) -> ProbeResult:
         """
         Execute ECQO micro-probe.
@@ -146,7 +148,7 @@ class ECQOMicroProber:
         for nid in sample_node_ids:
             if nid < len(target_index.node_to_offset):
                 off = target_index.node_to_offset[nid]
-                row = table_store.get_row_by_offset(off)
+                row = table_store.get_row_by_offset(off, snapshot_ts=snapshot_ts, reader_txn_id=reader_txn_id)
                 if row is not None:
                     # Check predicates
                     matches = True

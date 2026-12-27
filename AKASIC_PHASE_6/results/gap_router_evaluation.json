@@ -1,0 +1,54 @@
+{
+  "dataset_total_samples": 840,
+  "train_samples": 672,
+  "test_samples": 168,
+  "train_accuracy": 0.9925595238095238,
+  "test_accuracy": 0.9702380952380952,
+  "confusion_matrix_labels": [
+    "A",
+    "B",
+    "C"
+  ],
+  "confusion_matrix": [
+    [
+      49,
+      2,
+      0
+    ],
+    [
+      3,
+      69,
+      0
+    ],
+    [
+      0,
+      0,
+      45
+    ]
+  ],
+  "feature_importances": {
+    "sigma_l_hat": 0.4030653876196158,
+    "ci_width": 0.0,
+    "gls": 0.2677201567373096,
+    "sigma_g": 0.31874359494619814,
+    "num_pred_cols": 0.0,
+    "k": 0.0,
+    "target_recall": 0.0,
+    "graph_hops": 0.0,
+    "est_fanout": 0.0,
+    "l3_saturation": 0.010470860696876454,
+    "mem_bandwidth": 0.0,
+    "buffer_hit_rate": 0.0
+  },
+  "inference_latency_ms": {
+    "mean": 0.1166,
+    "p50": 0.0989,
+    "p95": 0.2035,
+    "p99": 0.4027
+  },
+  "model_complexity": {
+    "max_depth": 5,
+    "n_leaves": 16,
+    "total_nodes": 31
+  }
+}

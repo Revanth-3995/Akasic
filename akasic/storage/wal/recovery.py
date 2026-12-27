@@ -100,13 +100,18 @@ class RecoveryManager:
             elif rec.store_tag == "GRAPH":
                 rel_name = rec.payload.get("rel_table") or (table_def.name if table_def else None)
                 delta = graph_deltas.get(rel_name) if rel_name else None
-                if delta is not None and rec.op_type == "INSERT_EDGE":
-                    src = rec.payload.get("src", 0)
-                    dst = rec.payload.get("dst", 0)
-                    e_id = rec.payload.get("edge_id", 0)
-                    props = rec.payload.get("props", {})
-                    delta.insert_edge(e_id, src, dst, props=props, commit_ts=rec.commit_ts)
-                    replayed_count += 1
+                if delta is not None:
+                    if rec.op_type == "INSERT_EDGE":
+                        src = rec.payload.get("src", 0)
+                        dst = rec.payload.get("dst", 0)
+                        e_id = rec.payload.get("edge_id", 0)
+                        props = rec.payload.get("props", {})
+                        delta.insert_edge(e_id, src, dst, props=props, commit_ts=rec.commit_ts)
+                        replayed_count += 1
+                    elif rec.op_type == "DELETE_EDGE":
+                        e_id = rec.payload.get("edge_id", offset)
+                        if delta.tombstone_edge(e_id, tombstone_ts=rec.commit_ts):
+                            replayed_count += 1
             elif rec.store_tag == "VEC":
                 idx_name = rec.payload.get("index_name") or rec.payload.get("index")
                 tree = vector_trees.get(idx_name) if idx_name else None

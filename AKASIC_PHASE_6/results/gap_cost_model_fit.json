@@ -1,0 +1,18 @@
+{
+  "strategy_A_fit": {
+    "pearson_r": -0.1226,
+    "spearman_rho": 0.499,
+    "mape_pct": 62.52
+  },
+  "strategy_B_fit": {
+    "pearson_r": 0.3192,
+    "spearman_rho": 0.3777,
+    "mape_pct": 30.39
+  },
+  "strategy_C_fit": {
+    "pearson_r": -0.493,
+    "spearman_rho": -0.3808,
+    "mape_pct": 320.17
+  },
+  "samples_evaluated": 48
+}

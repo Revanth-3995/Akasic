@@ -1,0 +1,807 @@
+TOTAL_PAGES: 7
+
+=== PAGE 1 ===
+Akasic-Hybrid: Adaptive Query Planning for Filtered 
+Vector Search in a Multi-Model Database 
+Pratiba D 
+Dept. of Computer Science and 
+Engineering 
+R. V. College of Engineering 
+Bengaluru, India 
+pratibad@rvce.edu.in 
+Punith A M 
+Dept. of Computer Science and 
+Engineering 
+R. V. College of Engineering 
+Bengaluru, India 
+punitham.cs24@rvce.edu.in 
+Revanth Vishnu Reddy C B 
+Dept. of Computer Science and 
+Engineering 
+R. V. College of Engineering 
+Bengaluru, India 
+revanthvishnucb.cs24@rvce.edu.in 
+Revanasidda Bagali 
+Dept. of Computer Science and Engineering 
+R. V. College of Engineering 
+Bengaluru, India 
+revanasiddabagali.cs24@rvce.edu.in 
+Abstract—Retrieval workloads are becoming increasingly 
+complex as they combine multiple types of operations, including 
+semantic similarity, graph reachability and exact relational 
+predicates. When these operations run in separate systems, a 
+query may require data to be transferred back and forth between 
+systems, and each system’s optimizer sees only part of the query. 
+To address this issue, we developed Akasic-Hybrid, a single-node 
+database prototype that stores columnar relational data, a 
+compressed sparse row graph, and a hierarchical navigable small 
+world (HNSW) vector index in one entity-address space. We then 
+created an adaptive learned query planner that chooses among 
+pre-filtering, graph traversal with joins, and local vector 
+navigation, based upon a hardware-calibrated cost model, 
+bounded sampling of the vector neighborhood, and a small 
+decision tree. We evaluated the prototype using a synthetic smart-
+grid workload. On this workload, the planner reduced latency by 
+1.22 to 2.73 times relative to a fixed five-percent threshold in 
+twelve moderate-selectivity cases. However, across a 48-
+configuration grid, its mean regret was nearly identical to that of 
+the static policy, and simpler planner variants had lower median 
+regrets. In a separate streaming experiment, segment compaction 
+resulted in lower search latency, and recall-target tuning required 
+fewer distance evaluations than a fixed search setting. These 
+results come from a laptop-scale prototype and support the 
+selective, rather than unconditional, use of neighborhood probing. 
+Index Terms—filtered vector search, multi-model databases, 
+query optimization, approximate nearest neighbors, graph databases 
+I. INTRODUCTION 
+In general, retrieval-augmented generation (RAG) systems 
+use embeddings to determine passage similarity. However, in 
+reality many operational queries carry additional constraints. For 
+example, a safety workflow may need to locate battery incidents 
+that are semantically similar to the query, restrict the results to 
+vehicles with a low state of charge, and finally return only those 
+vehicles connected to an available charging station by a short 
+road path. Similarly, graph-based retrieval has been applied to 
+question answering over connected information [1]. Queries of 
+this kind require three forms of processing: vector ranking, 
+relational filtering, and graph traversal. 
+Many deployments divide these responsibilities among a 
+relational database, a graph engine, and a vector index. This 
+architecture is valid; however, a composite query must pass 
+identifiers or intermediate results between components, and each 
+component optimizes with limited knowledge of the others. 
+Consider a vector query with a relational predicate. The global 
+fraction of qualifying records does not necessarily describe how 
+those records are distributed around the query vector. Without 
+any idea if the qualifying records fall close to the query or farther 
+away, the application of any rigid approach to filtering either 
+before or after performing vector searches may result in 
+erroneous conclusions. 
+In order to further evaluate this decision, we developed 
+Akasic-Hybrid, a single-node prototype system which consists 
+of three data stores in the same instance (a column-based 
+relational store, a compressed sparse row (CSR) store for graphs, 
+and a hierarchical navigable small-world (HNSW) vector store 
+[2]. All of these have a shared set of entity identifiers under a 
+single execution context. The adaptive learned query planner 
+(ALQP) used in the prototype pairs an analytical cost model with 
+a decision tree router and a bounded neighborhood probe. The 
+planner chooses among three strategies: single instruction, 
+multiple data (SIMD) pre-filtering before evaluating distances; 
+factorized graph traversal with joins; and adaptive local vector 
+navigation. 
+We evaluate the performance of filtered vector search under 
+controlled synthetic selectivity and clustering patterns. Our 
+results indicate a distinct advantage for the adaptive learned 
+query planner in the narrow, moderate-selectivity range; 
+however, they also show no consistent improvement over the 
+entire workload. The contributions of this work include: 
+• We have developed a prototype that uses a common 64-
+bit entity identifier, shared buffer and logging 
+components to coordinate columnar, graph and vector 
+representations. 
+• We have created an execution planner that supplements 
+global selectivity with a limited number of samples from 
+the query’s local vector neighborhood (VN). 
+
+=== PAGE 2 ===
+• We present the results of our evaluation of planner 
+latency and regret across 48 different workload 
+configurations, covering both those in which probing is 
+beneficial and those in which probing does not provide 
+benefits. 
+• We report supporting measurements for vector-segment 
+compaction, recall-target tuning, zero-copy buffer 
+access, and a partial in-process comparison with a 
+decoupled baseline. 
+II. RELATED WORK 
+HNSW organizes vectors as a hierarchy of proximity graphs 
+to provide an approximate solution for finding similar vectors 
+[2]. Predicate-aware vector search extends approximate nearest-
+neighbor search to queries with structured constraints. An 
+example is ACORN, which modifies graph navigation so that 
+structured constraints can be applied during the vector search 
+itself [3]. Akasic-Hybrid addresses a different problem: how to 
+select among several execution paths when working within a 
+single-node multi-model environment. We make no claim that 
+Akasic-Hybrid performs better than predicate-aware indexes 
+such as ACORN, since we did not include them in our 
+experimental evaluations. 
+The planner falls under the umbrella of learned query 
+optimization, as represented by systems such as Neo [4]; 
+however, the planner uses a smaller decision tree over a fixed set 
+of measured execution strategies. The local sampling step in the 
+planner is designed to capture selectivity variation within the 
+proximity graph and is not intended to replace the general-
+purpose cardinality estimation of other systems. For multi-way 
+joins, Leapfrog Triejoin provides a worst-case optimal join 
+algorithm [5]. Our prototype includes a Python implementation 
+of Leapfrog Triejoin; however, when tested on relatively small 
+graphs, it showed no performance advantage over a simple 
+nested loop join. 
+The vector store uses a log-structured merge (LSM)-style 
+organization 
+with 
+in-memory 
+ingestion 
+and 
+segment 
+compaction, drawing on the tree structure introduced by O’Neil 
+et al. [6]. We use Akasic-Hybrid to investigate how compaction 
+can reduce read amplification in a small HNSW segment 
+workload. We do not intend this as a general statement about 
+LSM-backed vector indexes. 
+III. SYSTEM DESIGN 
+A. Storage and Entity Addressing 
+Akasic-Hybrid stores data in three co-located data structures. 
+Relational columns are stored in typed column buffers with null 
+bitmaps. To speed up scanning of the relational data, Akasic-
+Hybrid uses min-max zone maps (which contain the minimum 
+and maximum values for every block of 1,024 rows) to identify 
+blocks where there are no matching rows, thereby allowing the 
+system to skip scanning these blocks. Structural edges are stored 
+in forward and reverse CSR arrays, which enable traversal in 
+either direction. Vector embeddings are indexed in HNSW 
+segments, and a mutable in-memory buffer is used to store 
+recently added vector embeddings. 
+The three stores share a composite 64-bit entity identifier. 
+The top 16 bits of each identifier identify the type of table or 
+entity. The first 48 bits represent an offset for the given table. 
+Thus, execution operators do not need to consult another cross-
+store map to find a given record directly. This is a choice on how 
+to organize addresses and provides no guarantees on 
+transactional consistency between stores. 
+Vector execution subsystem is organized in a manner similar 
+to LSM trees [6]. Vectors are read from a memory buffer, 
+queries can scan those vectors. When memory buffer fills out, it 
+is transformed into immutable HNSW segment. During 
+compaction, multiple older segments are combined, and deleted 
+entries (tombstones) are discarded. In our experiments, we set 
+the HNSW degree to M = 16, and ef_construction to 100. Both 
+these graphs serve different purposes: the CSR graph tracks 
+domain connectivity relations for entities, and the HNSW graphs 
+tracks proximity in embedding space. 
+B. Buffer and Recovery 
+The buffer manager uses 8,192-byte frames with 512 frames 
+in the default pool, and employs a clock-sweep second-chance 
+replacement algorithm to decide which frame to evict from 
+memory. Additionally, operators can obtain NumPy views over 
+pinned frame data, avoiding the need to copy vector values into 
+temporary arrays. 
+The prototype records updates in a shared append-only 
+write-ahead log. When it performs commits or checkpoints, the 
+prototype flushes the log. To recover from failures, the prototype 
+reads the log, identifies all of the committed transactions, and 
+then replays the records of those transactions into its in-memory 
+stores. This recovery process involves two phases: analysis and 
+redo. It is neither a distributed transaction protocol nor a full 
+ARIES implementation. Keep those limits in mind when judging 
+our prototype’s consistency and durability. 
+C. Query Execution 
+Queries submitted Our execution interface allows queries to 
+combine relational filters, graph patterns, vector-based 
+similarity searches, and an optional recall target. Many typical 
+workloads require identifying the nearest incident reports that 
+meet some level of severity or temperature, or ranking 
+reachable charging stations by their similarity to the current 
+state of a vehicle. In an emergency rerouting situation, the query 
+first identifies EVs with a low state of charge (SoC). It then 
+traces the route through road segments 1 to 3, removes charging 
+stations that are overloaded or inaccessible, and finally ranks 
+the remaining stations based on how closely their location 
+embeddings match the location associated with the event.The 
+execution engine applies each column predicate, traverses the 
+domain graph and ranks each candidate vector within a single 
+process. This example illustrates why the design exists; it is not 
+a cross-system performance measurement. 
+Fig. 1 shows an example of a query submitted through the 
+prototype’s user interface (console). The query includes a 
+relational battery filter, a bounded graph-reachability pattern, a 
+vector ranking, and a recall target. The interface displays a local-
+probe budget of 0.3 ms, whereas the benchmark reported in this 
+paper was performed with a local probe budget of 1 ms. 
+
+=== PAGE 3 ===
+Therefore, the screenshot illustrates the user interface and does 
+not represent the benchmark configuration. 
+ 
+Fig. 1. Prototype console showing the hybrid query request. The displayed 
+probe budget is a user interface setting that differs from the benchmark setting. 
+The prototype also provides a visual depiction of the electric 
+vehicle (EV) road graph. Fig. 2 shows a route highlighted by the 
+dashboard, with a reported length of 1,905.93 m from Node 1 to 
+Node 9 and then to Node 10. This view illustrates the graph 
+component and does not represent any of the planner timing 
+measurements. 
+ 
+Fig. 2. Dashboard showing the EV road network with the selected route 
+highlighted. 
+IV. ADAPTIVE QUERY PLANNING 
+A. Query Model 
+Each retrieval request is represented as Q = (q, P, ΦG, k, r∗), 
+where q is the query embedding, P is a relational predicate, ΦG 
+is a graph constraint, k is the requested count, and r∗ is an 
+optional recall target. The eligible set is 
+𝐶(𝑄) = {𝑒∈𝐸: 𝑃(𝑒) ∧Φ𝐺(𝑒)}. 
+(1) 
+where E is the set of entities, and P(e) and ΦG(e) indicate 
+whether entity e satisfies the relational predicate and the graph 
+constraint, respectively. The desired result is the top-k entities in 
+C(Q), ranked by the similarity between q and each entity’s 
+embedding. The relational and graph conditions define 
+eligibility, while the approximate search is used to rank the 
+eligible vector records. The planner’s task is to choose an 
+execution strategy that satisfies the request while limiting end-
+to-end latency. 
+B. Selectivity and Strategy Choice 
+Let N be the number of entities in E and P(e) denote a 
+relational predicate. Its global selectivity is 
+σ𝑔=
+|{𝑒∈𝐸: 𝑃(𝑒)}|
+𝑁
+. 
+(2) 
+A global statistic does not reveal how predicate matches are 
+distributed around a particular query vector. Therefore, ALQP 
+estimates a local match rate by sampling m nodes reached from 
+the vector search neighborhood: 
+σ̂ℓ= 1
+𝑚∑𝟏[𝑃(𝑣𝑖)]
+𝑚
+𝑖=1
+. 
+(3) 
+where vi is the ith sampled node and 1[·] is the indicator 
+function. The planner also uses a graph-local selectivity (GLS) 
+feature that summarizes the relationship between the global and 
+neighborhood-level predicate density. In the prototype, GLS 
+serves as a routing feature; however, the evaluation does not 
+establish it as a general statistical estimator. 
+ALQP supports from three execution strategies: 
+1) Pre-filtering (A) - It first evaluates relational predicates and 
+only compute vector distances for matching rows. This is 
+effective when very few candidates survive filtering. 
+2) Traversal join (B)- It combines graph walks with 
+evaluating relational predicate when exploring the 
+candidates. Here the speed depends on the graph 
+neighborhood matching the vector neighborhood to a large 
+degree. 
+3) Adaptive navigation (C) continues local vector-graph 
+exploration with predicate-aware checks, and applies 
+additional navigation when the neighborhood appears 
+sparse. 
+C. Cost Model and Micro-Probe 
+The cost model represents operator work in distance-
+computation equivalents (DCE), using one 64-dimensional 
+vector distance as the reference unit. In our implementation, a 
+column scan is assigned an approximate relative cost of 0.005 
+DCE and a predicate evaluation 0.015 DCE. This provides a 
+single scale for comparing plans; however, the model does not 
+account for all cache, memory, or graph-connectivity effects. 
+The Empirical Cardinality Query Optimization (ECQO) 
+probe uses a default sample of 32 nearby nodes and completes 
+the sampling process within a one-millisecond time limit.. It 
+measures the local predicate density and the GLS feature before 
+deciding which of the three strategies should be used to process 
+the query. The average time taken by the probe was recorded as 
+0.260 ms. We trained the decision tree across 840 execution 
+configurations, 
+reaching 
+97.02% 
+held-out 
+classification 
+accuracy. This accuracy reflects only the ability to predict the 
+correct strategy label for the generated configuration set; it is not 
+a guarantee of improved end-to-end performance. 
+Algorithm 1 shows the planner execution flow. It estimates 
+global selectivity, samples from a bounded vector neighborhood, 
+chooses a strategy, applies relational and graph filters, and ranks 
+the top k matching candidates. If the probing phase takes too 
+
+=== PAGE 4 ===
+long, the planner stops sampling and resorts to pre-filtering 
+(Strategy A). 
+ALGORITHM 1 
+PLANNER STRATEGY SELECTION 
+Require: Query Q, HNSW entry point, probe budget τ 
+1: Estimate the global selectivity σg from column summaries (2) 
+2: Sample up to m = 32 nearby vector nodes ,subject to time budget τ 
+3: if the probe exceeds τ then 
+4:  Select pre-filtering (Strategy A) 
+5: else 
+6:  Determine local density and GLS features (3) 
+7:  Compare the estimated costs of each strategy using DCE make a 
+selection based on the decision tree 
+8: end if 
+9: Execute the selected strategy and enforce P and ΦG 
+10: return Top-k candidates 
+ 
+We define planner regret as the ratio of the total time of the 
+chosen plan, including planning overhead, to the best measured 
+strategy time for the same configuration: 
+𝑅=
+𝑇𝑠chosen + 𝑇plan
+min
+𝑠∈{𝐴,𝐵,𝐶} 𝑇𝑠
+. 
+(4) 
+where Ts is the measured execution time of strategy s, schosen 
+is the strategy selected by the planner, and Tplan is the planning 
+overhead of the planner. The empirical oracle in this definition 
+is available only during the evaluation and is not assumed to 
+exist at the query time. 
+D. Recall Targeting 
+The query interface lets a caller specify a target recall r∗. The 
+prototype then maps this target to an HNSW search effort and 
+compares the achieved recall with the result of an exact brute-
+force ranking. The mechanism is calibrated to the workload and 
+offers no formal recall guarantee. For the synthetic workload 
+reported in our study, the selected search effort was conservative 
+at lower targets: achieved recall was greater than requested, yet 
+fewer distance computations were used than with the fixed ef = 
+50 baseline. 
+V. EXPERIMENTAL EVALUATION 
+A. Setup 
+The evaluation uses a synthetic smart grid and electric 
+vehicle workload with 23 relations modeled on Bengaluru. This 
+includes vehicle, charging station, road segment, maintenance 
+report, and telemetry entities. The generator provides tiny, 
+medium, and large presets, with up to 50,000 entities (Table I). 
+Our In our planner evaluation, we tested different global 
+selectivity values (0.01, 0.05, 0.20, and 0.60) along with 
+varying levels of local clustering, resulting in 48 configurations. 
+The vectors have 64 dimensions, and cosine distance is used to 
+measure similarity. Each query retrieves the top k = 10 nearest 
+neighbors. 
+ 
+TABLE I 
+SYNTHETIC WORKLOAD PRESETS 
+Preset 
+Entities 
+Role 
+Tiny 
+1,200 
+Grid search and regression tests 
+Medium 
+10,000 
+Standard benchmark 
+Large 
+50,000 
+Scale-up checks 
+ 
+Our evaluation process was based on five questions. 
+Specifically, the following were considered in this study: first, is 
+it possible to overcome the fixed selectivity threshold in the 
+ALQP framework close to the decision boundary? Second, what 
+is the impact of probe samples size on the selectivity error and 
+overhead? Third, what changes in the search latency and the 
+recall can be observed because of the segment compaction 
+approach? Fourth, how does the proposed single-process 
+implementation differ from the simulated decoupled scenario? 
+Fifth, is it possible to decrease the distance evaluation workload 
+through using the recall-target tune compared to the fixed search 
+effort? Table II provides information about main configuration 
+parameters of the frameworks evaluated in this paper. 
+TABLE II 
+PRINCIPAL BENCHMARK PARAMETERS 
+Parameter 
+Evaluation setting 
+Embedding dimension and metric 
+64; cosine 
+HNSW degree and construction 
+effort 
+M = 16; ef_construction = 100 
+Fixed search effort and result 
+count 
+ef = 50; k = 10 
+Global selectivity sweep 
+0.01, 0.05, 0.20, 0.60 
+Probe size and sweep 
+m = 32; 8, 16, 32, 64 
+Probe time budget 
+1.0 ms 
+Recall targets 
+0.70, 0.85, 0.90, 0.95, 0.98 
+All experiments were carried out on a Windows 11 laptop 
+with a 12th-generation Intel Core processor, featuring 10 
+physical cores, 12 logical threads, and 15.73 GB of RAM. The 
+experiments used CPython 3.12.6, NumPy 2.0.2, and Numba 
+0.68.1. Query execution times were measured using a 
+monotonic, high-resolution clock. 
+Median latency is labeled “p50”, and 95th-percentile latency 
+is labeled “p95”. Recall was computed against an exact search. 
+These are prototype measurements on synthetic data; therefore, 
+they should not be compared directly with production vector or 
+graph database deployments. 
+B. Planner Performance in the Moderate-Selectivity Regime 
+At a global selectivity σg = 0.05, the static policy routes 
+queries to traversal-join (Strategy B), while ALQP selects pre-
+filtering (Strategy A) in all 12 reported configurations at this 
+selectivity. The measured latency and the regret defined in (4) 
+are summarized in Table III. Including planning time, ALQP 
+had a mean latency of 3.93 ms compared with 8.87 ms for the 
+static policy, a 2.26× speedup. 
+
+=== PAGE 5 ===
+TABLE III 
+RESULTS FOR THE TWELVE CONFIGURATIONS AT σG = 0.05 
+Planner 
+Mean 
+(ms) 
+Mean 
+regret 
+Median 
+regret 
+Speedup 
+Static 5% rule 
+8.87 
+3.05× 
+3.17× 
+1.00× 
+Full ALQP 
+3.93 
+1.34× 
+1.33× 
+2.26× 
+ 
+Table IV compares the results of this boundary-specific 
+measurement with those for the entire grid. Over all 48 
+configurations, the median regret of Full ALQP is lower than 
+that of the static policy; however, its mean regret is 
+approximately equal to that of the static policy. The cost-model-
+only and no-probing variants of ALQP both have lower median 
+regrets than Full ALQP. This is due in part to the fixed 0.260 ms 
+cost of each probe: on relatively simple queries, sampling 
+consumes time without changing which plan is chosen. These 
+measurements therefore support probing when a decision must 
+be made near a strategy boundary, rather than on every query. 
+TABLE IV 
+PLANNER REGRET ACROSS THE EVALUATION GRID 
+Planner 
+Median regret 
+Mean regret 
+Full ALQP 
+1.34× 
+3.68× 
+No probing 
+1.16× 
+3.12× 
+Cost model only 
+1.10× 
+3.06× 
+Static 5% rule 
+1.79× 
+3.78× 
+ 
+Fig. 3 plots the full-grid regret summarized in Table IV, 
+along with the p95 regret. Two points stand out: first, full ALQP 
+has a lower median regret than the static rule; second, the simpler 
+variants (no-probe and cost-model-only) have lower median 
+regret still. 
+C. Probe Accuracy and Overhead 
+We quantify the selectivity-estimation error with the 
+symmetric q-error, where ε = 10−4 guards against division by 
+zero: 
+q-error = max (max(σ̂ℓ, ε)
+max(σℓ
+∗, ε)
+, max(σℓ
+∗, ε)
+max(σ̂ℓ, ε)). 
+(5) 
+Here, σ̂ℓ is the local selectivity estimated from (3) and σℓ
+∗ is 
+the true local selectivity. Table V shows the results for different 
+sample sizes.  
+ 
+Fig. 3. Planner regret over the 48-cell grid. Full ALQP cuts median regret 
+compared with static thresholding, though simpler variants achieve lower 
+medians. 
+TABLE V 
+ECQO SAMPLE-SIZE MEASUREMENTS 
+m 
+Mean q-error 
+Median q-error Probe (ms) 
+Overhead 
+8 
+705.97 
+2.95 
+0.173 
+2.54% 
+16 
+158.54 
+2.97 
+0.183 
+2.74% 
+32 
+3.02 
+2.29 
+0.260 
+3.76% 
+64 
+83.32 
+1.42 
+0.306 
+4.38% 
+ 
+With m = 32, probing averages 0.260 ms, which accounts for 
+3.76% of the 6.621 ms mean query time. Mean errors spike 
+sharply at m = 8, 16, and 64 whenever true local selectivity hits 
+zero, making the median a much steadier summary than the 
+mean. Increasing the sample size to m = 64 reduces the median 
+q-error to 1.42, but also increases the average probe time. This 
+shows that the choice of sample size depends on the query's cost 
+requirements, as no single setting works best in every case. 
+D. Vector Compaction and Recall 
+We streamed the data into the HNSW-LSM store in batches 
+until there were 8 segments and 375 tombstones in the system. 
+Compaction merged all the segments and removed 370 
+tombstones. Thus, after compaction, only 1,375 active vectors 
+were left. Table VI gives the number of searches before and after 
+compaction. 
+TABLE VI 
+HNSW-LSM COMPACTION MEASUREMENTS 
+Stage Segments Tombstones 
+p50 (ms) 
+p95 (ms) 
+Recall@10 
+Before 
+8 
+375 
+10.837 
+12.341 
+1.000 
+After 
+1 
+5 
+5.309 
+5.993 
+0.995 
+ 
+Search latency median dropped by 51.0%, and p95 latency 
+dropped by 51.4%. Compaction alone took about 6.09 seconds. 
+It is important to compare the time it took to finish this small 
+compaction with the performance gains we saw for read 
+latencies in this particular instance. 
+All five configurations for recall targets appear in Table VII. 
+Comparing these to a standard ef = 50 average of 1,451.7 
+distance computations, the recall target of 0.70 required only 
+557.8 distance evaluations, an improvement of 61.6%, and 
+achieved 0.944 recall. At 0.95, 817.8 distance computations 
+were required (a 43.7% improvement) and achieved 0.984 recall. 
+Each calibrated configuration met or exceeded its recall target. 
+Notably, there was some extra recall even when lower targets 
+were set indicating we calibrated at a conservative level. 
+TABLE VII 
+RECALL-TARGET CALIBRATION RESULTS 
+Target r∗ 
+ef 
+Distance 
+evaluations 
+Recall@10 
+Latency (ms) 
+0.70 
+23 
+557.8 
+0.944 
+1.777 
+0.85 
+30 
+660.2 
+0.968 
+2.216 
+0.90 
+35 
+730.1 
+0.972 
+2.619 
+0.95 
+42 
+817.8 
+0.984 
+2.795 
+0.98 
+53 
+940.7 
+0.996 
+3.460 
+ 
+Fig. 4 shows the reduction in distance evaluations compared 
+with the fixed ef = 50 baseline. These are empirical results and 
+do not guarantee recall. 
+
+=== PAGE 6 ===
+E. Buffer Copying Microbenchmark 
+In order to isolate buffer-access cost, we run a 15,000 access 
+zero-copy microbenchmark. Direct NumPy views over pinned 
+frames completed all of the 15,000 accesses in just 86.00 ms. By 
+contrast, if each of those accesses was copied to a new array in 
+memory, the total time for the same number of accesses 
+increased to 91.65 ms, which represents a 1.07× advantage to 
+using NumPy views directly. 
+ 
+Fig. 4. Reduction in distance evaluations achieved through recall-target tuning 
+compared with the fixed ef = 50 baseline. 
+F. Unified and Decoupled Execution 
+In our study, we compared architectures using an in-process 
+SQLite baseline that simulates candidate ID serialization 
+without using separate database services. See Table VIII shows 
+the execution times for all four different dataset sizes.  
+TABLE VIII 
+UNIFIED PROTOTYPE AND LOCAL DECOUPLED-SIMULATION LATENCY 
+N 
+SQLite sim. 
+(ms) 
+Unified (ms) 
+Speedup 
+Bytes 
+500 
+5.069 
+5.769 
+0.88× 
+1,197 
+1,000 
+9.242 
+10.615 
+0.87× 
+2,479 
+2,000 
+17.131 
+20.397 
+0.84× 
+5,040 
+3,000 
+26.807 
+25.497 
+1.05× 
+7,631 
+ 
+At N = 3,000, the prototype saved 7,631 serialized bytes per 
+query and ran 1.05 times faster. However, it was slower on the 
+three smaller datasets. This suggests that, at smaller scales, the 
+overhead of coordinating the prototype is greater than the cost of 
+transferring data. These results alone are not enough to claim an 
+advantage over a real distributed system. 
+G. Composite Safety-Query Breakdown 
+We also report a six-stage predictive-safety query over the 
+synthetic fleet workload, measured across ten executions. 
+Table IX presents the mean time attributed to each stage. 
+Most of the processing time comes from handling the 
+temporal telemetry window and performing the semantic vector 
+search. The average end-to-end time was 0.735 ms, with a p50 
+of 0.695 ms and a p95 of 0.953 ms. These results show how 
+processing time is divided across the prototype's stages in a small 
+synthetic test. However, they do not guarantee real-time 
+performance in actual grid control operations. 
+TABLE IX 
+PREDICTIVE-SAFETY QUERY STAGE BREAKDOWN 
+Stage 
+Mean (ms) 
+Share 
+Vehicle lookup 
+0.001 
+0.1% 
+Graph traversal 
+0.057 
+7.8% 
+Relational and spatial filters 
+0.069 
+9.4% 
+Temporal telemetry window 
+0.390 
+53.1% 
+Semantic vector search 
+0.189 
+25.7% 
+Snapshot-isolated ranking 
+0.022 
+3.0% 
+Total 
+0.735 
+100% 
+ 
+Fig. 5 shows the result table from the prototype console. All 
+five candidate stations are marked as AVAILABLE, with a rank 
+score displayed for each. This cropped view shows only the 
+output format, while the comparison cards around it are not part 
+of the experiment. 
+VI. DISCUSSION AND LIMITATIONS 
+Our 
+testing 
+leads 
+to 
+one 
+actionable 
+conclusion: 
+neighborhood-level probing corrects poor static plan decisions 
+only when global selectivity is close to the decision threshold, 
+and does not help if global statistics select the correct plan. In 
+practice, any planner implementation needs to enable probing 
+with low cost signals and stop the probing if the predicted benefit 
+drops under the observed probing cost. We have not yet 
+implemented and validated the corresponding gate in our 
+planner implementation. 
+ 
+Fig. 5. Cropped view of the prototype console showing five ranked stations 
+along with their availability status. 
+There are four constraints that prevent us from drawing the 
+conclusions that we are about to state regarding these sets of 
+runs. First, the synthetic workloads used by our experiments 
+include no more than 50,000 entities and thus do not indicate 
+anything about the behavior of real vehicles telemetry datasets 
+or large embeddings and disk-based datasets. Second, we use the 
+unifying-execution baseline, not PostgreSQL, Neo4j, Milvus or 
+a distribution cluster. Third, the timings that we measured come 
+from a laptop-class CPU running a Python version of the 
+
+=== PAGE 7 ===
+algorithm that uses Numba-compiled distance functions. 
+Finally, the low-regret results mainly fall under the condition σg 
+= 0.05. Overall, the mean regret matches that of a static 
+thresholding while the simpler variants of the planner 
+outperformed the ALQP plan on the median regret level. 
+We also implemented Leapfrog Triejoin in the prototype. 
+However, on smaller graphs, it was about 20 times slower than 
+a simple nested loop in Python. That slowdown reflects our 
+Python code rather than worst-case-optimal joins in general [5]. 
+Next steps include testing larger real-world graphs, compiling 
+join kernels, validating a probe-gating rule, and running 
+systematic crash-recovery tests. 
+VII. CONCLUSION 
+We introduced Akasic-Hybrid, a single-node prototype 
+capable of handling queries consisting of relational predicates, 
+graph structures, and vector similarity queries. It has an adaptive 
+learned query planner capable of choosing between three 
+different execution strategies, using cost modeling, local 
+neighborhood sampling, and a decision tree. In our synthetic 
+benchmark experiments, we found that ALQP reduced the 
+latency of queries over a fixed threshold in the case of twelve 
+mid-range selections, yet no overall benefit in terms of the mean 
+regret could be seen. The tests of compaction and recall targeting 
+indicated potential gains in terms of savings associated with the 
+combination of fragmented segments and search tuning, but also 
+revealed some drawbacks associated with the overhead of 
+maintaining compaction and the conservative nature of recall 
+calibration. Overall, it can be safely said that neighborhood 
+probing provides help in the presence of ambiguous decisions 
+about a particular query plan, but its fixed overhead means there 
+is still scope in terms of selective gatekeeping. 
+REFERENCES 
+[1] D. Edge et al., “From local to global: a graph RAG approach to query-
+focused summarization,” Apr. 2024, arXiv:2404.16130. 
+[2] Y. A. Malkov and D. A. Yashunin, “Efficient and robust approximate 
+nearest neighbor search using hierarchical navigable small world graphs,” 
+IEEE Trans. Pattern Anal. Mach. Intell., vol. 42, no. 4, pp. 824–836, Apr. 
+2020, doi: 10.1109/TPAMI.2018.2889473. 
+[3] L. Patel, P. Kraft, C. Guestrin, and M. Zaharia, “ACORN: performant and 
+predicate-agnostic search over vector embeddings and structured data,” 
+Proc. ACM Manag. Data, vol. 2, no. 3, Art. no. 120, pp. 1–27, 2024, doi: 
+10.1145/3654923. 
+[4] R. Marcus et al., “Neo: a learned query optimizer,” Proc. VLDB Endow., 
+vol. 12, no. 11, pp. 1705–1718, 2019, doi: 10.14778/3342263.3342644. 
+[5] T. L. Veldhuizen, “Leapfrog triejoin: a simple, worst-case optimal join 
+algorithm,” in Proc. 17th Int. Conf. Database Theory (ICDT), Athens, 
+Greece, Mar. 2014, pp. 96–106, doi: 10.5441/002/icdt.2014.13. 
+[6] P. E. O’Neil, E. Cheng, D. Gawlick, and E. J. O’Neil, “The log-structured 
+merge-tree (LSM-tree),” Acta Inform., vol. 33, no. 4, pp. 351–385, 1996, 
+doi: 10.1007/s002360050048. 

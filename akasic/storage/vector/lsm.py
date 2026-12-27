@@ -34,21 +34,48 @@ class VectorSegment:
     def tombstone_count(self) -> int:
         return len(self.tombstones)
 
-    def mark_tombstone(self, entity_offset: int) -> bool:
+    def mark_tombstone(
+        self,
+        entity_offset: int,
+        tombstone_ts: int = 0,
+        tombstone_txn_id: int = 0,
+    ) -> bool:
         """Mark an entity offset as tombstoned if present in this segment."""
+        if tombstone_txn_id != 0 or tombstone_ts != 0:
+            return self.index.mark_tombstone(
+                entity_offset,
+                tombstone_ts=tombstone_ts,
+                tombstone_txn_id=tombstone_txn_id,
+            )
+        node_ids = self.index.offset_to_nodes.get(entity_offset)
+        if node_ids:
+            for nid in node_ids:
+                self.tombstones.add(nid)
+                self.index.tombstones.add(nid)
+            return True
         if entity_offset in self.index.offset_to_node:
             node_id = self.index.offset_to_node[entity_offset]
             self.tombstones.add(node_id)
+            self.index.tombstones.add(node_id)
             return True
         return False
 
 
 class VectorMemTable:
-    def __init__(self, dim: int, metric: str = "cosine", max_size: int = 500):
+    def __init__(
+        self,
+        dim: int,
+        metric: str = "cosine",
+        max_size: int = 500,
+        M: int = 16,
+        ef_construction: int = 100,
+    ):
         self.dim = dim
         self.metric = metric
         self.max_size = max_size
-        self.index = HNSWIndex(dim=dim, metric=metric, M=16, ef_construction=100)
+        self.M = M
+        self.ef_construction = ef_construction
+        self.index = HNSWIndex(dim=dim, metric=metric, M=M, ef_construction=ef_construction)
         self.tombstones: set[int] = set()
 
     def __len__(self) -> int:
@@ -57,13 +84,42 @@ class VectorMemTable:
     def is_full(self) -> bool:
         return len(self.index) >= self.max_size
 
-    def insert(self, vector: np.ndarray, entity_offset: int) -> int:
-        return self.index.insert(vector, entity_offset)
+    def insert(
+        self,
+        vector: np.ndarray,
+        entity_offset: int,
+        commit_ts: int = 0,
+        owner_txn_id: int = 0,
+    ) -> int:
+        return self.index.insert(
+            vector,
+            entity_offset,
+            commit_ts=commit_ts,
+            owner_txn_id=owner_txn_id,
+        )
 
-    def mark_tombstone(self, entity_offset: int) -> bool:
+    def mark_tombstone(
+        self,
+        entity_offset: int,
+        tombstone_ts: int = 0,
+        tombstone_txn_id: int = 0,
+    ) -> bool:
+        if tombstone_txn_id != 0 or tombstone_ts != 0:
+            return self.index.mark_tombstone(
+                entity_offset,
+                tombstone_ts=tombstone_ts,
+                tombstone_txn_id=tombstone_txn_id,
+            )
+        node_ids = self.index.offset_to_nodes.get(entity_offset)
+        if node_ids:
+            for nid in node_ids:
+                self.tombstones.add(nid)
+                self.index.tombstones.add(nid)
+            return True
         if entity_offset in self.index.offset_to_node:
             node_id = self.index.offset_to_node[entity_offset]
             self.tombstones.add(node_id)
+            self.index.tombstones.add(node_id)
             return True
         return False
 
@@ -75,30 +131,75 @@ class HNSWLSMTree:
         metric: str = "cosine",
         memtable_max_size: int = 500,
         growth_factor: int = 4,
+        M: int = 16,
+        ef_construction: int = 100,
     ):
         self.dim = dim
         self.metric = metric
         self.memtable_max_size = memtable_max_size
         self.growth_factor = growth_factor
+        self.M = M
+        self.ef_construction = ef_construction
 
-        self.memtable = VectorMemTable(dim=dim, metric=metric, max_size=memtable_max_size)
+        self.memtable = VectorMemTable(
+            dim=dim,
+            metric=metric,
+            max_size=memtable_max_size,
+            M=M,
+            ef_construction=ef_construction,
+        )
         self.segments: list[VectorSegment] = []  # active immutable segments
         self._next_segment_id: int = 1
 
-    def insert(self, vector: np.ndarray, entity_offset: int, lsn: int = 0) -> int:
+    def insert(
+        self,
+        vector: np.ndarray,
+        entity_offset: int,
+        lsn: int = 0,
+        commit_ts: int = 0,
+        owner_txn_id: int = 0,
+    ) -> int:
         """Insert vector into MemTable. If full, flushes to Level 1 segment."""
-        node_id = self.memtable.insert(vector, entity_offset)
+        node_id = self.memtable.insert(
+            vector,
+            entity_offset,
+            commit_ts=commit_ts,
+            owner_txn_id=owner_txn_id,
+        )
         if self.memtable.is_full():
             self.flush_memtable(flushed_lsn=lsn)
         return node_id
 
-    def delete(self, entity_offset: int) -> bool:
+    def delete(
+        self,
+        entity_offset: int,
+        tombstone_ts: int = 0,
+        tombstone_txn_id: int = 0,
+    ) -> bool:
         """Tombstone entity offset in MemTable and/or existing segments."""
-        found = self.memtable.mark_tombstone(entity_offset)
+        found = self.memtable.mark_tombstone(
+            entity_offset,
+            tombstone_ts=tombstone_ts,
+            tombstone_txn_id=tombstone_txn_id,
+        )
         for seg in self.segments:
-            if seg.mark_tombstone(entity_offset):
+            if seg.mark_tombstone(
+                entity_offset,
+                tombstone_ts=tombstone_ts,
+                tombstone_txn_id=tombstone_txn_id,
+            ):
                 found = True
         return found
+
+    def publish_txn(self, txn_id: int, commit_ts: int) -> None:
+        self.memtable.index.publish_txn(txn_id, commit_ts)
+        for seg in self.segments:
+            seg.index.publish_txn(txn_id, commit_ts)
+
+    def abort_txn(self, txn_id: int) -> None:
+        self.memtable.index.abort_txn(txn_id)
+        for seg in self.segments:
+            seg.index.abort_txn(txn_id)
 
     def flush_memtable(self, flushed_lsn: int = 0) -> VectorSegment | None:
         """Freeze current MemTable and flush as immutable Level 1 segment."""
@@ -112,12 +213,18 @@ class HNSWLSMTree:
             segment_id=seg_id,
             level=1,
             index=self.memtable.index,
-            tombstones=set(self.memtable.tombstones),
+            tombstones=set(self.memtable.tombstones) | self.memtable.index.tombstones,
             flushed_lsn=flushed_lsn,
         )
         self.segments.append(seg)
         # Create fresh MemTable
-        self.memtable = VectorMemTable(dim=self.dim, metric=self.metric, max_size=self.memtable_max_size)
+        self.memtable = VectorMemTable(
+            dim=self.dim,
+            metric=self.metric,
+            max_size=self.memtable_max_size,
+            M=self.M,
+            ef_construction=self.ef_construction,
+        )
         return seg
 
     def search(
@@ -127,6 +234,10 @@ class HNSWLSMTree:
         ef_search: int = 50,
         valid_offsets: set[int] | None = None,
         strategy: str = "standard",
+        recall_predictor: Any | None = None,
+        target_recall: float | None = None,
+        snapshot_ts: int = 0x7FFFFFFFFFFFFFFF,
+        reader_txn_id: int = 0,
     ) -> list[tuple[float, int]]:
         """
         Multi-segment search: query MemTable + all active segments and merge top-k.
@@ -143,6 +254,10 @@ class HNSWLSMTree:
                 valid_offsets=valid_offsets,
                 tombstones=self.memtable.tombstones,
                 strategy=strategy,
+                recall_predictor=recall_predictor,
+                target_recall=target_recall,
+                snapshot_ts=snapshot_ts,
+                reader_txn_id=reader_txn_id,
             )
             all_results.extend(mem_res)
 
@@ -155,6 +270,10 @@ class HNSWLSMTree:
                 valid_offsets=valid_offsets,
                 tombstones=seg.tombstones,
                 strategy=strategy,
+                recall_predictor=recall_predictor,
+                target_recall=target_recall,
+                snapshot_ts=snapshot_ts,
+                reader_txn_id=reader_txn_id,
             )
             all_results.extend(seg_res)
 

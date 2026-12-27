@@ -1,0 +1,31 @@
+{
+  "zero_copy": {
+    "iterations": 5000,
+    "vector_dim": 64,
+    "bytes_processed_mb": 1.22,
+    "zero_copy_latency_ms": 57.77,
+    "copy_mode_latency_ms": 67.97,
+    "zero_copy_throughput_gbps": 0.02,
+    "copy_mode_throughput_gbps": 0.02,
+    "copy_overhead_pct": 17.7,
+    "speedup_factor": 1.18
+  },
+  "wco_triangles": [
+    {
+      "num_vertices": 40,
+      "num_edges": 204,
+      "triangles_found": 137,
+      "wco_latency_ms": 11.79,
+      "naive_latency_ms": 0.38,
+      "speedup_factor": 0.03
+    },
+    {
+      "num_vertices": 80,
+      "num_edges": 781,
+      "triangles_found": 869,
+      "wco_latency_ms": 85.084,
+      "naive_latency_ms": 2.75,
+      "speedup_factor": 0.03
+    }
+  ]
+}

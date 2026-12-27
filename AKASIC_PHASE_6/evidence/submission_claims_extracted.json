@@ -1,0 +1,407 @@
+{
+  "srs": {
+    "fr_count": 27,
+    "frs": [
+      {
+        "table": 4,
+        "id": "FR1",
+        "cells": [
+          "FR1",
+          "Entity Registration",
+          "Register every item, resource and graph node in the entities table, which issues one entity ID shared by the relational, graph and vector stores and referenced by embeddings and wal_records.",
+          "P1 \u00b7 entities"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR2",
+        "cells": [
+          "FR2",
+          "Streaming Ingestion",
+          "Accept streaming readings, text records and events from the data sources.",
+          "P1 \u00b7 readings, text_records, events"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR3",
+        "cells": [
+          "FR3",
+          "Batch Ingestion",
+          "Load graph nodes and edges, resources, collections and datasets in batch.",
+          "P1 \u00b7 graph_nodes, graph_edges, resources"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR4",
+        "cells": [
+          "FR4",
+          "Write-Ahead Logging",
+          "Append every write to the WAL (lsn, operation type, entity) and insert it into the MemTable before it is acknowledged.",
+          "P1 \u00b7 wal_records"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR5",
+        "cells": [
+          "FR5",
+          "Transactional Commit",
+          "Commit a write that spans the relational, graph and vector stores (entity, embedding and WAL record) atomically in one transaction and return a commit acknowledgement to the client.",
+          "P1 \u2192 E1"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR6",
+        "cells": [
+          "FR6",
+          "Entity Deletion",
+          "Mark a deleted entity as tombstoned and log the delete in the WAL; tombstoned entities are excluded from query results.",
+          "P1 \u00b7 entities, wal_records"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR7",
+        "cells": [
+          "FR7",
+          "MemTable Flush",
+          "Watch MemTable size and WAL position and flush the MemTable into an immutable columnar, CSR and HNSW segment recorded with its level and state.",
+          "P2.1\u2013P2.2 \u00b7 lsm_segments"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR8",
+        "cells": [
+          "FR8",
+          "Background Compaction",
+          "Select segments to merge by level, state and tombstone count, merge them and prune tombstoned entities out-of-band.",
+          "P2.3\u2013P2.4 \u00b7 lsm_segments"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR9",
+        "cells": [
+          "FR9",
+          "HNSW Edge Repair",
+          "Asynchronously rewire the neighbours of deleted nodes so the graph stays connected and recall stays stable under streaming updates.",
+          "P2.5"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR10",
+        "cells": [
+          "FR10",
+          "CSR Pointer Update",
+          "Rewrite CSR adjacency pointers during background compaction.",
+          "P2.6"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR11",
+        "cells": [
+          "FR11",
+          "Unified Buffer Management",
+          "Pin and unpin relational pages and HNSW nodes in the unified buffer manager so distances are computed on pinned frames.",
+          "P2.7"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR12",
+        "cells": [
+          "FR12",
+          "Vector Index Management",
+          "Create vector indexes with a unique name, dimension, metric, M and ef_construction; store embeddings with their entity, index and segment references.",
+          "vector_indexes, embeddings"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR13",
+        "cells": [
+          "FR13",
+          "Text Embedding",
+          "Embed text records and event descriptions and store the vectors in the HNSW-LSM vector store.",
+          "P3 \u00b7 embeddings"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR14",
+        "cells": [
+          "FR14",
+          "Hybrid Query Submission",
+          "Accept SQL / Cypher-extension queries that combine relational predicates, graph traversal and vector similarity, and record each query.",
+          "P4 \u00b7 queries"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR15",
+        "cells": [
+          "FR15",
+          "Declarative Recall",
+          "Accept a target recall in the query and bind it to a recall-bounded stop condition for the ANN search, so no ef tuning is needed.",
+          "P4, P5.6 \u00b7 queries.target_recall"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR16",
+        "cells": [
+          "FR16",
+          "Global Selectivity Estimation",
+          "Estimate the fraction of the database that satisfies the query predicate.",
+          "P5.1"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR17",
+        "cells": [
+          "FR17",
+          "ECQO Micro-Probing",
+          "Walk the upper HNSW layers at low depth, apply the predicate to the sampled nodes and take the valid / invalid ratio as the local selectivity estimate; record each probe.",
+          "P5.2 \u00b7 micro_probes"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR18",
+        "cells": [
+          "FR18",
+          "GLS Computation",
+          "Quantify the mismatch between global and local selectivity for each query.",
+          "P5.3 \u00b7 micro_probes.gls_metric"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR19",
+        "cells": [
+          "FR19",
+          "Cost Estimation",
+          "Compute the C_traverse and C_bottom estimates of each strategy and store the estimated cost of the chosen plan.",
+          "P5.4 \u00b7 query_plans"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR20",
+        "cells": [
+          "FR20",
+          "Strategy Selection",
+          "Predict Strategy A (pre-filter), B (native traversal-join) or C (adaptive local navigation) from cardinality estimates, GLS, global selectivity and hardware state (L3 saturation, memory bandwidth) in under 2 ms.",
+          "P5.5 \u00b7 strategies, gbdt_models"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR21",
+        "cells": [
+          "FR21",
+          "Plan Persistence",
+          "Persist the plan, strategy and probe results and hand the plan to the executor.",
+          "P5.7 \u00b7 query_plans"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR22",
+        "cells": [
+          "FR22",
+          "Factorized Traversal-Join Execution",
+          "Execute the plan with worst-case optimal joins and factorized intermediates, reading relational columns, CSR adjacency lists and HNSW vectors on pinned frames.",
+          "P6"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR23",
+        "cells": [
+          "FR23",
+          "Evidence-Grounded Results",
+          "Return ranked results with evidence provenance (text records, events, graph topology, readings) and store the similarity scores.",
+          "P6 \u2192 E1 \u00b7 record_similarity"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR24",
+        "cells": [
+          "FR24",
+          "Graph Path Retrieval",
+          "Answer a multi-modal query that combines event context, text records, graph topology and item attributes inside one engine; store the resulting path as an ordered edge sequence with a path score.",
+          "paths, path_edges"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR25",
+        "cells": [
+          "FR25",
+          "Relational Query Support",
+          "Answer relational SQL queries over all stored tables, including filters on item attributes, joins between text records and events, and lookup of the strategy chosen for a query.",
+          "SQL / Cypher ext."
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR26",
+        "cells": [
+          "FR26",
+          "Execution Telemetry Capture",
+          "Capture per-query execution telemetry and hardware snapshots (L3 saturation, memory bandwidth) for each plan.",
+          "P7 \u00b7 hardware_snapshots"
+        ]
+      },
+      {
+        "table": 4,
+        "id": "FR27",
+        "cells": [
+          "FR27",
+          "Offline Model Training",
+          "Train the GBDT router and recall predictor offline from historical plans and results and store each trained model version.",
+          "P7 \u00b7 gbdt_models"
+        ]
+      }
+    ],
+    "nfr_count": 7,
+    "nfrs": [
+      {
+        "table": 5,
+        "id": "NFR1",
+        "cells": [
+          "NFR1",
+          "Performance",
+          "Strategy routing under 2 ms; micro-probing on the L3-resident upper HNSW layers; target of order-of-magnitude QPS gains at equal Recall@K over decoupled baselines (PostgreSQL + pgvector, PostgreSQL + Milvus, Neo4j + vector store, Kuzu / NaviX); no candidate sets cross a network boundary."
+        ]
+      },
+      {
+        "table": 5,
+        "id": "NFR2",
+        "cells": [
+          "NFR2",
+          "Security",
+          "Memory-safe implementation language (Rust or modern C++); checksum on every WAL record; tombstoned data never returned; every query, plan and probe persisted as an audit trail; predicates parsed into typed trees and validated before planning."
+        ]
+      },
+      {
+        "table": 5,
+        "id": "NFR3",
+        "cells": [
+          "NFR3",
+          "Reliability",
+          "ACID transactions across all three stores through one WAL; recovery by WAL replay; compaction runs out-of-band without blocking reads; recall stays stable under streaming updates and deletes."
+        ]
+      },
+      {
+        "table": 5,
+        "id": "NFR4",
+        "cells": [
+          "NFR4",
+          "Scalability",
+          "LSM write path sustains streaming ingestion throughput under concurrent reads and writes; scaling evaluated on SIFT10M and YFCC."
+        ]
+      },
+      {
+        "table": 5,
+        "id": "NFR5",
+        "cells": [
+          "NFR5",
+          "Usability",
+          "Declarative recall instead of manual ef tuning; SQL / Cypher extension interface; human-readable provenance with every answer."
+        ]
+      },
+      {
+        "table": 5,
+        "id": "NFR6",
+        "cells": [
+          "NFR6",
+          "Maintainability",
+          "Modular engine whose components follow DFD processes P1\u2013P7; schema documented by the Chen ER diagram, the relational ERD and the DFDs; planner models versioned in gbdt_models and retrained offline without changing the engine."
+        ]
+      },
+      {
+        "table": 5,
+        "id": "NFR7",
+        "cells": [
+          "NFR7",
+          "Portability",
+          "Builds with a standard Rust or C++ toolchain on Linux, macOS and Windows; evaluation datasets and baselines are publicly available and reproducible."
+        ]
+      }
+    ]
+  },
+  "report": {
+    "total_tables": 39,
+    "table_captions": [
+      "Table 1: Functional modules",
+      "Table 2: Validation layers",
+      "Table 3: Entities and relationships",
+      "Table 4: Many-to-many relationships and their realisation",
+      "Table 5: Relations obtained from the ER-to-relational mapping",
+      "Table 6: Level 1 processes",
+      "Table 7: Data stores",
+      "Table 8: Candidate keys and key functional dependencies",
+      "Table 9: Normal-form check for the 23 relations",
+      "Table 10: Execution strategies",
+      "Table 11: Proposed versus implemented design",
+      "Table 12: Experimental parameters",
+      "Table 13: Test results",
+      "Table 14: RQ1 results at \u03c3g = 0.05 (12 configurations)",
+      "Table 15: RQ2: micro-prober accuracy versus overhead",
+      "Table 16: RQ3: ingestion and compaction",
+      "Table 17: RQ4: unified versus decoupled latency",
+      "Table 18: RQ5: declarative recall versus fixed ef = 50",
+      "Table 19: ALQP component ablation",
+      "Table 20: Predictive-safety pipeline stage latencies",
+      "Table 21: Summary of hypotheses",
+      "Table 22 compares design properties drawn from the literature surveyed in the proposal. Akasic-Hybrid was benchmarked only against the in-process decoupled simulation of Section 7.5, not against these systems directly. R",
+      "Table 22: Comparison with existing approaches"
+    ],
+    "figure_captions": [
+      "Figure 1: Architecture of Akasic-Hybrid (query tier, tripartite storage, engine services)",
+      "Figure 2 shows the Chen ER diagram. Rectangles are entities, double rectangles are weak entities, double diamonds are identifying relationships, green diamonds are many-to-many relationships and the triangle is the ISA s",
+      "Figure 2: Chen ER diagram of Akasic-Hybrid",
+      "Figure 3: Relational ER diagram of the 23 tables",
+      "Figure 4 shows the engine as one process, P0, with two external entities. The Client / RAG agent (E1) submits hybrid queries with a target recall and write or delete requests, and receives ranked results with evidence pr",
+      "Figure 4: DFD Level 0 (context diagram)",
+      "Figure 5 has seven processes and six data stores connected by 30 labelled flows. P1 ingests writes, assigns entity IDs and appends to the WAL; P2 flushes and compacts the LSM store; P3 generates embeddings; P4 parses que",
+      "Figure 5: DFD Level 1",
+      "Figure 6: DFD Level 2: decomposition of process P2 (LSM Storage and Compaction)",
+      "Figure 7 decomposes the planner P5: the global selectivity estimator (P5.1), ECQO micro-prober (P5.2), GLS calculator (P5.3), cost model (P5.4), strategy router (P5.5), recall target binder (P5.6) and plan persistence (P",
+      "Figure 7: DFD Level 2: decomposition of process P5 (Adaptive Learned Query Planner)",
+      "Figure 8: ALQP decision flow (selectivity, micro-probe, GLS, cost model, router, Strategy A / B / C)",
+      "Figure 9: Planner regret in the unhappy middle (RQ1)",
+      "Figure 9 plots the measured latency of the static 5% rule, ALQP and the oracle for each of the 12 configurations at global selectivity 5%. The static rule stays locked to Strategy B and averages 8.95 ms, whereas ALQP rou",
+      "Figure 10: ECQO accuracy versus overhead (RQ2)",
+      "Figure 11: LSM ingestion and compaction dynamics (RQ3)",
+      "Figure 12: Unified versus decoupled stack latency (RQ4)",
+      "Figure 13: Declarative recall calibration and efficiency (RQ5)",
+      "Figure 14: Zero-copy buffer pinning versus memory copy",
+      "Figure 15: Leapfrog Triejoin versus nested loops on triangle counting",
+      "Figure 16: Dashboard home screen with engine statistics",
+      "Figure 17: A hybrid query with WITH RECALL 0.95 and its ranked, provenance-annotated result (below: a ranked result table returned in 28.25 ms)",
+      "Figure 18: Physical plan showing the strategy chosen by ALQP, probe result, GLS and planning time",
+      "Figure 19: Graph visualiser showing the network and a retrieved path",
+      "Figure 19 shows the Bengaluru corridor graph of 80 nodes, 183 edges and 15 charging hubs. The highlighted Dijkstra route runs from Node 1 through Node 9 to Node 10 (MG Road FastCharge Hub), a distance of 1905.93 m.",
+      "Figure 20: Terminal output of the pytest run and the verify_all.py run"
+    ]
+  },
+  "paper": {
+    "reader_used": null,
+    "text_len": 0,
+    "tables": [],
+    "figures": [],
+    "algorithms": [],
+    "references": []
+  }
+}

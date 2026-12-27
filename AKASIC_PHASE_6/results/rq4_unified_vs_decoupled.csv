@@ -1,0 +1,5 @@
+dataset_size_n,decoupled_latency_ms,decoupled_qps,decoupled_ipc_bytes,unified_latency_ms,unified_qps,unified_ipc_bytes,speedup_factor,bytes_saved_per_query
+500,5.069,197.3,1197,5.769,173.3,0,0.88,1197
+1000,9.242,108.2,2479,10.615,94.2,0,0.87,2479
+2000,17.131,58.4,5040,20.397,49.0,0,0.84,5040
+3000,26.807,37.3,7631,25.497,39.2,0,1.05,7631

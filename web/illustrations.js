@@ -158,7 +158,7 @@
   // ------------------------------------------------------------------------
   Illus.threeIslands = function(w = 620, h = 360) {
     return `
-      <svg viewBox="0 0 620 360" width="100%" height="auto" style="background:var(--paper-2); border-radius:12px; border:1px solid var(--line); font-family:var(--font-mono); font-size:11px; display:block; max-width:100%;">
+      <svg viewBox="0 0 620 360" width="100%" style="height:auto; background:var(--paper-2); border-radius:12px; border:1px solid var(--line); font-family:var(--font-mono); font-size:11px; display:block; max-width:100%;">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#a43b2d"/>
@@ -238,7 +238,7 @@
   // ------------------------------------------------------------------------
   Illus.oneEngine = function(w = 680, h = 340) {
     return `
-      <svg viewBox="0 0 680 340" width="100%" height="auto" style="background:var(--paper-2); border-radius:12px; border:1.5px solid var(--green); font-family:var(--font-mono); font-size:11px; display:block; max-width:100%;">
+      <svg viewBox="0 0 680 340" width="100%" style="height:auto; background:var(--paper-2); border-radius:12px; border:1.5px solid var(--green); font-family:var(--font-mono); font-size:11px; display:block; max-width:100%;">
         <!-- Unified Engine Outer Hull -->
         <rect x="20" y="15" width="640" height="310" rx="14" fill="#f5f3ea" stroke="#2f6f4f" stroke-width="2"/>
         <rect x="20" y="15" width="640" height="38" rx="14" fill="#e2ece4" stroke="#2f6f4f" stroke-width="2"/>

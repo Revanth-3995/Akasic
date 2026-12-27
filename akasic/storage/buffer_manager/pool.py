@@ -53,6 +53,7 @@ class BufferManager:
         # Map page_id -> frame_id
         self.page_table: dict[int, int] = {}
         self._clock_hand: int = 0
+        self._next_page_id: int = 1
 
         # Stats
         self.stats = {
@@ -64,9 +65,25 @@ class BufferManager:
         }
 
     @property
+    def total_accesses(self) -> int:
+        return self.stats["page_hits"] + self.stats["page_misses"]
+
+    @property
     def hit_rate(self) -> float:
-        total = self.stats["page_hits"] + self.stats["page_misses"]
-        return (self.stats["page_hits"] / total) if total > 0 else 1.0
+        total = self.total_accesses
+        return (self.stats["page_hits"] / total) if total > 0 else 0.0
+
+    def allocate_page(self) -> int:
+        """Allocate a new unique page_id."""
+        with self._lock:
+            while (
+                self._next_page_id in self.page_table
+                or (self.data_dir is not None and (self.data_dir / f"page_{self._next_page_id}.bin").exists())
+            ):
+                self._next_page_id += 1
+            pid = self._next_page_id
+            self._next_page_id += 1
+            return pid
 
     def pin_page(self, page_id: int) -> BufferFrame:
         """Pin a page into the buffer pool. Evicts via clock-sweep if pool is full."""

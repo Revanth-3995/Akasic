@@ -1,0 +1,110 @@
+{
+  "A2_cost_v2_gated": {
+    "count": 24,
+    "mean_regret": 1.1477,
+    "median_regret": 1.0948,
+    "p95_regret": 1.4258,
+    "mean_plan_ms": 0.1717,
+    "mean_total_ms": 2.3775,
+    "mean_recall": 0.9708,
+    "strategy_accuracy": 0.9167,
+    "probe_rate": 0.0417,
+    "probe_avoidance_rate": 0.9583
+  },
+  "A4_alqp_v2_nogate": {
+    "count": 24,
+    "mean_regret": 1.5034,
+    "median_regret": 1.3524,
+    "p95_regret": 2.2661,
+    "mean_plan_ms": 0.6473,
+    "mean_total_ms": 2.9022,
+    "mean_recall": 0.9417,
+    "strategy_accuracy": 0.8333,
+    "probe_rate": 1.0,
+    "probe_avoidance_rate": 0.0
+  },
+  "B1_static_5pct": {
+    "count": 24,
+    "mean_regret": 1.6822,
+    "median_regret": 1.1601,
+    "p95_regret": 3.3416,
+    "mean_plan_ms": 0.0004,
+    "mean_total_ms": 3.7696,
+    "mean_recall": 0.7125,
+    "strategy_accuracy": 0.375,
+    "probe_rate": 0.0,
+    "probe_avoidance_rate": 1.0
+  },
+  "B2_always_A": {
+    "count": 24,
+    "mean_regret": 1.0152,
+    "median_regret": 1.0,
+    "p95_regret": 1.1006,
+    "mean_plan_ms": 0.0,
+    "mean_total_ms": 2.2827,
+    "mean_recall": 1.0,
+    "strategy_accuracy": 0.9167,
+    "probe_rate": 0.0,
+    "probe_avoidance_rate": 1.0
+  },
+  "B3_always_B": {
+    "count": 24,
+    "mean_regret": 2.463,
+    "median_regret": 2.1648,
+    "p95_regret": 5.0871,
+    "mean_plan_ms": 0.0,
+    "mean_total_ms": 4.6013,
+    "mean_recall": 0.575,
+    "strategy_accuracy": 0.0833,
+    "probe_rate": 0.0,
+    "probe_avoidance_rate": 1.0
+  },
+  "B4_always_C": {
+    "count": 24,
+    "mean_regret": 20.0184,
+    "median_regret": 4.1604,
+    "p95_regret": 55.5475,
+    "mean_plan_ms": 0.0,
+    "mean_total_ms": 35.3233,
+    "mean_recall": 0.575,
+    "strategy_accuracy": 0.0,
+    "probe_rate": 0.0,
+    "probe_avoidance_rate": 1.0
+  },
+  "B5_cost_v1": {
+    "count": 24,
+    "mean_regret": 1.0245,
+    "median_regret": 1.0132,
+    "p95_regret": 1.0701,
+    "mean_plan_ms": 0.0244,
+    "mean_total_ms": 2.2285,
+    "mean_recall": 0.9875,
+    "strategy_accuracy": 0.9583,
+    "probe_rate": 0.0,
+    "probe_avoidance_rate": 1.0
+  },
+  "B7_alqp_v1": {
+    "count": 24,
+    "mean_regret": 3.3933,
+    "median_regret": 1.4524,
+    "p95_regret": 3.4862,
+    "mean_plan_ms": 0.444,
+    "mean_total_ms": 7.7254,
+    "mean_recall": 0.7708,
+    "strategy_accuracy": 0.5417,
+    "probe_rate": 1.0,
+    "probe_avoidance_rate": 0.0
+  },
+  "B8_alqp_v2": {
+    "count": 24,
+    "mean_regret": 1.2559,
+    "median_regret": 1.1635,
+    "p95_regret": 1.7079,
+    "mean_plan_ms": 0.3235,
+    "mean_total_ms": 2.549,
+    "mean_recall": 0.9417,
+    "strategy_accuracy": 0.875,
+    "probe_rate": 0.1667,
+    "probe_avoidance_rate": 0.8333
+  }
+}

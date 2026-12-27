@@ -1,0 +1,14 @@
+flowchart TD
+    Q["Hybrid Query + WITH RECALL r*"] --> MODE{"planner_mode?"}
+    MODE -->|"alqp_v1 (default)"| V1P["ECQOMicroProber: fixed budget probe"]
+    V1P --> V1C["AnalyticalCostModel (DCE units)"]
+    V1C --> V1R["GBDTStrategyRouter -> Strategy A / B / C"]
+    MODE -->|"alqp_v2 (selectable)"| V2G["AdaptiveProberV2: Cache + EVOI Gate"]
+    V2G -->|Skip or Cache Hit| V2C["ScaleAwareCostModel (ms-proxy + feedback)"]
+    V2G -->|Probe| V2W["Progressive Wilson CI (8->16->32->64)"]
+    V2W --> V2C
+    V2C --> V2R["CostSensitiveRouterV2 (DecisionTree + OOD Margin Fallback)"]
+    V2R --> REC["DeclarativeRecallPredictor: initial ef + early stop"]
+    V1R --> RUN["Execute Strategy A (Prefilter) / B (Filtered HNSW) / C (Graph-Nav)"]
+    REC --> RUN
+    RUN -.->|"Actual ms (v2 only)"| V2C

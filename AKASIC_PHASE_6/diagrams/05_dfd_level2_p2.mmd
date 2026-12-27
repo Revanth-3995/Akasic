@@ -1,0 +1,11 @@
+flowchart TD
+    AST["Validated Hybrid AST"] --> P2_1["2.1 Global Selectivity & Candidate Filter"]
+    D2[(Relational Store)] --> P2_1
+    P2_1 -->|"sigma_g, candidate_offsets"| P2_2["2.2 Probe Gate & Cache Lookup (v2)"]
+    P2_2 -->|Cache Hit| P2_4["2.4 Cost Model (v1 / ScaleAware v2)"]
+    P2_2 -->|Probe Triggered| P2_3["2.3 ECQO / Progressive Wilson Prober"]
+    D4[(HNSW-LSM Tree)] -->|Sampled Neighbors| P2_3
+    P2_3 -->|"sigma_l_hat, ci_width, GLS"| P2_4
+    P2_4 -->|Cost Estimates A/B/C| P2_5["2.5 Strategy Router (Tree / GBDT / Fallback)"]
+    P2_5 -->|Chosen Strategy + ef_search| EXEC["To Process 3 Execution"]
+    EXEC -.->|Actual Latency Feedback| P2_4

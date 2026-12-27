@@ -28,6 +28,7 @@ def bfs_k_hop(
     valid_node_offsets: set[int] | None = None,
     edge_predicate: Callable[[dict[str, Any]], bool] | None = None,
     snapshot_ts: int = INF_TS,
+    reader_txn_id: int = 0,
 ) -> dict[int, int]:
     """
     Bounded k-hop BFS traversal.
@@ -49,7 +50,7 @@ def bfs_k_hop(
             continue
 
         if delta is not None:
-            nbrs, props_list, _ = delta.out_neighbors(csr, curr, snapshot_ts=snapshot_ts)
+            nbrs, props_list, _ = delta.out_neighbors(csr, curr, snapshot_ts=snapshot_ts, reader_txn_id=reader_txn_id)
         else:
             nbrs = csr.out_neighbors(curr)
             props_list = [{k: arr[csr.fwd_indptr[curr] + i] for k, arr in csr.edge_properties.items()} for i in range(len(nbrs))]
@@ -78,6 +79,7 @@ def dijkstra_shortest_path(
     dst: int,
     weight_prop: str = "length_m",
     snapshot_ts: int = INF_TS,
+    reader_txn_id: int = 0,
 ) -> tuple[float, list[int], list[int]]:
     """
     Dijkstra shortest path between src and dst.
@@ -102,7 +104,7 @@ def dijkstra_shortest_path(
             break
 
         if delta is not None:
-            nbrs, props_list, eids = delta.out_neighbors(csr, u, snapshot_ts=snapshot_ts)
+            nbrs, props_list, eids = delta.out_neighbors(csr, u, snapshot_ts=snapshot_ts, reader_txn_id=reader_txn_id)
         else:
             nbrs = csr.out_neighbors(u)
             eids = csr.edge_ids[csr.fwd_indptr[u]:csr.fwd_indptr[u + 1]] if len(csr.edge_ids) > 0 else np.arange(len(nbrs))
@@ -147,8 +149,9 @@ def is_connected(
     dst: int,
     max_hops: int = 15,
     snapshot_ts: int = INF_TS,
+    reader_txn_id: int = 0,
 ) -> bool:
     """Return True if path exists between src and dst within max_hops."""
-    hops = bfs_k_hop(csr, delta, [src], max_hops=max_hops, snapshot_ts=snapshot_ts)
+    hops = bfs_k_hop(csr, delta, [src], max_hops=max_hops, snapshot_ts=snapshot_ts, reader_txn_id=reader_txn_id)
     return dst in hops
 

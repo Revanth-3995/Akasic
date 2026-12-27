@@ -1,0 +1,16 @@
+flowchart TD
+    U["User / API Client"] -->|SQL+Cypher+Vector Query| P1["1. Parser & Semantic Binder"]
+    P1 -->|Validated AST + Bound Refs| P2["2. Adaptive Query Planner (v1 / v2)"]
+    P2 -->|Physical Plan (A/B/C) + ef| P3["3. Multi-Model Execution Engine"]
+    D1[(Catalog & Schema Store)] <--> P1
+    D2[(Columnar Relational + 8KB Buffer Pool)] <--> P3
+    D3[(CSR Graph + EdgeDeltaBuffer)] <--> P3
+    D4[(HNSW-LSM MemTable & Segments)] <--> P3
+    P2 <-->|Micro-Probe Samples| D4
+    P2 <-->|Candidate Offsets| D2
+    U -->|BEGIN / COMMIT / ROLLBACK / DML| P4["4. Txn, MVCC & Lock Coordinator"]
+    P4 <-->|Write/Ref Sets & Commit TS| P3
+    P4 -->|Log Records| P5["5. WAL & Crash Recovery Manager"]
+    P5 <--> D5[(WAL File & Checkpoints)]
+    P3 -->|Rows & Timing| P6["6. Result & Telemetry Formatter"]
+    P6 -->|JSON / UI Rows + EXPLAIN| U

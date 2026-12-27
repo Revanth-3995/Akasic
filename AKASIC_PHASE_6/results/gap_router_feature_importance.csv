@@ -1,0 +1,13 @@
+feature,importance
+sigma_l_hat,0.4030653876196158
+sigma_g,0.31874359494619814
+gls,0.2677201567373096
+l3_saturation,0.010470860696876454
+ci_width,0.0
+num_pred_cols,0.0
+k,0.0
+target_recall,0.0
+graph_hops,0.0
+est_fanout,0.0
+mem_bandwidth,0.0
+buffer_hit_rate,0.0

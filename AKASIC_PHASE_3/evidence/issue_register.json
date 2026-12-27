@@ -1,0 +1,83 @@
+{
+  "phase": 3,
+  "branch": "feat/akasic-phase-3-engine-completion",
+  "issues": [
+    {
+      "id": "P3-001",
+      "severity": "CRITICAL",
+      "component": "transactions",
+      "description": "Autocommit called commit() before record_write(), and explicit txns mutated shared store in-place allowing dirty reads.",
+      "reproduction": "Session s1 begins and updates row; Session s2 reads uncommitted value.",
+      "root_cause": "bridge.py wrote directly with write_ts=txn.snapshot_ts and committed before record_write().",
+      "resolution": "Added TxnState machine in mvcc.py, owner_txn_id/tombstone_txn_id/publish_txn in store.py, and fixed autocommit record_write->commit->WAL->apply ordering in bridge.py.",
+      "test_reference": "tests/test_phase3_engine_completion.py::test_dirty_read_prevention_and_txn_state_machine",
+      "final_status": "RESOLVED"
+    },
+    {
+      "id": "P3-002",
+      "severity": "HIGH",
+      "component": "parser_execution",
+      "description": "Regex parser lacked SQL comments/string-literal-safe splitting and rejected OR, NOT, parens, DISTINCT, OFFSET, HAVING, LEFT JOIN, multi-col ORDER BY.",
+      "reproduction": "SELECT DISTINCT status FROM vehicles ORDER BY status ASC, id DESC OFFSET 1;",
+      "root_cause": "HybridParser lacked Boolean expression AST and post-join/projection operators.",
+      "resolution": "Added comment stripping, unquoted keyword search, recursive-descent BoolAnd/BoolOr/BoolNot AST, DISTINCT, HAVING, LEFT JOIN, multi-col ORDER BY, OFFSET in grammar.py/validator.py/bridge.py.",
+      "test_reference": "tests/test_phase3_engine_completion.py::test_differential_sql_against_sqlite_reference",
+      "final_status": "RESOLVED"
+    },
+    {
+      "id": "P3-003",
+      "severity": "HIGH",
+      "component": "general_purpose_engine",
+      "description": "EngineCoordinator._execute_joins had EV assumptions and no SQL graph edge DML.",
+      "reproduction": "Non-EV graphs lacked SQL INSERT EDGE / DELETE EDGE and general multi-hop BFS.",
+      "root_cause": "bridge.py special-cased EV table names and lacked graph DML.",
+      "resolution": "Generalized _execute_joins BFS for arbitrary schemas and added SQL INSERT EDGE, DELETE EDGE, and MATCH_TRIANGLES.",
+      "test_reference": "tests/test_phase3_engine_completion.py::test_university_and_ecommerce_workloads_and_isolation",
+      "final_status": "RESOLVED"
+    },
+    {
+      "id": "P3-004",
+      "severity": "HIGH",
+      "component": "buffer_manager",
+      "description": "BufferManager 8KB clock-sweep pool was bypassed by RelationalTableStore.",
+      "reproduction": "buffer_manager.total_accesses == 0 after queries.",
+      "root_cause": "ColumnChunk stored raw NumPy arrays without BufferManager page allocation.",
+      "resolution": "Integrated BufferManager 8KB page allocation, pin/unpin, dirty eviction, disk reload, and zero-copy np.frombuffer views into ColumnChunk and EngineCoordinator.",
+      "test_reference": "tests/test_phase3_engine_completion.py::test_buffer_manager_eviction_secondary_index_and_telemetry",
+      "final_status": "RESOLVED"
+    },
+    {
+      "id": "P3-005",
+      "severity": "HIGH",
+      "component": "execution_wco_sip",
+      "description": "LeapfrogTriejoin, SIPContext, and DeclarativeRecallPredictor early-stopping were disconnected.",
+      "reproduction": "Cyclic triangle MATCH failed; SIPContext and should_terminate unused.",
+      "root_cause": "bridge.py and HNSWIndex did not invoke them.",
+      "resolution": "Optimized leapfrog.py (@njit 2.33x faster at |V|=300), wired MATCH_TRIANGLES to leapfrog_intersect, wired SIPContext to Strategies A/B/C, and wired recall_predictor.should_terminate into Strategy B.",
+      "test_reference": "tests/test_phase3_engine_completion.py::test_university_and_ecommerce_workloads_and_isolation",
+      "final_status": "RESOLVED"
+    },
+    {
+      "id": "P3-006",
+      "severity": "MEDIUM",
+      "component": "relational_indexing",
+      "description": "RelationalTableStore lacked secondary hash indexes and RLE emission.",
+      "reproduction": "from_array never emitted RLE; equality scans scanned RowGroups.",
+      "root_cause": "No SecondaryHashIndex or RLE encoder in store.py.",
+      "resolution": "Implemented SecondaryHashIndex with fast-path equality lookup and RLE encoding in ColumnChunk.from_array().",
+      "test_reference": "tests/test_phase3_engine_completion.py::test_buffer_manager_eviction_secondary_index_and_telemetry",
+      "final_status": "RESOLVED"
+    },
+    {
+      "id": "P3-007",
+      "severity": "MEDIUM",
+      "component": "telemetry",
+      "description": "rows_scanned reported total table size; graph_edges_traversed was None; graph vs HNSW nodes conflated.",
+      "reproduction": "telemetry['rows_scanned'] == total_rows even with index/ZoneMap pruning.",
+      "root_cause": "bridge.py ignored store.stats['rows_scanned'] and didn't track graph edge counts.",
+      "resolution": "Exposed real store.stats['rows_scanned'], used_secondary_index, graph_nodes_visited, graph_edges_traversed, hnsw_nodes_visited, and buffer_hits/misses.",
+      "test_reference": "tests/test_phase3_engine_completion.py::test_buffer_manager_eviction_secondary_index_and_telemetry",
+      "final_status": "RESOLVED"
+    }
+  ]
+}

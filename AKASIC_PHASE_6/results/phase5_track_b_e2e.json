@@ -1,0 +1,56 @@
+[
+  {
+    "query": "e2e_1pct",
+    "planner_mode": "alqp_v1",
+    "median_wall_ms": 5.2044,
+    "mean_wall_ms": 5.4747,
+    "chosen_strategy": "A",
+    "probe_performed": true,
+    "result_count": 10
+  },
+  {
+    "query": "e2e_1pct",
+    "planner_mode": "alqp_v2",
+    "median_wall_ms": 4.3383,
+    "mean_wall_ms": 4.5974,
+    "chosen_strategy": "A",
+    "probe_performed": false,
+    "result_count": 10
+  },
+  {
+    "query": "e2e_20pct",
+    "planner_mode": "alqp_v1",
+    "median_wall_ms": 4.9888,
+    "mean_wall_ms": 5.2745,
+    "chosen_strategy": "A",
+    "probe_performed": true,
+    "result_count": 10
+  },
+  {
+    "query": "e2e_20pct",
+    "planner_mode": "alqp_v2",
+    "median_wall_ms": 5.3056,
+    "mean_wall_ms": 5.4739,
+    "chosen_strategy": "A",
+    "probe_performed": false,
+    "result_count": 10
+  },
+  {
+    "query": "e2e_60pct",
+    "planner_mode": "alqp_v1",
+    "median_wall_ms": 9.4297,
+    "mean_wall_ms": 10.2064,
+    "chosen_strategy": "B",
+    "probe_performed": true,
+    "result_count": 10
+  },
+  {
+    "query": "e2e_60pct",
+    "planner_mode": "alqp_v2",
+    "median_wall_ms": 8.3033,
+    "mean_wall_ms": 8.2925,
+    "chosen_strategy": "B",
+    "probe_performed": false,
+    "result_count": 10
+  }
+]

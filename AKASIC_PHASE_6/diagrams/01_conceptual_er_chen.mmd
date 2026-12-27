@@ -1,0 +1,14 @@
+erDiagram
+    REGIONS ||--o{ ROAD_NODES : contains
+    REGIONS ||--o{ FLEETS : operates_in
+    REGIONS ||--o{ WEATHER_EVENTS : experiences
+    ROAD_NODES ||--o{ ROAD_NODES : road_edges_directed
+    ROAD_NODES ||--o{ VEHICLES : located_near
+    ROAD_NODES ||--o{ CHARGING_STATIONS : hosts
+    FLEETS ||--o{ VEHICLES : owns
+    VEHICLES ||--o{ TELEMETRY_READINGS : emits
+    VEHICLES ||--o{ INCIDENT_REPORTS : logs
+    VEHICLES ||--o{ MAINTENANCE_REPORTS : subject_of
+    CHARGING_STATIONS ||--o{ MAINTENANCE_REPORTS : serviced_at
+    WEATHER_EVENTS ||--o{ MAINTENANCE_REPORTS : occurred_during
+    VEHICLES }o--o{ CHARGING_STATIONS : CAN_REACH

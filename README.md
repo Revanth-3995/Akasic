@@ -2,7 +2,7 @@
 
 **A Multi-Model Database Engine with Adaptive Query Planning**
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.11–3.12](https://img.shields.io/badge/python-3.11--3.12-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://github.com/Revanth-3995/Akasic/actions/workflows/ci.yml/badge.svg)](https://github.com/Revanth-3995/Akasic/actions/workflows/ci.yml)
 
 Akasic-Hybrid is a single-node multi-model database engine written from scratch in Python (NumPy with optional Numba kernels). It unifies **columnar relational tables**, **compressed sparse row (CSR) property graphs**, and **HNSW-LSM vector indexes** behind a single SQL/Cypher hybrid query language, a shared write-ahead log (WAL), and multi-version concurrency control (MVCC). Its **Adaptive Learned Query Planner (ALQP)** samples the local vector neighborhood of each query to detect correlation skew between attributes and embeddings, routing queries across exact pre-filtering, filtered HNSW search, and graph navigation.
@@ -200,11 +200,11 @@ Akasic-Hybrid includes a FastAPI + static HTML/JS/CSS console (`web/`) with land
 
 ## Installation and Quick Start
 
-### Windows (PowerShell)
+### Windows (PowerShell, Python 3.11 or 3.12)
 ```powershell
 git clone https://github.com/Revanth-3995/Akasic.git
 cd Akasic
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python run.py demo

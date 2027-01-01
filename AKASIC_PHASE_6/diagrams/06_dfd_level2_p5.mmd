@@ -1,8 +1,0 @@
-flowchart TD
-    TXN["Committed/Active Txn Mutations"] --> P5_1["5.1 LSN & Checksum Frame Builder"]
-    P5_1 -->|WALRecord| P5_2["5.2 Sequential Log Appender & Flush"]
-    P5_2 -->|Bytes| D5[(akasic.wal)]
-    D5 -->|Recovery Scan on Connect| P5_3["5.3 Redo Replay & Dirty-Page Recovery"]
-    P5_3 -->|Replay INSERT/UPDATE/DELETE/EDGE| STORES["Relational / Graph / Vector Stores"]
-    P5_2 -->|Checkpoint Trigger| P5_4["5.4 Checkpoint & LSN Marker"]
-    P5_4 --> D5

@@ -1,7 +1,0 @@
-flowchart LR
-    U["Interactive User / API Client"] -->|Query, Params, Txn Cmd| P0(("0. Akasic-Hybrid Engine"))
-    I["Workload Importer / Seed Generator"] -->|DDL, Batch Rows, CSR Edges| P0
-    T["Offline Benchmark / Trainer"] -->|Training Config & Queries| P0
-    P0 -->|Rows, Plan Telemetry, Status| U
-    P0 -->|Load Counts & Catalog| I
-    P0 -->|Metrics & Model Artifacts| T

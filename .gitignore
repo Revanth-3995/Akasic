@@ -1,40 +1,46 @@
-# Virtual environment
+# Virtual environments
 .venv/
 venv/
 ENV/
 env/
 
-# Python cache
+# Python & tooling caches
 __pycache__/
 *.py[cod]
 *$py.class
 *.pyd
 *.so
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
 .coverage
 htmlcov/
-.ruff_cache/
+*.egg-info/
+*.nbc
+*.nbi
 
-# Project data and build
-data/
+# Build & offline bundle artifacts
 build/
 dist/
-*.egg-info/
 .cache/
+offline_bundle/
+wheelhouse/
 
-# OS files
-.DS_Store
-Thumbs.db
+# Runtime database instances, WALs, logs & temporary files
+data/
+*.wal
+*.log
+*.tmp
+*.bak
+*.zip
 
-
-# Real DB connectors local config (never commit credentials) & stack binaries
+# Local connector credentials & real stack binaries
 config/connections.local.json
 data/real_stack/
 
-# Temporary migration UI directory (deleted at step 5)
-web_old/
-
-# Research paper figures and layout audit screenshot dumps (keep local only)
-docs/figures/paper/
-docs/figures/screens/fx_before/
-docs/figures/screens/fx_after/
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

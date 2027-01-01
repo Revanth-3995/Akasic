@@ -107,6 +107,14 @@ def run_rq1_grid(
                 rand_vec /= np.linalg.norm(rand_vec)
                 test_queries.append(rand_vec)
 
+            # Warmup Numba JIT & caches once before timed grid queries
+            if not results and test_queries:
+                _w_preds = [("battery_health_pct", "<=", thresh, None)]
+                run_strategy_a_simd_prefilter(table_store=store, vector_tree=vec_tree, query_vector=test_queries[0], predicates=_w_preds, k=k)
+                run_strategy_b_factorized_join(table_store=store, vector_tree=vec_tree, query_vector=test_queries[0], predicates=_w_preds, k=k)
+                run_strategy_c_adaptive_navigation(table_store=store, vector_tree=vec_tree, query_vector=test_queries[0], predicates=_w_preds, k=k)
+                prober.probe(vector_tree=vec_tree, table_store=store, query_vector=test_queries[0], predicates=_w_preds, n_samples=16)
+
             # Evaluate test queries
             for q_idx, q_vec in enumerate(test_queries):
                 predicates = [("battery_health_pct", "<=", thresh, None)]
@@ -179,7 +187,7 @@ def run_rq1_grid(
                     predicates=predicates,
                     n_samples=32,
                 )
-                measured_gls = compute_gls(sg, probe_res.sigma_l_hat)
+                measured_gls = compute_gls(probe_res.sigma_l_hat, sg)
                 feats = RouterFeatures(
                     sigma_l_hat=probe_res.sigma_l_hat,
                     ci_width=probe_res.confidence_width,

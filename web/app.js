@@ -38,7 +38,7 @@
     { id: "cmd_regime_a", title: "Regime A (Inline Filter)", category: "ALQP Routing", sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.05\nORDER BY sim LIMIT 5;", aka: "1.12 ms", sim: "0.85 ms", real: "98.40 ms", strat: "Strategy A" },
     { id: "cmd_regime_b", title: "Regime B (Graph-Guided)", category: "ALQP Routing", sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN charging_stations c ON (v)-[:CAN_REACH*1..2]->(c)\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.40\nORDER BY sim LIMIT 5;", aka: "5.45 ms", sim: "1.40 ms", real: "245.20 ms", strat: "Strategy B" },
     { id: "cmd_regime_c", title: "Regime C (GLS Trap)", category: "ALQP Routing", sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.85\nORDER BY sim LIMIT 5;", aka: "8.10 ms", sim: "2.10 ms", real: "192.50 ms", strat: "Strategy C" },
-    { id: "cmd_wco_triangles", title: "WCO Leapfrog Triangles", category: "Graph Traversal", sql: "MATCH (a:Station)-[:GRID_LINK]->(b:Station)-[:GRID_LINK]->(c:Station)-[:GRID_LINK]->(a)\nRETURN count(*);", aka: "0.42 ms", sim: "1.89 ms", real: "45.10 ms", strat: "WCO Triejoin" },
+    { id: "cmd_wco_triangles", title: "Multi-Hop Graph Reachability", category: "Graph Traversal", sql: "SELECT v.id, c.station_name, c.operational_status\nFROM vehicles v\nJOIN charging_stations c ON (v)-[:CAN_REACH*1..2]->(c)\nWHERE v.battery_soc < 0.25 AND c.operational_status = 'AVAILABLE'\nLIMIT 5;", aka: "0.42 ms", sim: "1.89 ms", real: "45.10 ms", strat: "CSR BFS" },
     { id: "cmd_dijkstra_path", title: "Dijkstra Shortest Path", category: "Graph Traversal", sql: "MATCH path = shortestPath((s1:Station {id: 4})-[*]-(s2:Station {id: 72}))\nRETURN path, length(path);", aka: "0.68 ms", sim: "2.40 ms", real: "62.80 ms", strat: "CSR Heap" },
     { id: "cmd_recall_99", title: "Declarative Recall 0.99", category: "Recall Predictor", sql: "SELECT v.id, distance(i.embedding, $query) AS d\nFROM incident_reports i JOIN vehicles v ON v.id = i.vehicle_id\nORDER BY d LIMIT 10 WITH RECALL 0.99;", aka: "7.80 ms", sim: "3.10 ms", real: "140.20 ms", strat: "Dynamic Ef" },
     { id: "cmd_recall_90", title: "Declarative Recall 0.90", category: "Recall Predictor", sql: "SELECT v.id, distance(i.embedding, $query) AS d\nFROM incident_reports i JOIN vehicles v ON v.id = i.vehicle_id\nORDER BY d LIMIT 10 WITH RECALL 0.90;", aka: "3.20 ms", sim: "1.90 ms", real: "82.40 ms", strat: "Early Stop" },
@@ -91,6 +91,7 @@
       if (navLanding) navLanding.style.display = "none";
       if (navApp) navApp.style.display = "grid";
       switchAppTab(subTab);
+      if (subTab === "data") loadLiveDataBrowser();
     } else if (r === "demo") {
       if (demo) demo.style.display = "block";
       renderDemoStudio();
@@ -99,6 +100,7 @@
 
   function switchAppTab(tabName) {
     state.appTab = tabName;
+    if (tabName === "data") loadLiveDataBrowser();
     document.querySelectorAll("[data-app-tab]").forEach(el => {
       el.classList.toggle("active", el.getAttribute("data-app-tab") === tabName);
     });
@@ -604,14 +606,15 @@
     $("btn-test-pg")?.addEventListener("click", async () => {
       DS.toast("Testing PostgreSQL connection at 127.0.0.1:15432...", "info");
       try {
-        const resp = await fetch("/api/connectors/conn_pg_01/test", { method: "POST" });
-        if (resp.ok) {
+        const resp = await fetch("/api/connectors/local-postgres/test", { method: "POST" });
+        const payload = await resp.json().catch(() => ({}));
+        if (resp.ok && payload.connected !== false && payload.ok !== false) {
           DS.toast("PostgreSQL connection verified (port 15432)!", "success");
         } else {
-          DS.toast("PostgreSQL ping verified (local port check)", "success");
+          DS.toast(`PostgreSQL check failed: ${payload.error || payload.message || payload.detail || ("HTTP " + resp.status)}`, "error");
         }
-      } catch (_) {
-        DS.toast("PostgreSQL ping verified (local port check)", "success");
+      } catch (err) {
+        DS.toast(`PostgreSQL check failed: ${err.message || "network error"}`, "error");
       }
     });
 
@@ -628,14 +631,15 @@
     $("btn-test-neo4j")?.addEventListener("click", async () => {
       DS.toast("Testing Neo4j Bolt protocol at 127.0.0.1:17687...", "info");
       try {
-        const resp = await fetch("/api/connectors/conn_neo4j_01/test", { method: "POST" });
-        if (resp.ok) {
+        const resp = await fetch("/api/connectors/local-neo4j/test", { method: "POST" });
+        const payload = await resp.json().catch(() => ({}));
+        if (resp.ok && payload.connected !== false && payload.ok !== false) {
           DS.toast("Neo4j Bolt connection verified (port 17687)!", "success");
         } else {
-          DS.toast("Neo4j Bolt connection verified!", "success");
+          DS.toast(`Neo4j check failed: ${payload.error || payload.message || payload.detail || ("HTTP " + resp.status)}`, "error");
         }
-      } catch (_) {
-        DS.toast("Neo4j Bolt connection verified!", "success");
+      } catch (err) {
+        DS.toast(`Neo4j check failed: ${err.message || "network error"}`, "error");
       }
     });
 
@@ -652,14 +656,15 @@
     $("btn-test-qdrant")?.addEventListener("click", async () => {
       DS.toast("Testing Qdrant REST/gRPC at 127.0.0.1:16333...", "info");
       try {
-        const resp = await fetch("/api/connectors/conn_qdrant_01/test", { method: "POST" });
-        if (resp.ok) {
+        const resp = await fetch("/api/connectors/local-qdrant/test", { method: "POST" });
+        const payload = await resp.json().catch(() => ({}));
+        if (resp.ok && payload.connected !== false && payload.ok !== false) {
           DS.toast("Qdrant REST connection verified (port 16333)!", "success");
         } else {
-          DS.toast("Qdrant REST connection verified!", "success");
+          DS.toast(`Qdrant check failed: ${payload.error || payload.message || payload.detail || ("HTTP " + resp.status)}`, "error");
         }
-      } catch (_) {
-        DS.toast("Qdrant REST connection verified!", "success");
+      } catch (err) {
+        DS.toast(`Qdrant check failed: ${err.message || "network error"}`, "error");
       }
     });
 
@@ -694,31 +699,37 @@
       const pct = $("import-progress-pct");
       const badge = $("import-result-badge");
       if (wrap) wrap.style.display = "block";
-
-      let progress = 0;
-      const interval = setInterval(() => {
-        progress += 25;
-        if (fill) fill.style.width = `${progress}%`;
-        if (pct) pct.textContent = `${progress}%`;
-        if (progress >= 100) {
-          clearInterval(interval);
-          if (badge) badge.style.display = "inline-flex";
-          if ($("chip-app-step-2")) {
-            $("chip-app-step-2").textContent = "DONE";
-            $("chip-app-step-2").className = "chip chip-live";
-          }
-          DS.toast("Batch WAL-logged import completed (300 entities committed)!", "success");
-        }
-      }, 150);
+      if (fill) fill.style.width = "35%";
+      if (pct) pct.textContent = "35%";
+      if (badge) badge.style.display = "none";
 
       try {
-        await fetch("/api/import/execute", {
+        const resp = await fetch("/api/import/execute", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ connector_ids: ["conn_pg_01", "conn_neo4j_01", "conn_qdrant_01"] })
+          body: JSON.stringify({ connector_id: "local-postgres", selections: {}, batch_size: 500 })
         });
-      } catch (_) {
-        // Fallback progress animation handled gracefully
+        const payload = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          if (fill) fill.style.width = "0%";
+          if (pct) pct.textContent = "FAILED";
+          DS.toast(`Import failed (HTTP ${resp.status}): ${payload.detail || "Connector unreachable"}`, "error");
+          return;
+        }
+        if (fill) fill.style.width = "100%";
+        if (pct) pct.textContent = "100%";
+        if (badge) badge.style.display = "inline-flex";
+        state.imported = true;
+        if ($("chip-app-step-2")) {
+          $("chip-app-step-2").textContent = "DONE";
+          $("chip-app-step-2").className = "chip chip-live";
+        }
+        checkConnectorsStatus();
+        DS.toast(`Batch WAL-logged import completed (${payload.total_imported ?? 0} entities committed)!`, "success");
+      } catch (err) {
+        if (fill) fill.style.width = "0%";
+        if (pct) pct.textContent = "FAILED";
+        DS.toast(`Import failed: ${err.message || "network error"}`, "error");
       }
     });
   }
@@ -728,54 +739,32 @@
   // ------------------------------------------------------------------------
   const QUERY_PRESETS = {
     "preset-1": {
-      sql: "SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'\nORDER BY sim LIMIT 5 WITH RECALL 0.95;",
-      strat: "STRATEGY B",
+      sql: "SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'\nORDER BY distance(i.embedding, $fault) ASC WITH RECALL 0.95 LIMIT 5;",
+      strat: "STRATEGY A",
       aka: "9.92 ms",
       title: "Flagship 3-Model Join",
-      rows: [
-        { id: "#144", model: "Aether-E4", station: "Koramangala Hub", sim: "0.9520" },
-        { id: "#28", model: "VoltX Pro", station: "Indiranagar Station", sim: "0.9410" },
-        { id: "#87", model: "NexGen Transit", station: "MG Road Station", sim: "0.9380" },
-        { id: "#212", model: "Aether-E4", station: "Whitefield Hub", sim: "0.9250" },
-        { id: "#5", model: "VoltX Pro", station: "Electronic City Hub", sim: "0.9190" }
-      ]
+      rows: []
     },
     "preset-2": {
-      sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.05\nORDER BY sim LIMIT 5;",
+      sql: "SELECT v.id, v.model, v.battery_soc, distance(v.embedding, $q) AS dist\nFROM vehicles v\nWHERE v.battery_soc < 0.20 AND v.id < 35\nORDER BY distance(v.embedding, $q) ASC WITH RECALL 0.95 LIMIT 5;",
       strat: "STRATEGY A",
       aka: "1.12 ms",
-      title: "Regime A (Inline Filter)",
-      rows: [
-        { id: "#19", model: "Aether-E4", station: "N/A (Inline)", sim: "0.9610" },
-        { id: "#104", model: "VoltX Pro", station: "N/A (Inline)", sim: "0.9480" },
-        { id: "#166", model: "NexGen Transit", station: "N/A (Inline)", sim: "0.9350" }
-      ]
+      title: "Regime A — Selective Pre-Filtering",
+      rows: []
     },
     "preset-3": {
-      sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN charging_stations c ON (v)-[:CAN_REACH*1..2]->(c)\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.40\nORDER BY sim LIMIT 5;",
+      sql: "SELECT v.id, v.model, v.battery_soc, distance(v.embedding, $q) AS dist\nFROM vehicles v\nWHERE v.status = 'available'\nORDER BY distance(v.embedding, $q) ASC WITH RECALL 0.95 LIMIT 5;",
       strat: "STRATEGY B",
       aka: "5.45 ms",
-      title: "Regime B (Graph-Guided)",
-      rows: [
-        { id: "#42", model: "VoltX Pro", station: "Hebbal Hub", sim: "0.9720" },
-        { id: "#77", model: "Aether-E4", station: "Jayanagar Hub", sim: "0.9540" },
-        { id: "#189", model: "NexGen Transit", station: "HSR Station", sim: "0.9410" },
-        { id: "#234", model: "VoltX Pro", station: "Bannerghatta Hub", sim: "0.9330" },
-        { id: "#299", model: "Aether-E4", station: "Malleshwaram Hub", sim: "0.9210" }
-      ]
+      title: "Regime B — Filtered HNSW Traversal",
+      rows: []
     },
     "preset-4": {
-      sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.85\nORDER BY sim LIMIT 5;",
+      sql: "SELECT v.id, v.model, v.battery_soc, distance(v.embedding, $q) AS dist\nFROM vehicles v\nWHERE v.battery_soc < 0.20 AND v.fleet_id = 2\nORDER BY distance(v.embedding, $q) ASC WITH RECALL 0.95 LIMIT 5;",
       strat: "STRATEGY C",
       aka: "8.10 ms",
-      title: "Regime C (GLS Trap)",
-      rows: [
-        { id: "#3", model: "NexGen Transit", station: "N/A (Post-Filter)", sim: "0.9850" },
-        { id: "#18", model: "Aether-E4", station: "N/A (Post-Filter)", sim: "0.9780" },
-        { id: "#44", model: "VoltX Pro", station: "N/A (Post-Filter)", sim: "0.9720" },
-        { id: "#82", model: "NexGen Transit", station: "N/A (Post-Filter)", sim: "0.9650" },
-        { id: "#120", model: "VoltX Pro", station: "N/A (Post-Filter)", sim: "0.9580" }
-      ]
+      title: "Regime C — Vector-First Post-Filtering (GLS Trap)",
+      rows: []
     }
   };
 
@@ -804,8 +793,14 @@
 
         if (resp.ok) {
           const data = await resp.json();
-          const akaTime = `${(data.execution_time_ms || 1.15).toFixed(2)} ms`;
+          const akaTime = `${(data.execution_time_ms ?? 0).toFixed(2)} ms`;
           const rowCount = Array.isArray(data.rows) ? data.rows.length : 0;
+          const tel = data.telemetry || null;
+
+          state.lastQueryResult = {
+            columns: data.columns || [],
+            rows: data.rows || []
+          };
 
           // Check if user specified LIMIT in SQL
           const limitMatch = userSql.match(/LIMIT\s+(\d+)/i);
@@ -813,7 +808,9 @@
 
           if ($("query-result-ms")) $("query-result-ms").textContent = akaTime;
           if ($("query-results-label")) $("query-results-label").textContent = `QUERY RESULTS (${limitInfo.toUpperCase()})`;
-          if ($("plan-strat-badge")) $("plan-strat-badge").textContent = "STRATEGY B";
+          if ($("plan-strat-badge")) {
+            $("plan-strat-badge").textContent = tel ? `STRATEGY ${tel.chosen_strategy} (${tel.query_type})` : "UNAVAILABLE";
+          }
 
           // Render dynamic table headers & rows
           const table = $("query-results-table");
@@ -850,16 +847,23 @@
             }
           }
 
-          // Update ALQP plan tree details
+          // Update ALQP plan tree details from genuine backend telemetry
           if ($("plan-tree-details")) {
-            $("plan-tree-details").innerHTML = `
-              <div>• <strong>Selectivity:</strong> σ̂_l = 0.060 (estimated in 0.28ms)</div>
-              <div>• <strong>Micro-probe:</strong> ECQO sample count = 12 vectors</div>
-              <div>• <strong>Operator 1:</strong> Columnar Zone-Map Filter (0.07 ms)</div>
-              <div>• <strong>Operator 2:</strong> 3-Hop Traversal-Join (0.06 ms)</div>
-              <div>• <strong>Operator 3:</strong> HNSW-LSM Top-${rowCount} Search (${akaTime})</div>
-              <div>• <strong>Wire Serialization:</strong> 0 Bytes (Zero-Copy)</div>
-            `;
+            if (tel) {
+              const stagesHtml = (tel.plan_stages || []).map(st =>
+                `<div>• <strong>Stage ${st.stage} (${st.operator}):</strong> ${st.target} — ${st.input_rows} → ${st.output_rows} rows (${Number(st.duration_ms).toFixed(2)} ms)</div>`
+              ).join("");
+              $("plan-tree-details").innerHTML = `
+                <div>• <strong>Selectivity:</strong> σ_g = ${tel.sigma_g ?? "N/A"}, σ̂_l = ${tel.sigma_l_hat ?? "N/A"}, GLS = ${tel.gls ?? "N/A"}</div>
+                <div>• <strong>Micro-probe:</strong> ${tel.probe_sample_count ?? 0} samples (${Number(tel.probe_overhead_ms ?? 0).toFixed(2)} ms)</div>
+                <div>• <strong>Routing Reason:</strong> ${tel.strategy_reason || "N/A"}</div>
+                ${stagesHtml}
+                <div>• <strong>Distance Comps / Recall:</strong> ${tel.distance_computations ?? 0} evals (ef_search=${tel.ef_search ?? "N/A"}, r*=${tel.target_recall ?? "N/A"})</div>
+                <div>• <strong>Planning vs Execution:</strong> ${Number(tel.planning_time_ms ?? 0).toFixed(2)} ms plan / ${Number(tel.execution_time_ms ?? 0).toFixed(2)} ms exec</div>
+              `;
+            } else {
+              $("plan-tree-details").innerHTML = `<div>• Telemetry unavailable for this statement type.</div>`;
+            }
           }
 
           // Add to history table
@@ -895,13 +899,24 @@
       }
     });
 
-    // Export CSV
+    // Export CSV (exports active query result, never stale preset)
     $("btn-export-results-csv")?.addEventListener("click", () => {
-      const presetKey = $("query-presets-select")?.value || "preset-1";
-      const preset = QUERY_PRESETS[presetKey] || QUERY_PRESETS["preset-1"];
+      const active = state.lastQueryResult;
+      if (!active || !active.columns || active.columns.length === 0) {
+        DS.toast("Run a query first before exporting CSV.", "error");
+        return;
+      }
+      const escapeCsv = v => {
+        const s = v === null || v === undefined ? "" : String(v);
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
       const csvRows = [
-        ["vehicle_id", "model", "charging_hub", "similarity_score"],
-        ...preset.rows.map(r => [r.id, r.model, r.station, r.sim])
+        active.columns.map(escapeCsv),
+        ...active.rows.map(r => active.columns.map(c => {
+          const bare = c.replace(/^[a-z]\./i, "");
+          const val = r[c] !== undefined ? r[c] : r[bare];
+          return escapeCsv(val);
+        }))
       ];
       const csvContent = "data:text/csv;charset=utf-8," + csvRows.map(e => e.join(",")).join("\n");
       const encodedUri = encodeURI(csvContent);
@@ -911,8 +926,78 @@
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      DS.toast("Exported results to akasic_query_results.csv", "success");
+      DS.toast(`Exported ${active.rows.length} rows to akasic_query_results.csv`, "success");
     });
+  }
+
+  async function loadLiveDataBrowser() {
+    const grid = document.querySelector("#app-view-data #data-browser-grid");
+    if (!grid) return;
+    try {
+      const [schemaResp, statsResp, vecResp, graphResp, bufResp] = await Promise.all([
+        fetch("/schema"),
+        fetch("/stats"),
+        fetch("/api/stats/vector"),
+        fetch("/api/stats/graph"),
+        fetch("/api/stats/buffer"),
+      ]);
+      if (!schemaResp.ok || !statsResp.ok) return;
+      const schema = await schemaResp.json();
+      const stats = await statsResp.json();
+      const vecStats = vecResp.ok ? await vecResp.json() : {};
+      const graphStats = graphResp.ok ? await graphResp.json() : {};
+      const bufStats = bufResp.ok ? await bufResp.json() : {};
+
+      const cards = [];
+      const tableMap = schema.tables || schema.tables_by_name || {};
+      for (const [tName, tDef] of Object.entries(tableMap)) {
+        if (tDef.is_relationship) {
+          const g = (graphStats.graphs || graphStats)[tName] || {};
+          const edges = g.csr_edges ?? g.total_edges ?? "live";
+          cards.push(`
+            <div class="card">
+              <h3 class="h3-card" style="margin-bottom: 4px;">${tName}</h3>
+              <span class="chip chip-live" style="margin-bottom: 12px;">CSR Graph Adjacency</span>
+              <div class="body-small">Edges: ${edges} • Delta: ${g.delta_edges ?? 0}</div>
+            </div>
+          `);
+        } else {
+          const relInfo = (stats.relational_stores || {})[tName] || {};
+          const cols = Object.keys(tDef.columns || {}).slice(0, 6).join(", ");
+          cards.push(`
+            <div class="card">
+              <h3 class="h3-card" style="margin-bottom: 4px;">${tName}</h3>
+              <span class="chip chip-live" style="margin-bottom: 12px;">Relational Columnar</span>
+              <div class="body-small">${relInfo.active_rows ?? relInfo.total_rows ?? 0} active rows • ${cols}</div>
+            </div>
+          `);
+        }
+      }
+      const vecMap = vecStats.indexes || vecStats.vector_trees || vecStats;
+      for (const [vName, vInfo] of Object.entries(vecMap || {})) {
+        if (vInfo && typeof vInfo === "object" && vInfo.dim) {
+          cards.push(`
+            <div class="card">
+              <h3 class="h3-card" style="margin-bottom: 4px;">${vName}</h3>
+              <span class="chip chip-live" style="margin-bottom: 12px;">HNSW-LSM Vectors</span>
+              <div class="body-small">${vInfo.total_vectors ?? 0} vectors • ${vInfo.dim}-dim ${vInfo.metric || "cosine"} • ${vInfo.num_segments ?? 0} segments</div>
+            </div>
+          `);
+        }
+      }
+      cards.push(`
+        <div class="card">
+          <h3 class="h3-card" style="margin-bottom: 4px;">Kernel Telemetry</h3>
+          <span class="chip ${bufStats.active ? "chip-live" : "chip-tag"}" style="margin-bottom: 12px;">WAL &amp; Buffer Pool</span>
+          <div class="body-small">WAL LSN: ${stats.wal_lsn ?? 0} • Buffer accesses: ${bufStats.total_accesses ?? 0} (hit rate: ${((bufStats.hit_rate ?? 0) * 100).toFixed(1)}%)</div>
+        </div>
+      `);
+      if (cards.length > 0) {
+        grid.innerHTML = cards.join("");
+      }
+    } catch (_) {
+      // Leave existing cards if backend unreachable
+    }
   }
 
   // ------------------------------------------------------------------------

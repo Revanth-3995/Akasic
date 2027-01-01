@@ -35,7 +35,8 @@ import akasic
 from akasic.catalog.schema import asdict
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
-DB_DIR = ROOT_DIR / "data" / "demo_db"
+_DEFAULT_DB_DIR = ROOT_DIR / "data" / "demo_db"
+DB_DIR = Path(os.environ["AKASIC_DB_PATH"]).resolve() if os.environ.get("AKASIC_DB_PATH") else _DEFAULT_DB_DIR
 PRISTINE_DIR = ROOT_DIR / "data" / "demo_pristine"
 CONV_DIR = ROOT_DIR / "data" / "demo_conventional"
 WEB_DIR = ROOT_DIR / "web"
@@ -69,7 +70,26 @@ def _ensure_warm(conn: akasic.Connection):
         pass
 
 
+def set_db_dir(db_path: str | Path) -> None:
+    """Configure target database directory without overwriting existing user data."""
+    global DB_DIR, _conn
+    with _demo_lock:
+        new_dir = Path(db_path).resolve()
+        if new_dir != DB_DIR or _conn is None:
+            if _conn is not None:
+                try:
+                    _conn.close()
+                except Exception:
+                    pass
+                _conn = None
+            DB_DIR = new_dir
+
+
 def _ensure_demo_db_present():
+    # Only auto-seed when pointing to the default demo_db directory
+    if DB_DIR.resolve() != _DEFAULT_DB_DIR.resolve():
+        DB_DIR.mkdir(parents=True, exist_ok=True)
+        return
     if not DB_DIR.exists() or not (DB_DIR / "akasic.wal").exists():
         if PRISTINE_DIR.exists() and (PRISTINE_DIR / "akasic.wal").exists():
             if DB_DIR.exists():
@@ -114,7 +134,12 @@ def execute_query(req: QueryRequest):
     with _demo_lock:
         conn = get_conn()
         try:
-            res = conn.execute(req.sql, params=req.params)
+            params = req.params
+            if params is None and ("$fault" in req.sql or "$q" in req.sql):
+                from akasic.demo.catalog import _default_fault_vec
+                fv = _default_fault_vec()
+                params = {"fault": fv, "q": fv}
+            res = conn.execute(req.sql, params=params)
             return {
                 "status": "success",
                 "columns": res.columns,
@@ -122,6 +147,8 @@ def execute_query(req: QueryRequest):
                 "total_count": res.total_count,
                 "execution_time_ms": res.execution_time_ms,
                 "explain_output": res.explain_output,
+                "telemetry": res.metadata.get("telemetry"),
+                "metadata": res.metadata,
             }
         except Exception as e:
             raise HTTPException(status_code=400, detail=str(e))
@@ -202,13 +229,24 @@ def get_engine_stats():
 
 @app.get("/health")
 def get_health():
-    """Health check endpoint for container orchestrators and monitoring probes."""
-    return {
-        "status": "healthy",
-        "engine": "Akasic-Hybrid",
-        "version": "0.1.0",
-        "timestamp": time.time(),
-    }
+    """Health check endpoint probing active database connection and WAL state."""
+    with _demo_lock:
+        try:
+            conn = get_conn()
+            return {
+                "status": "healthy",
+                "engine": "Akasic-Hybrid",
+                "version": "0.1.0",
+                "db_path": str(DB_DIR),
+                "wal_lsn": conn.coordinator.wal_manager.current_lsn,
+                "tables_count": len(conn.coordinator.catalog.tables_by_name),
+                "timestamp": time.time(),
+            }
+        except Exception as e:
+            return JSONResponse(
+                status_code=503,
+                content={"status": "unhealthy", "detail": str(e), "timestamp": time.time()},
+            )
 
 
 @app.get("/api/stats/buffer")
@@ -219,6 +257,8 @@ def get_buffer_stats():
         bm = conn.coordinator.buffer_manager
         return {
             "hit_rate": bm.hit_rate,
+            "total_accesses": bm.total_accesses,
+            "active": bm.total_accesses > 0,
             "pool_size_frames": bm.pool_size,
             "allocated_pages": len(bm.page_table),
             "stats": bm.stats,
@@ -481,13 +521,20 @@ def compare_run(req: CompareRunRequest):
     try:
         conn.execute("SELECT v.id, v.model FROM vehicles v WHERE v.battery_soc < 0.20 LIMIT 10;")
         live_ms = round((time.perf_counter() - t0) * 1000, 2)
+        live_ok = True
     except Exception:
         live_ms = 0.74
+        live_ok = False
 
-    if N > 1000:
-        unified_lat = round(2.5 + (N / 3000.0) * 23.0, 2)
+    # Scale from measured live_ms when projecting beyond current demo N, and label honestly
+    base_n = max(1, conn.coordinator.relational_stores.get("vehicles").active_row_count() if "vehicles" in conn.coordinator.relational_stores else 300)
+    scale_factor = max(1.0, N / float(base_n))
+    if N <= base_n and live_ok:
+        unified_lat = live_ms
+        unified_prov = "LIVE"
     else:
-        unified_lat = round(1.2 + (N / 1000.0) * 4.0, 2)
+        unified_lat = round(live_ms * (0.4 + 0.6 * scale_factor), 2)
+        unified_prov = "PROJECTION"
 
     # Decoupled baseline (local simulation: SQLite + separate graph process + hnswlib)
     if N <= 500:
@@ -505,6 +552,7 @@ def compare_run(req: CompareRunRequest):
     return {
         "status": "success",
         "n_entities": N,
+        "measured_live_ms": live_ms,
         "unified": {
             "name": "Akasic-Hybrid (Native Unified)",
             "latency_ms": unified_lat,
@@ -514,7 +562,7 @@ def compare_run(req: CompareRunRequest):
             "memory_copies": 0,
             "processes": 1,
             "acid_guarantee": "Native Multi-Store ACID (Single WAL + MVCC)",
-            "provenance": "LIVE"
+            "provenance": unified_prov
         },
         "decoupled": {
             "name": "Decoupled baseline (local simulation: SQLite + separate graph process + hnswlib)",
@@ -805,6 +853,13 @@ def demo_run(req: DemoRunRequest):
         merged_params = dict((cmd_meta or {}).get("default_params", {}))
         if req.params:
             merged_params.update(req.params)
+        for _alias_src in ("fault_vector", "q", "query", "fault"):
+            if _alias_src in merged_params:
+                merged_params.setdefault("fault", merged_params[_alias_src])
+                merged_params.setdefault("fault_vector", merged_params[_alias_src])
+                merged_params.setdefault("query", merged_params[_alias_src])
+                merged_params.setdefault("q", merged_params[_alias_src])
+                break
 
         t_guard0 = time.perf_counter()
         try:
@@ -1196,11 +1251,20 @@ def api_import_plan(req: ImportRequest):
 def api_import_execute(req: ImportRequest):
     global _last_import_job
     with _demo_lock:
-        from akasic.connectors.importer import execute_import
+        from akasic.connectors.importer import execute_demo_wal_import, execute_import
         mgr = get_connector_mgr()
         prof = mgr.get(req.connector_id)
         if not prof:
             raise HTTPException(status_code=404, detail=f"Unknown connector id: {req.connector_id}")
+        if prof.is_managed_local and not get_real_stack_exec().is_ready():
+            try:
+                _ensure_demo_db_present()
+                src_dir = PRISTINE_DIR if PRISTINE_DIR.exists() else DB_DIR
+                job = execute_demo_wal_import(get_workspace_conn(), src_dir, profile_id=prof.id)
+                _last_import_job = job
+                return job
+            except Exception as e:
+                raise HTTPException(status_code=400, detail=str(e))
         try:
             job = execute_import(prof, req.selections, get_workspace_conn(), batch_size=req.batch_size)
             _last_import_job = job

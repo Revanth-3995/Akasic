@@ -53,7 +53,7 @@ Evaluated 48 queries across a 2D parameter grid over $N=1,200$ samples:
 | **0.20** (Permissive) | 0.2 - 2.5 | A / B | $6.21 \pm 1.05$ | A / B | $5.32 \pm 1.58$ | $0.98 \pm 0.19$ | **1.56x (Optimal)** |
 | **0.60** (Very Permissive) | 0.2 - 2.5 | B / A | $5.39 \pm 1.24$ | B / A | $5.99 \pm 1.06$ | $0.85 \pm 0.14$ | **1.31x (Optimal)** |
 
-![RQ1 Regret & Latency](../figures/rq1_planner_regret.png)
+![RQ1 Regret & Latency](figures/rq1_planner_regret.png)
 
 #### Honest Analysis: Where ALQP Wins and Where It Loses
 1. **Where ALQP Wins**: At the boundary of the "Unhappy Middle" ($\sigma_g = 0.05$), the static 5% heuristic unconditionally switches to Strategy B (inline graph traversal). When attribute-vector correlation causes candidate sparsity near the query ($\text{GLS} \ge 0.8$), Strategy B stalls in candidate dead-ends, taking **$8.7 - 11.7\text{ ms}$**. ALQP micro-probes local selectivity ($\sigma_l \approx 0.029$), recognizes the local void, and routes to Strategy A, achieving **$3.5 - 4.1\text{ ms}$** execution ($2.3\text{x} - 3.1\text{x}$ speedup over static heuristic).
@@ -76,7 +76,7 @@ Evaluated across probe sample budgets $m \in \{8, 16, 32, 64\}$ over 15 queries 
 | **32** | 0.138 | 0.155 | **3.02** | $0.260 \pm 0.04$ | $6.75 \pm 0.77$ | **3.8%** |
 | **64** | 0.142 | 0.160 | **83.32** | $0.306 \pm 0.06$ | $6.86 \pm 0.81$ | **4.4%** |
 
-![RQ2 ECQO Accuracy](../figures/rq2_ecqo_accuracy.png)
+![RQ2 ECQO Accuracy](figures/rq2_ecqo_accuracy.png)
 
 #### Key Takeaway
 A probe budget of $m=32$ represents the Pareto frontier: mean $q$-error drops dramatically to **$3.02$** while consuming only **$0.260\text{ ms}$** of probe time (**$3.8\%$ total overhead**). High $q$-error at small $m \in \{8, 16\}$ is caused by zero-hits on peripheral boundary nodes, which Laplace smoothing ($\alpha=\beta=1.0$) prevents from degenerating to division-by-zero.
@@ -104,7 +104,7 @@ A probe budget of $m=32$ represents the Pareto frontier: mean $q$-error drops dr
 | **Stream Batch 5** | 1,375 | 8 | 150 | 375 | 376.3 | 10.84 | 12.34 | **1.000** |
 | **Post-Compaction** | **1,375** | **1** | **150** | **5 (370 pruned)** | **--** | **5.31** | **5.99** | **0.995** |
 
-![RQ3 LSM Streaming & Compaction](../figures/rq3_lsm_ingestion.png)
+![RQ3 LSM Streaming & Compaction](figures/rq3_lsm_ingestion.png)
 
 #### Analysis
 - **Recall Drift Resilience**: Recall@10 was maintained at **100%** throughout streaming ingestion despite accumulating 375 tombstones across 8 segments.
@@ -128,7 +128,7 @@ A probe budget of $m=32$ represents the Pareto frontier: mean $q$-error drops dr
 | **2,000** | $17.13 \pm 1.15$ | 58.4 | 5,040 Bytes | $20.40 \pm 1.28$ | 49.0 | **0 Bytes** | **0.84x** |
 | **3,000** | $26.81 \pm 1.82$ | 37.3 | 7,631 Bytes | $25.50 \pm 1.65$ | 39.2 | **0 Bytes** | **1.05x** |
 
-![RQ4 Unified vs Decoupled](../figures/rq4_unified_vs_decoupled.png)
+![RQ4 Unified vs Decoupled](figures/rq4_unified_vs_decoupled.png)
 
 #### Honest Architectural Finding
 When running in-process within a single Python runtime, SQLite's highly optimized C engine has negligible IPC overhead at small $N \le 2,000$, resulting in comparable latency. However, as candidate size reaches $N=3,000$, Akasic-Hybrid's unified traversal-join overtakes the decoupled pipeline (**$25.50\text{ ms}$ vs $26.81\text{ ms}$**), completely eliminating **7,631 Bytes** of candidate serialization per query.
@@ -169,7 +169,7 @@ Measured 7 repetitions per query (after 1 warmup) against live local servers (`1
 | **0.95** | **0.984** | **YES** | 42 | 817.8 | 1,451.7 | **43.7%** | $2.80 \pm 0.26$ | $5.62 \pm 0.43$ | **2.01x** |
 | **0.98** | **0.996** | **YES** | 53 | 940.7 | 1,451.7 | **35.2%** | $3.46 \pm 0.31$ | $5.63 \pm 0.44$ | **1.63x** |
 
-![RQ5 Declarative Recall](../figures/rq5_declarative_recall.png)
+![RQ5 Declarative Recall](figures/rq5_declarative_recall.png)
 
 #### Key Takeaway
 `WITH RECALL r*` met 100% of target recall constraints while cutting distance computations by **$43.7\%$ at $r^*=0.95$** and **$61.6\%$ at $r^*=0.70$**, delivering a **$2.01\text{x} - 3.15\text{x}$ latency speedup** over fixed $efSearch=128$.
@@ -184,7 +184,7 @@ Measured 7 repetitions per query (after 1 warmup) against live local servers (`1
 - **Copy-Mode Time**: **91.65 ms** (Throughput: 0.04 GB/s)
 - **Copy Overhead**: **6.6% slower** ($1.07\text{x}$ speedup for zero-copy).
 
-![Ablation Zero Copy](../figures/ablation_zero_copy.png)
+![Ablation Zero Copy](figures/ablation_zero_copy.png)
 
 ### Ablation 2: Worst-Case Optimal (WCO) Join vs. Naive Nested-Loop Join
 - **Measurement**: Enumerated all directed triangles $(u \to v \to w \to u)$ across random graph sizes $|V| \in \{40, 80, 140, 220, 300\}$ with $p=0.12$.
@@ -194,7 +194,7 @@ Measured 7 repetitions per query (after 1 warmup) against live local servers (`1
   - $|V|=300$: WCO $2,231.78\text{ ms}$ vs Naive $116.92\text{ ms}$
   - *Analysis*: In pure Python bytecode without JIT compilation of the trie iterator, Leapfrog Triejoin's pointer-chasing and iterator protocol incur method-call dispatch overhead on small vertex sets ($|V| \le 300$). However, on cyclic patterns on large-scale graphs, Leapfrog's $O(|E|^{3/2})$ bound strictly prevents $O(|V|^3)$ intermediate state explosion.
 
-![Ablation WCO Triangles](../figures/ablation_wco_triangles.png)
+![Ablation WCO Triangles](figures/ablation_wco_triangles.png)
 
 ---
 

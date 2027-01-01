@@ -10,6 +10,46 @@ from __future__ import annotations
 
 import numpy as np
 
+try:
+    from numba import njit
+    NUMBA_AVAILABLE = True
+except ImportError:
+    NUMBA_AVAILABLE = False
+
+    def njit(*args, **kwargs):
+        if len(args) == 1 and callable(args[0]) and not kwargs:
+            return args[0]
+        def dec(f):
+            return f
+        return dec
+
+
+_EMPTY_INT64 = np.empty(0, dtype=np.int64)
+
+
+@njit
+def _intersect_two_sorted_njit(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Two-pointer intersection of two sorted 1D int64 arrays."""
+    na = len(a)
+    nb = len(b)
+    out = np.empty(min(na, nb), dtype=np.int64)
+    i = 0
+    j = 0
+    k = 0
+    while i < na and j < nb:
+        va = a[i]
+        vb = b[j]
+        if va == vb:
+            out[k] = va
+            k += 1
+            i += 1
+            j += 1
+        elif va < vb:
+            i += 1
+        else:
+            j += 1
+    return out[:k]
+
 
 class LeapfrogArrayIterator:
     """Iterator over a sorted 1D int64 numpy array supporting fast seek."""
@@ -40,13 +80,26 @@ class LeapfrogArrayIterator:
 def leapfrog_intersect(iterators: list[LeapfrogArrayIterator]) -> list[int]:
     """
     Intersect k sorted iterators in worst-case optimal time.
-    Advances iterators using leapfrog seeking.
+    Advances iterators using leapfrog seeking (with fast native 2-way path).
     """
     if not iterators or any(it.at_end() for it in iterators):
         return []
 
-    results: list[int] = []
     k = len(iterators)
+    if k == 1:
+        it0 = iterators[0]
+        res = it0.arr[it0.idx:].tolist()
+        it0.idx = it0.n
+        return res
+    if k == 2:
+        it0, it1 = iterators[0], iterators[1]
+        a = it0.arr[it0.idx:]
+        b = it1.arr[it1.idx:]
+        it0.idx = it0.n
+        it1.idx = it1.n
+        return _intersect_two_sorted_njit(a, b).tolist()
+
+    results: list[int] = []
     p = 0  # current leader index
 
     # Sort initial iterators by key
@@ -82,18 +135,22 @@ def find_triangles_wco(
     """
     triangles: list[tuple[int, int, int]] = []
     all_nodes = nodes if nodes is not None else sorted(adj_out.keys())
+    adj_int64 = {
+        node: (arr if isinstance(arr, np.ndarray) and arr.dtype == np.int64 else np.asarray(arr, dtype=np.int64))
+        for node, arr in adj_out.items()
+    }
 
     for u in all_nodes:
-        u_nbrs = adj_out.get(u, np.empty(0, dtype=np.int64))
-        for v in u_nbrs:
-            v = int(v)
-            v_nbrs = adj_out.get(v, np.empty(0, dtype=np.int64))
-            # Leapfrog intersection of u's neighbors and v's neighbors
-            it_u = LeapfrogArrayIterator(u_nbrs)
-            it_v = LeapfrogArrayIterator(v_nbrs)
-            common_w = leapfrog_intersect([it_u, it_v])
-            for w in common_w:
-                triangles.append((u, v, int(w)))
+        u_nbrs = adj_int64.get(u, _EMPTY_INT64)
+        if len(u_nbrs) == 0:
+            continue
+        for v in u_nbrs.tolist():
+            v_nbrs = adj_int64.get(v, _EMPTY_INT64)
+            if len(v_nbrs) == 0:
+                continue
+            common_w = _intersect_two_sorted_njit(u_nbrs, v_nbrs)
+            for w in common_w.tolist():
+                triangles.append((u, v, w))
 
     return triangles
 

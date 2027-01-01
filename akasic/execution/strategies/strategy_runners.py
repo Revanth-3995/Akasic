@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 
 from akasic.execution.factorized.tree import FactorizedNode
+from akasic.execution.operators.sip import SIPContext
 from akasic.storage.graph.delta import INF_TS
 from akasic.storage.relational.store import RelationalTableStore
 from akasic.storage.vector.distance import batch_compute_distance, compute_distance
@@ -66,6 +67,8 @@ def run_strategy_a_simd_prefilter(
     metric: str = "cosine",
     snapshot_ts: int = INF_TS,
     precomputed_valid_offsets: set[int] | None = None,
+    sip_context: SIPContext | None = None,
+    reader_txn_id: int = 0,
 ) -> StrategyResult:
     """
     Strategy A: Relational vectorized SIMD scan first -> bitset of valid IDs ->
@@ -73,9 +76,20 @@ def run_strategy_a_simd_prefilter(
     """
     start_t = time.perf_counter()
     if precomputed_valid_offsets is not None:
-        matching_offsets = sorted(precomputed_valid_offsets)
+        if sip_context is not None and sip_context.has_filter():
+            sip_context.intersect_offsets(np.array(sorted(precomputed_valid_offsets), dtype=np.int64))
+            matching_offsets = sorted(sip_context.valid_offsets)
+        else:
+            matching_offsets = sorted(precomputed_valid_offsets)
     else:
-        matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
+        matching_offsets, _ = table_store.scan(
+            predicates=predicates,
+            snapshot_ts=snapshot_ts,
+            reader_txn_id=reader_txn_id,
+        )
+        if sip_context is not None and sip_context.has_filter():
+            sip_context.intersect_offsets(matching_offsets)
+            matching_offsets = sorted(sip_context.valid_offsets)
 
     if len(matching_offsets) == 0:
         elapsed_ms = (time.perf_counter() - start_t) * 1000.0
@@ -94,17 +108,26 @@ def run_strategy_a_simd_prefilter(
     # Map entity_offset -> vector
     # Look up vectors from segments/memtable
     for off in matching_offsets:
-        # Check active memtable
+        # Check active memtable and segments for an MVCC-visible vector version
         found_vec = None
-        if off in vector_tree.memtable.index.offset_to_node:
-            nid = vector_tree.memtable.index.offset_to_node[off]
-            found_vec = vector_tree.memtable.index.vectors[nid]
-        else:
-            for seg in vector_tree.segments:
-                if off in seg.index.offset_to_node:
-                    nid = seg.index.offset_to_node[off]
-                    found_vec = seg.index.vectors[nid]
-                    break
+        for idx_obj, tombs in [(vector_tree.memtable.index, vector_tree.memtable.tombstones)] + [
+            (seg.index, seg.tombstones) for seg in vector_tree.segments
+        ]:
+            nids = idx_obj.offset_to_nodes.get(off)
+            if not nids and off in idx_obj.offset_to_node:
+                nids = [idx_obj.offset_to_node[off]]
+            if nids:
+                for nid in reversed(nids):
+                    if idx_obj.is_node_visible(
+                        nid,
+                        snapshot_ts=snapshot_ts,
+                        reader_txn_id=reader_txn_id,
+                        effective_tombstones=idx_obj.tombstones | tombs,
+                    ):
+                        found_vec = idx_obj.vectors[nid]
+                        break
+            if found_vec is not None:
+                break
 
         if found_vec is not None:
             d = compute_distance(query_vector, found_vec, metric=metric)
@@ -133,6 +156,10 @@ def run_strategy_b_factorized_join(
     ef_search: int = 50,
     snapshot_ts: int = INF_TS,
     precomputed_valid_offsets: set[int] | None = None,
+    recall_predictor: Any | None = None,
+    target_recall: float | None = None,
+    sip_context: SIPContext | None = None,
+    reader_txn_id: int = 0,
 ) -> StrategyResult:
     """
     Strategy B: Factorized Native Traversal-Join.
@@ -144,17 +171,33 @@ def run_strategy_b_factorized_join(
     if precomputed_valid_offsets is not None:
         valid_set = set(precomputed_valid_offsets)
     else:
-        matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
+        matching_offsets, _ = table_store.scan(
+            predicates=predicates,
+            snapshot_ts=snapshot_ts,
+            reader_txn_id=reader_txn_id,
+        )
         valid_set = set(matching_offsets)
+    if sip_context is not None and sip_context.has_filter():
+        sip_context.intersect_offsets(np.array(sorted(valid_set), dtype=np.int64))
+        valid_set = set(sip_context.valid_offsets)
+
+    # Selectivity-aware efSearch expansion to prevent post-filter starvation
+    tot_rows = max(1, table_store.total_rows)
+    est_sel = len(valid_set) / tot_rows
+    ef_eff = min(512, max(ef_search, int(ef_search / max(0.04, est_sel))))
 
     # Inline beam search
     dist_before = sum(s.index.distance_computations for s in vector_tree.segments) + vector_tree.memtable.index.distance_computations
     results = vector_tree.search(
         query=query_vector,
         k=k,
-        ef_search=ef_search,
+        ef_search=ef_eff,
         valid_offsets=valid_set,
         strategy="standard",
+        recall_predictor=recall_predictor,
+        target_recall=target_recall,
+        snapshot_ts=snapshot_ts,
+        reader_txn_id=reader_txn_id,
     )
 
     elapsed_ms = (time.perf_counter() - start_t) * 1000.0
@@ -180,6 +223,10 @@ def run_strategy_c_adaptive_navigation(
     heuristic: str = "blind_two_hop",
     snapshot_ts: int = INF_TS,
     precomputed_valid_offsets: set[int] | None = None,
+    recall_predictor: Any | None = None,
+    target_recall: float | None = None,
+    sip_context: SIPContext | None = None,
+    reader_txn_id: int = 0,
 ) -> StrategyResult:
     """
     Strategy C: Adaptive Local Navigation for sparse/divergent local neighborhoods.
@@ -190,16 +237,31 @@ def run_strategy_c_adaptive_navigation(
     if precomputed_valid_offsets is not None:
         valid_set = set(precomputed_valid_offsets)
     else:
-        matching_offsets, _ = table_store.scan(predicates=predicates, snapshot_ts=snapshot_ts)
+        matching_offsets, _ = table_store.scan(
+            predicates=predicates,
+            snapshot_ts=snapshot_ts,
+            reader_txn_id=reader_txn_id,
+        )
         valid_set = set(matching_offsets)
+    if sip_context is not None and sip_context.has_filter():
+        sip_context.intersect_offsets(np.array(sorted(valid_set), dtype=np.int64))
+        valid_set = set(sip_context.valid_offsets)
+
+    tot_rows = max(1, table_store.total_rows)
+    est_sel = len(valid_set) / tot_rows
+    ef_eff = min(512, max(ef_search, int(ef_search / max(0.04, est_sel))))
 
     dist_before = sum(s.index.distance_computations for s in vector_tree.segments) + vector_tree.memtable.index.distance_computations
     results = vector_tree.search(
         query=query_vector,
         k=k,
-        ef_search=ef_search,
+        ef_search=ef_eff,
         valid_offsets=valid_set,
         strategy=heuristic,
+        recall_predictor=recall_predictor,
+        target_recall=target_recall,
+        snapshot_ts=snapshot_ts,
+        reader_txn_id=reader_txn_id,
     )
 
     elapsed_ms = (time.perf_counter() - start_t) * 1000.0

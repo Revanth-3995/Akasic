@@ -468,7 +468,7 @@
         <div id="slot-engine-morph" style="max-width: 840px; margin: 0 auto 56px;"></div>
 
         <!-- Three Feature Cards with Tags -->
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <div id="data-browser-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
           <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
               <span class="chip chip-tag-solid">MOST USED</span>
@@ -1097,7 +1097,7 @@
         </div>
 
         <!-- Small Auxiliary Source Cards: CSV, SQLite, NumPy -->
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <div id="data-browser-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
           <div class="card" style="padding: 18px 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span style="font-weight: 600;">CSV Files</span>
@@ -1196,9 +1196,9 @@
           <div style="display: flex; gap: 8px;">
             <select id="query-presets-select" class="btn btn-secondary btn-sm" style="cursor: pointer;">
               <option value="preset-1">Flagship 3-Model Predictive Safety Join</option>
-              <option value="preset-2">Regime A: High-Selectivity Inline (1%)</option>
-              <option value="preset-3">Regime B: Graph-Guided Traversal (60%)</option>
-              <option value="preset-4">Regime C: Post-Filter Top-K (GLS Trap)</option>
+              <option value="preset-2">Regime A — Selective Pre-Filtering</option>
+              <option value="preset-3">Regime B — Filtered HNSW Traversal</option>
+              <option value="preset-4">Regime C — Vector-First Post-Filtering (GLS Trap)</option>
             </select>
             <button class="btn btn-secondary btn-sm" id="btn-export-results-csv">Export CSV</button>
             <button class="btn btn-primary btn-sm" id="btn-run-workspace-query">Execute Query</button>
@@ -1212,7 +1212,7 @@ FROM vehicles v
 JOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)
 JOIN incident_reports i ON i.vehicle_id = v.id
 WHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'
-ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
+ORDER BY distance(i.embedding, $fault) ASC WITH RECALL 0.95 LIMIT 5;</textarea>
         </div>
 
         <!-- Query Execution Results & Plan Tree -->
@@ -1294,7 +1294,7 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
         <p class="body-small" style="margin-bottom: 24px;">Active 64-bit entity address space across all three storage
           substrates.</p>
 
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
+        <div id="data-browser-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;">
           <div class="card">
             <h3 class="h3-card" style="margin-bottom: 4px;">vehicles</h3>
             <span class="chip chip-live" style="margin-bottom: 12px;">Relational Columnar</span>
@@ -1354,7 +1354,7 @@ ORDER BY sim LIMIT 5 WITH RECALL 0.95;</textarea>
           <p class="body-small" style="margin-bottom: 16px;">
             Decoupled multi-store architectures require coordinating queries across 3 separate server processes
             (PostgreSQL, Neo4j, Qdrant) over loopback or LAN. As network latency increases, cross-store hops compound:
-            \(T_{\text{total}} = T_{\text{compute}} + (4 \times \text{RTT})\). Akasic remains flat at zero network hops.
+            <code>T<sub>total</sub> = T<sub>compute</sub> + (4 &times; RTT)</code>. Akasic remains flat at zero network hops.
           </p>
           <input type="range" id="compare-rtt-slider" min="0" max="50" step="0.5" value="5"
             style="width: 100%; accent-color: var(--green); cursor: pointer; margin-bottom: 16px;">

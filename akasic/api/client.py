@@ -45,10 +45,14 @@ class Connection:
         """Create a new DBAPI cursor."""
         return Cursor(self)
 
-    def execute(self, sql: str, params: Optional[Dict[str, Any]] = None) -> QueryResult:
+    def session(self, session_id: Optional[str] = None) -> Session:
+        """Create an independent transaction session sharing this database coordinator."""
+        return Session(self, session_id=session_id)
+
+    def execute(self, sql: str, params: Optional[Dict[str, Any]] = None, session_id: str = "default") -> QueryResult:
         """Parse and execute hybrid SQL/Cypher statement."""
         ast = self.parser.parse(sql)
-        res = self.coordinator.execute_ast(ast, params=params)
+        res = self.coordinator.execute_ast(ast, params=params, session_id=session_id)
         # Save updated catalog if DDL modified it
         if ast.query_type in ("CREATE_TABLE", "CREATE_REL_TABLE", "CREATE_INDEX"):
             self.coordinator.catalog.save(self.catalog_path)
@@ -59,6 +63,18 @@ class Connection:
         self.coordinator.wal_manager.close()
         self.coordinator.buffer_manager.flush_all()
         self.coordinator.catalog.save(self.catalog_path)
+
+
+class Session:
+    """Independent transaction session sharing an underlying Connection/EngineCoordinator."""
+
+    def __init__(self, connection: Connection, session_id: Optional[str] = None):
+        import uuid
+        self.connection = connection
+        self.session_id = session_id or f"sess_{uuid.uuid4().hex[:8]}"
+
+    def execute(self, sql: str, params: Optional[Dict[str, Any]] = None) -> QueryResult:
+        return self.connection.execute(sql, params=params, session_id=self.session_id)
 
 
 class Cursor:

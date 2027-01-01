@@ -7,7 +7,7 @@ name = "akasic-hybrid"
 version = "0.1.0"
 description = "Native Spatial-Temporal Vector-Relational-Graph Engine with an Adaptive Learned Query Planner"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
 authors = [
     { name = "Akasic-Hybrid Maintainers" }
 ]

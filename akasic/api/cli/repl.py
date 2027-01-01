@@ -99,10 +99,16 @@ def serve(
     db: str = typer.Option("./data/demo_db", help="Target DB directory"),
 ):
     """Launch FastAPI server with interactive web dashboard."""
+    import os
+    from pathlib import Path
     import uvicorn
 
-    from akasic.api.server.app import app as fastapi_app
-    console.print(f"[bold green]Starting Akasic-Hybrid Web Server on http://{host}:{port}[/bold green]")
+    resolved_db = str(Path(db).resolve())
+    os.environ["AKASIC_DB_PATH"] = resolved_db
+
+    from akasic.api.server.app import app as fastapi_app, set_db_dir
+    set_db_dir(resolved_db)
+    console.print(f"[bold green]Starting Akasic-Hybrid Web Server on http://{host}:{port} (DB: {resolved_db})[/bold green]")
     uvicorn.run(fastapi_app, host=host, port=port)
 
 

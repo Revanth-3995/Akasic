@@ -876,7 +876,7 @@ code, pre, .mono, .tabular-num {
 }
 
 /* Responsive Nav Layout Breakpoints */
-@media (min-width: 1440px) {
+@media (min-width: 2000px) {
   .nav-item-secondary {
     display: inline-flex !important;
   }
@@ -888,7 +888,7 @@ code, pre, .mono, .tabular-num {
   }
 }
 
-@media (max-width: 1439px) and (min-width: 1100px) {
+@media (max-width: 1999px) and (min-width: 1100px) {
   .nav-item-secondary {
     display: none !important;
   }

@@ -719,10 +719,12 @@
         if (fill) fill.style.width = "100%";
         if (pct) pct.textContent = "100%";
         if (badge) badge.style.display = "inline-flex";
+        state.imported = true;
         if ($("chip-app-step-2")) {
           $("chip-app-step-2").textContent = "DONE";
           $("chip-app-step-2").className = "chip chip-live";
         }
+        checkConnectorsStatus();
         DS.toast(`Batch WAL-logged import completed (${payload.total_imported ?? 0} entities committed)!`, "success");
       } catch (err) {
         if (fill) fill.style.width = "0%";
@@ -737,54 +739,32 @@
   // ------------------------------------------------------------------------
   const QUERY_PRESETS = {
     "preset-1": {
-      sql: "SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'\nORDER BY sim LIMIT 5 WITH RECALL 0.95;",
-      strat: "STRATEGY B",
+      sql: "SELECT v.id, v.model, c.station_name, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN charging_stations c ON (v)-[:CAN_REACH*1..3]->(c)\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.20 AND c.operational_status = 'AVAILABLE'\nORDER BY distance(i.embedding, $fault) ASC WITH RECALL 0.95 LIMIT 5;",
+      strat: "STRATEGY A",
       aka: "9.92 ms",
       title: "Flagship 3-Model Join",
-      rows: [
-        { id: "#144", model: "Aether-E4", station: "Koramangala Hub", sim: "0.9520" },
-        { id: "#28", model: "VoltX Pro", station: "Indiranagar Station", sim: "0.9410" },
-        { id: "#87", model: "NexGen Transit", station: "MG Road Station", sim: "0.9380" },
-        { id: "#212", model: "Aether-E4", station: "Whitefield Hub", sim: "0.9250" },
-        { id: "#5", model: "VoltX Pro", station: "Electronic City Hub", sim: "0.9190" }
-      ]
+      rows: []
     },
     "preset-2": {
-      sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.05\nORDER BY sim LIMIT 5;",
+      sql: "SELECT v.id, v.model, v.battery_soc, distance(v.embedding, $q) AS dist\nFROM vehicles v\nWHERE v.battery_soc < 0.20 AND v.id < 35\nORDER BY distance(v.embedding, $q) ASC WITH RECALL 0.95 LIMIT 5;",
       strat: "STRATEGY A",
       aka: "1.12 ms",
-      title: "Regime A (Inline Filter)",
-      rows: [
-        { id: "#19", model: "Aether-E4", station: "N/A (Inline)", sim: "0.9610" },
-        { id: "#104", model: "VoltX Pro", station: "N/A (Inline)", sim: "0.9480" },
-        { id: "#166", model: "NexGen Transit", station: "N/A (Inline)", sim: "0.9350" }
-      ]
+      title: "Regime A — Selective Pre-Filtering",
+      rows: []
     },
     "preset-3": {
-      sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN charging_stations c ON (v)-[:CAN_REACH*1..2]->(c)\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.40\nORDER BY sim LIMIT 5;",
+      sql: "SELECT v.id, v.model, v.battery_soc, distance(v.embedding, $q) AS dist\nFROM vehicles v\nWHERE v.status = 'available'\nORDER BY distance(v.embedding, $q) ASC WITH RECALL 0.95 LIMIT 5;",
       strat: "STRATEGY B",
       aka: "5.45 ms",
-      title: "Regime B (Graph-Guided)",
-      rows: [
-        { id: "#42", model: "VoltX Pro", station: "Hebbal Hub", sim: "0.9720" },
-        { id: "#77", model: "Aether-E4", station: "Jayanagar Hub", sim: "0.9540" },
-        { id: "#189", model: "NexGen Transit", station: "HSR Station", sim: "0.9410" },
-        { id: "#234", model: "VoltX Pro", station: "Bannerghatta Hub", sim: "0.9330" },
-        { id: "#299", model: "Aether-E4", station: "Malleshwaram Hub", sim: "0.9210" }
-      ]
+      title: "Regime B — Filtered HNSW Traversal",
+      rows: []
     },
     "preset-4": {
-      sql: "SELECT v.id, distance(i.embedding, $fault) AS sim\nFROM vehicles v\nJOIN incident_reports i ON i.vehicle_id = v.id\nWHERE v.battery_soc < 0.85\nORDER BY sim LIMIT 5;",
+      sql: "SELECT v.id, v.model, v.battery_soc, distance(v.embedding, $q) AS dist\nFROM vehicles v\nWHERE v.battery_soc < 0.20 AND v.fleet_id = 2\nORDER BY distance(v.embedding, $q) ASC WITH RECALL 0.95 LIMIT 5;",
       strat: "STRATEGY C",
       aka: "8.10 ms",
-      title: "Regime C (GLS Trap)",
-      rows: [
-        { id: "#3", model: "NexGen Transit", station: "N/A (Post-Filter)", sim: "0.9850" },
-        { id: "#18", model: "Aether-E4", station: "N/A (Post-Filter)", sim: "0.9780" },
-        { id: "#44", model: "VoltX Pro", station: "N/A (Post-Filter)", sim: "0.9720" },
-        { id: "#82", model: "NexGen Transit", station: "N/A (Post-Filter)", sim: "0.9650" },
-        { id: "#120", model: "VoltX Pro", station: "N/A (Post-Filter)", sim: "0.9580" }
-      ]
+      title: "Regime C — Vector-First Post-Filtering (GLS Trap)",
+      rows: []
     }
   };
 

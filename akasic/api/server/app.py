@@ -134,7 +134,12 @@ def execute_query(req: QueryRequest):
     with _demo_lock:
         conn = get_conn()
         try:
-            res = conn.execute(req.sql, params=req.params)
+            params = req.params
+            if params is None and ("$fault" in req.sql or "$q" in req.sql):
+                from akasic.demo.catalog import _default_fault_vec
+                fv = _default_fault_vec()
+                params = {"fault": fv, "q": fv}
+            res = conn.execute(req.sql, params=params)
             return {
                 "status": "success",
                 "columns": res.columns,
@@ -1246,11 +1251,20 @@ def api_import_plan(req: ImportRequest):
 def api_import_execute(req: ImportRequest):
     global _last_import_job
     with _demo_lock:
-        from akasic.connectors.importer import execute_import
+        from akasic.connectors.importer import execute_demo_wal_import, execute_import
         mgr = get_connector_mgr()
         prof = mgr.get(req.connector_id)
         if not prof:
             raise HTTPException(status_code=404, detail=f"Unknown connector id: {req.connector_id}")
+        if prof.is_managed_local and not get_real_stack_exec().is_ready():
+            try:
+                _ensure_demo_db_present()
+                src_dir = PRISTINE_DIR if PRISTINE_DIR.exists() else DB_DIR
+                job = execute_demo_wal_import(get_workspace_conn(), src_dir, profile_id=prof.id)
+                _last_import_job = job
+                return job
+            except Exception as e:
+                raise HTTPException(status_code=400, detail=str(e))
         try:
             job = execute_import(prof, req.selections, get_workspace_conn(), batch_size=req.batch_size)
             _last_import_job = job
